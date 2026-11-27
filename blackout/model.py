@@ -36,11 +36,14 @@ def line_risk(seg, forest, gust, soil, elev_z, s1_damage=None) -> np.ndarray:
 def map_masts_to_feeders(masts: gpd.GeoDataFrame, seg: gpd.GeoDataFrame, k: int = 5):
     """Each mast depends on the k nearest line segments (a proxy for its feeder path).
     Masts with no mapped line nearby get a synthetic feeder with the district-median risk."""
-    mids = seg.geometry.interpolate(0.5, normalized=True)
+    # Masts are fed from the distribution network, not from 110-330 kV transmission lines.
+    dist_idx = np.where(seg["vclass"].isin(["LV/MV", "MV", "MV?", "proxy"]).values)[0]
+    pool = dist_idx if len(dist_idx) >= k else np.arange(len(seg))
+    mids = seg.geometry.iloc[pool].interpolate(0.5, normalized=True)
     tree = cKDTree(np.c_[mids.x, mids.y])
-    d, idx = tree.query(np.c_[masts.geometry.x, masts.geometry.y], k=min(k, len(seg)))
+    d, idx = tree.query(np.c_[masts.geometry.x, masts.geometry.y], k=min(k, len(pool)))
     d, idx = np.atleast_2d(d), np.atleast_2d(idx)
-    feeders = [list(i[dd <= config.MAST_FEED_MAX_M]) for dd, i in zip(d, idx)]
+    feeders = [list(pool[i[dd <= config.MAST_FEED_MAX_M]]) for dd, i in zip(d, idx)]
     masts = masts.copy()
     masts["feeder_mapped"] = [len(f) > 0 for f in feeders]
     return masts, feeders
