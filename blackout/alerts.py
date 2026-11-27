@@ -1,0 +1,53 @@
+"""Simulated Galileo EWSS last-mile warnings.
+
+EWSS (Emergency Warning Satellite Service) is not operational yet (EUSPA: under development).
+The real message format is the Common Alert Message Format (CAMF, GSC document v1.2, Mar 2026),
+a compact bit-level message. Here we produce a human-readable JSON structure carrying the same
+kind of information (who, what hazard, severity, when, where, what to do), clearly labelled
+SIMULATED. Encoding to real CAMF bits is a TODO once the team has read the specification.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from scipy.spatial import cKDTree
+
+import config
+
+SAFE_POINT_TYPES = ["community_centre", "townhall", "fire_station", "school", "police"]
+
+
+def build_alerts(villages, facilities, threshold=0.5):
+    hot = villages[villages["p_silent_24h"] >= threshold]
+    if not len(hot):
+        return []
+    safe = None
+    if facilities is not None and "amenity" in facilities:
+        safe = facilities[facilities["amenity"].isin(SAFE_POINT_TYPES)]
+    start = pd.Timestamp(config.STORM_START_UTC)
+    alerts = []
+    tree = cKDTree(np.c_[safe.geometry.x, safe.geometry.y]) if safe is not None and len(safe) else None
+    for _, v in hot.sort_values("priority", ascending=False).iterrows():
+        h = v["median_silent_start_h"]
+        point, dist = "nearest community hall / fire station", None
+        if tree is not None:
+            d, i = tree.query([v.geometry.x, v.geometry.y])
+            point, dist = str(safe.iloc[i]["name"]), round(float(d) / 1000, 1)
+        onset = (start + pd.Timedelta(hours=float(h) if not np.isnan(h) else 6)).isoformat()
+        alerts.append({
+            "status": "SIMULATED - Galileo EWSS not yet operational",
+            "format": "CAMF-like fields (not bit-encoded)",
+            "sender": "PAGD (Fire and Rescue Department) - example",
+            "hazard": "Loss of mobile network and 112 access after storm power outage",
+            "severity": "severe" if v["p_silent_12h"] >= 0.5 else "moderate",
+            "onset_utc": onset,
+            "area": {"village": v["name"], "village_id": v["village_id"], "radius_km": 3},
+            "probability": float(v["p_silent_24h"]),
+            "instruction_lt": (f"Dėmesio: dėl audros maždaug po {h:.0f} val. gali dingti mobilusis "
+                               f"ryšys ir 112. Artimiausias pagalbos punktas: {point}"
+                               + (f" ({dist} km)." if dist else ".")),
+            "instruction_en": (f"Warning: due to the storm, mobile service and 112 may be lost in about "
+                               f"{h:.0f} h. Nearest help point: {point}"
+                               + (f" ({dist} km)." if dist else ".")),
+        })
+    return alerts

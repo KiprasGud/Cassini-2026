@@ -1,0 +1,35 @@
+# secrets
+.env
+.cdsapirc
+
+# raw and processed data (large / licensed) - each teammate downloads their own
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OSNMAlib checkout and its logs
+osnma/OSNMA/
+osnma/logs/
+osnma/**/logs/
+
+.DS_Store
+Thumbs.db
+
+# small, area-cropped Copernicus inputs are committed so teammates can run the demo immediately
+!data/raw/s1/
+data/raw/s1/*
+!data/raw/s1/pre.tif
+!data/raw/s1/post.tif
+!data/raw/dem/
+data/raw/dem/*
+!data/raw/dem/copernicus_dem_area.tif
+!data/raw/ghsl/
+data/raw/ghsl/*
+!data/raw/ghsl/ghsl_pop_2025_area.tif

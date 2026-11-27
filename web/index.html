@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>112 Blackout Forecaster</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --bg:#0f1720; --panel:#16212d; --line:#263445; --text:#e6edf3; --muted:#8b9bb0;
+          --ok:#2fbf71; --warn:#f2a93b; --bad:#e5484d; --accent:#4ea1ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+         background:var(--bg); color:var(--text); display:grid; grid-template-columns:1fr 400px; height:100vh; }
+  #map { height:100vh; }
+  aside { background:var(--panel); border-left:1px solid var(--line); overflow-y:auto; padding:16px 18px; }
+  h1 { font-size:18px; margin:0 0 2px; } h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em;
+       color:var(--muted); margin:20px 0 8px; }
+  .sub { color:var(--muted); font-size:12px; }
+  .clock { display:flex; align-items:center; gap:10px; margin-top:14px; }
+  .clock b { font-size:28px; font-variant-numeric:tabular-nums; min-width:90px; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .stat { background:#0f1720; border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .stat .v { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  td, th { padding:5px 4px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:500; }
+  tr.click { cursor:pointer; } tr.click:hover { background:#1d2a39; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .badge { display:inline-block; font-size:10.5px; padding:1px 6px; border-radius:10px; font-weight:600; }
+  .REAL { background:#1f4d33; color:#7ee2a8; } .PARTIAL { background:#4d3f1f; color:#f2c46b; }
+  .INFERRED { background:#1f3a4d; color:#8cc8f2; } .SIMULATED { background:#4d1f22; color:#f29a9d; }
+  .trust-ok { color:var(--ok); } .trust-bad { color:var(--bad); font-weight:600; }
+  .alert { background:#0f1720; border:1px solid var(--line); border-left:3px solid var(--warn);
+           border-radius:6px; padding:10px; font-size:12.5px; }
+  .legend { background:rgba(22,33,45,.92); color:var(--text); padding:8px 10px; border-radius:6px;
+            font-size:12px; line-height:1.6; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .leaflet-popup-content { font-size:12.5px; }
+  button { background:#22344a; color:var(--text); border:1px solid var(--line); border-radius:6px;
+           padding:6px 10px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<aside>
+  <h1>112 Blackout Forecaster</h1>
+  <div class="sub" id="scenario">loading…</div>
+
+  <div class="clock">
+    <button id="play">▶</button>
+    <b id="tlabel">T+0 h</b>
+    <input id="slider" type="range" min="0" max="36" value="0" step="1">
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v" id="sPeople">–</div><div class="l">people expected without 112</div></div>
+    <div class="stat"><div class="v" id="sVill">–</div><div class="l">villages &gt;50% likely silent</div></div>
+    <div class="stat"><div class="v" id="sMasts">–</div><div class="l">masts likely off air</div></div>
+    <div class="stat"><div class="v" id="sCrews">–</div><div class="l">crew jobs on time</div></div>
+  </div>
+
+  <h2>Villages going silent first</h2>
+  <table id="rank"><thead><tr><th>Village</th><th class="num">People</th><th class="num">Silent in</th><th class="num">P(24h)</th></tr></thead><tbody></tbody></table>
+
+  <h2>Dispatch plan (generators / comms kits)</h2>
+  <table id="disp"><thead><tr><th>Crew</th><th>Mast</th><th class="num">Arrive</th><th class="num">Deadline</th><th>Galileo OSNMA</th></tr></thead><tbody></tbody></table>
+
+  <h2>Last-mile warning (Galileo EWSS)</h2>
+  <div id="alert" class="alert">Click a village to preview its warning.</div>
+
+  <h2>Data provenance</h2>
+  <table id="prov"><tbody></tbody></table>
+  <p class="sub">Map data © OpenStreetMap contributors. Contains modified Copernicus data.</p>
+</aside>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map', { preferCanvas: true });
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap contributors © CARTO', maxZoom: 18 }).addTo(map);
+
+const get = async (f) => { try { const r = await fetch('data/' + f); return r.ok ? r.json() : null; } catch { return null; } };
+const ramp = (p) => p >= 0.75 ? '#e5484d' : p >= 0.5 ? '#f2703b' : p >= 0.25 ? '#f2a93b' : p >= 0.05 ? '#c9d46b' : '#2fbf71';
+const fmtH = (h) => (h === null || h === undefined || Number.isNaN(h)) ? '–' : `${(+h).toFixed(1)} h`;
+let D = {}, layers = {}, t = 0, timer = null;
+
+(async () => {
+  [D.meta, D.villages, D.masts, D.lines, D.routes, D.depots, D.blocked, D.s1, D.alerts] = await Promise.all(
+    ['meta.json','villages.geojson','masts.geojson','lines.geojson','routes.geojson','depots.geojson',
+     'blocked_roads.geojson','s1_change.geojson','alerts.json'].map(get));
+  if (!D.meta) { document.getElementById('scenario').textContent = 'No data yet - run python run_pipeline.py'; return; }
+  const m = D.meta;
+  document.getElementById('scenario').textContent =
+    `${m.area} · ${m.storm} · ${m.simulations} Monte Carlo runs · ${m.villages} villages, ${m.masts} masts`;
+  const [w, s, e, n] = m.bbox; map.fitBounds([[s, w], [n, e]]);
+
+  layers.lines = L.geoJSON(D.lines, { style: f => ({ color: f.properties.p_fail > 0.3 ? '#e5484d' : f.properties.p_fail > 0.1 ? '#f2a93b' : '#55657a',
+      weight: f.properties.p_fail > 0.1 ? 2.5 : 1.2, opacity: .85 }),
+    onEachFeature: (f, l) => l.bindPopup(`<b>Power line segment</b><br>P(fail) ${(f.properties.p_fail*100).toFixed(0)}%<br>
+      Forest corridor ${(f.properties.forest*100).toFixed(0)}% · gust ${f.properties.gust} m/s<br>Class ${f.properties.vclass}`) }).addTo(map);
+  if (D.blocked) layers.blocked = L.geoJSON(D.blocked, { style: { color: '#ff4fd8', weight: 3, dashArray: '4 4' } }).addTo(map);
+  if (D.s1) layers.s1 = L.geoJSON(D.s1, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 1.5, color: '#b48cff', weight: 0, fillOpacity: .6 }) });
+  layers.masts = L.geoJSON(D.masts, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 4, weight: 1, color: '#000', fillOpacity: .95 }),
+    onEachFeature: (f, l) => l.bindPopup(() => { const p = f.properties; return `<b>Mast ${p.mast_id}</b> (${p.operator})<br>
+      P(grid loss) ${(p.p_grid_loss*100).toFixed(0)}% · battery ${p.battery_h} h (simulated)<br>
+      Median off-air at ${fmtH(p.deadline_h)} · P(off air now) ${(p.p_down_series[t]*100).toFixed(0)}%`; }) }).addTo(map);
+  layers.villages = L.geoJSON(D.villages, { pointToLayer: (f, ll) => L.circleMarker(ll, {
+      radius: Math.max(3, Math.min(16, Math.sqrt(f.properties.population) / 2.2)), weight: 1, color: '#0b0f14', fillOpacity: .9 }),
+    onEachFeature: (f, l) => { l.on('click', () => showAlert(f.properties.village_id));
+      l.bindPopup(() => { const p = f.properties; return `<b>${p.name}</b> (${p.place})<br>${p.population} people · ${p.n_masts_covering} masts cover it<br>
+        ${p.baseline_no_coverage ? '<b>No coverage even in normal times</b><br>' : ''}
+        P(no 112 now) ${(p.p_series[t]*100).toFixed(0)}% · within 24 h ${(p.p_silent_24h*100).toFixed(0)}%<br>
+        Median silent from ${fmtH(p.median_silent_start_h)} · expected ${p.expected_silent_h} h without 112`; }); } }).addTo(map);
+  if (D.routes) layers.routes = L.geoJSON(D.routes, { style: f => ({ color: f.properties.osnma.startsWith('FAILED') ? '#f2a93b' : '#4ea1ff',
+      weight: 3, opacity: .9, dashArray: f.properties.on_time ? null : '6 6' }),
+    onEachFeature: (f, l) => l.bindPopup(`<b>${f.properties.crew}</b> job ${f.properties.seq} → ${f.properties.mast_id}<br>
+      Arrive T+${f.properties.arrive_h} h · deadline T+${f.properties.deadline_h} h ${f.properties.on_time ? '✔' : '✖ late'}<br>
+      OSNMA: ${f.properties.osnma}`) }).addTo(map);
+  if (D.depots) layers.depots = L.geoJSON(D.depots, { pointToLayer: (f, ll) => L.marker(ll, { icon: L.divIcon({ className: '', html: '🚒', iconSize: [18, 18] }) }),
+    onEachFeature: (f, l) => l.bindTooltip(f.properties.name) }).addTo(map);
+
+  const overlays = { 'Power line risk': layers.lines, 'Masts': layers.masts, 'Villages': layers.villages };
+  if (layers.routes) overlays['Crew routes'] = layers.routes;
+  if (layers.blocked) overlays['Blocked roads'] = layers.blocked;
+  if (layers.s1) overlays['Sentinel-1 change'] = layers.s1;
+  if (layers.depots) overlays['Depots'] = layers.depots;
+  L.control.layers(null, overlays, { collapsed: false }).addTo(map);
+  const lg = L.control({ position: 'bottomleft' });
+  lg.onAdd = () => { const d = L.DomUtil.create('div', 'legend'); d.innerHTML =
+    `<b>P(village has no 112)</b><br>` + [[0,'<5%'],[.1,'5–25%'],[.3,'25–50%'],[.6,'50–75%'],[.8,'>75%']]
+      .map(([p, s]) => `<span class="dot" style="background:${ramp(p)}"></span>${s}`).join('<br>') +
+    `<br><span style="color:#4ea1ff">━</span> crew route · <span style="color:#f2a93b">━</span> OSNMA failed<br><span style="color:#ff4fd8">┅</span> blocked road`;
+    return d; };
+  lg.addTo(map);
+
+  // provenance
+  document.querySelector('#prov tbody').innerHTML = Object.entries(m.provenance).map(([k, v]) =>
+    `<tr><td>${k}</td><td><span class="badge ${v.status}">${v.status}</span></td><td class="sub">${v.source}${v.detail ? ' – ' + v.detail : ''}</td></tr>`).join('');
+  // dispatch
+  const legs = D.routes ? D.routes.features.map(f => f.properties) : [];
+  document.querySelector('#disp tbody').innerHTML = legs.map(p => `<tr><td>${p.crew}</td><td>${p.mast_id}<br><span class="sub">${p.operator}</span></td>
+    <td class="num">T+${p.arrive_h}</td><td class="num">T+${p.deadline_h} ${p.on_time ? '✔' : '✖'}</td>
+    <td class="${p.osnma.startsWith('FAILED') ? 'trust-bad' : 'trust-ok'}">${p.osnma}</td></tr>`).join('') ||
+    '<tr><td colspan="5" class="sub">No dispatch (no depots or no at-risk masts)</td></tr>';
+  document.getElementById('sCrews').textContent = legs.length ? `${legs.filter(p => p.on_time).length}/${legs.length}` : '–';
+
+  document.getElementById('slider').addEventListener('input', e => setT(+e.target.value));
+  document.getElementById('play').addEventListener('click', () => {
+    if (timer) { clearInterval(timer); timer = null; document.getElementById('play').textContent = '▶'; return; }
+    document.getElementById('play').textContent = '⏸';
+    timer = setInterval(() => { const nt = (t + 1) % 37; document.getElementById('slider').value = nt; setT(nt); }, 450);
+  });
+  setT(0);
+})();
+
+function setT(nt) {
+  t = nt;
+  document.getElementById('tlabel').textContent = `T+${t} h`;
+  layers.villages.eachLayer(l => l.setStyle({ fillColor: ramp(l.feature.properties.p_series[t]) }));
+  layers.masts.eachLayer(l => { const p = l.feature.properties.p_down_series[t];
+    l.setStyle({ fillColor: p > .5 ? '#e5484d' : p > .1 ? '#f2a93b' : '#c7d2de' }); });
+  document.getElementById('sPeople').textContent = D.meta.expected_people_without_112[t].toLocaleString();
+  const vs = D.villages.features.map(f => f.properties);
+  document.getElementById('sVill').textContent = vs.filter(p => p.p_series[t] > .5).length;
+  document.getElementById('sMasts').textContent = D.masts.features.filter(f => f.properties.p_down_series[t] > .5).length;
+  const rank = vs.filter(p => p.p_silent_24h > 0.05).sort((a, b) => b.priority - a.priority).slice(0, 12);
+  document.querySelector('#rank tbody').innerHTML = rank.map(p => `<tr class="click" data-id="${p.village_id}">
+    <td>${p.name}${p.vulnerability > 1 ? ' <span class="badge PARTIAL">care</span>' : ''}</td><td class="num">${p.population}</td>
+    <td class="num">${fmtH(p.median_silent_start_h)}</td><td class="num" style="color:${ramp(p.p_silent_24h)}">${(p.p_silent_24h*100).toFixed(0)}%</td></tr>`).join('');
+  document.querySelectorAll('#rank tr.click').forEach(tr => tr.onclick = () => zoomTo(tr.dataset.id));
+}
+
+function zoomTo(id) {
+  layers.villages.eachLayer(l => { if (l.feature.properties.village_id === id) { map.setView(l.getLatLng(), 12); l.openPopup(); } });
+  showAlert(id);
+}
+
+function showAlert(id) {
+  const a = (D.alerts || []).find(x => x.area.village_id === id);
+  document.getElementById('alert').innerHTML = a ?
+    `<div><span class="badge SIMULATED">SIMULATED</span> severity <b>${a.severity}</b> · onset ${a.onset_utc.slice(0,16).replace('T',' ')} UTC</div>
+     <p style="margin:8px 0 4px">🇱🇹 ${a.instruction_lt}</p><p style="margin:0" class="sub">🇬🇧 ${a.instruction_en}</p>
+     <p class="sub" style="margin:6px 0 0">Broadcast via Galileo EWSS - works when mobile masts are down. Sender: ${a.sender}</p>` :
+    'No warning needed for this village (P(24 h) below 50%).';
+}
+</script>
+</body>
+</html>

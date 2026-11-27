@@ -1,0 +1,376 @@
+"""Load every input layer with graceful fallbacks, and record provenance.
+
+Each loader returns data in config.METRIC_CRS and registers how real it is:
+  REAL       - measured / official data used as-is
+  PARTIAL    - real data with known gaps or approximations
+  INFERRED   - derived by our model from real data
+  SIMULATED  - placeholder, must be labelled as such in the demo
+"""
+from __future__ import annotations
+
+import gzip
+import io
+import math
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import geopandas as gpd
+from shapely.geometry import Point, box
+from shapely.ops import substring
+
+import config
+
+PROVENANCE: dict[str, dict] = {}
+
+
+def note(layer: str, status: str, source: str, detail: str = ""):
+    PROVENANCE[layer] = {"status": status, "source": source, "detail": detail}
+    print(f"  [{status:9}] {layer}: {source}" + (f" - {detail}" if detail else ""))
+
+
+def rng(offset: int = 0) -> np.random.Generator:
+    return np.random.default_rng(config.SEED + offset)
+
+
+def study_area() -> gpd.GeoSeries:
+    return gpd.GeoSeries([box(*config.BBOX)], crs="EPSG:4326").to_crs(config.METRIC_CRS)
+
+
+def _osm(name: str) -> gpd.GeoDataFrame | None:
+    p = config.RAW / "osm" / f"{name}.gpkg"
+    if not p.exists():
+        return None
+    g = gpd.read_file(p)
+    return g.to_crs(config.METRIC_CRS) if len(g) else None
+
+
+# ----------------------------------------------------------------------------- rasters
+def sample_rasters(paths: list[Path], pts: gpd.GeoSeries, nodata_vals=(None,)) -> np.ndarray:
+    """Sample the first band of one or more (tiled) rasters at points. NaN where no data."""
+    import rasterio
+    out = np.full(len(pts), np.nan)
+    for p in paths:
+        with rasterio.open(p) as src:
+            local = pts.to_crs(src.crs)
+            xs, ys = local.x.values, local.y.values
+            l, b, r, t = src.bounds
+            inside = (xs >= l) & (xs <= r) & (ys >= b) & (ys <= t) & np.isnan(out)
+            if not inside.any():
+                continue
+            vals = np.array([v[0] for v in src.sample(zip(xs[inside], ys[inside]))], dtype=float)
+            nd = src.nodata
+            if nd is not None:
+                vals[vals == nd] = np.nan
+            out[np.where(inside)[0]] = vals
+    return out
+
+
+# ----------------------------------------------------------------------------- power lines
+def _voltage_class(row) -> str:
+    if str(row.get("power")) == "minor_line":
+        return "LV/MV"
+    v = str(row.get("voltage") or "")
+    nums = [int(x) for x in v.replace(",", ";").split(";") if x.strip().isdigit()]
+    if not nums:
+        return "MV?"
+    m = max(nums)
+    if m >= 300_000:
+        return "EHV"
+    if m >= 100_000:
+        return "HV"
+    return "MV"
+
+
+def power_segments() -> gpd.GeoDataFrame:
+    g = _osm("power")
+    lines = None
+    if g is not None:
+        lines = g[g.geom_type.isin(["LineString", "MultiLineString"])].explode(index_parts=False)
+        lines = lines[lines["power"].isin(["line", "minor_line", "cable"])] if "power" in lines else lines
+    if lines is not None and len(lines) and lines.length.sum() > 50_000:
+        lines = lines.copy()
+        lines["vclass"] = lines.apply(_voltage_class, axis=1)
+        note("power_lines", "PARTIAL", "OpenStreetMap power=line/minor_line",
+             f"{lines.length.sum() / 1000:.0f} km mapped; rural low-voltage lines may be missing")
+    else:
+        # Proxy: rural medium-voltage lines mostly follow local roads.
+        roads = load_roads_gdf()
+        lines = roads[roads["highway"].astype(str).str.contains(
+            "tertiary|unclassified|secondary")].copy()
+        lines["vclass"] = "proxy"
+        note("power_lines", "INFERRED", "road network used as proxy for MV feeders",
+             "OSM power lines missing in this area")
+    segs = []
+    for geom, vc in zip(lines.geometry, lines["vclass"]):
+        L = geom.length
+        n = max(1, math.ceil(L / config.SEGMENT_M))
+        for i in range(n):
+            segs.append((substring(geom, i * L / n, (i + 1) * L / n), vc))
+    seg = gpd.GeoDataFrame({"vclass": [s[1] for s in segs]}, geometry=[s[0] for s in segs],
+                           crs=config.METRIC_CRS)
+    seg = seg[seg.length > 1].reset_index(drop=True)
+    seg["seg_id"] = np.arange(len(seg))
+    return seg
+
+
+def _sample_points_along(seg: gpd.GeoDataFrame, step: float = 100.0):
+    """Points every `step` m along each segment; returns (points GeoSeries, owner index)."""
+    pts, owner = [], []
+    for i, geom in enumerate(seg.geometry):
+        n = max(2, int(geom.length // step) + 1)
+        for d in np.linspace(0, geom.length, n):
+            pts.append(geom.interpolate(d))
+            owner.append(i)
+    return gpd.GeoSeries(pts, crs=seg.crs), np.array(owner)
+
+
+def forest_exposure(seg: gpd.GeoDataFrame) -> np.ndarray:
+    """Fraction (0..1) of each segment's corridor that is forest."""
+    pts, owner = _sample_points_along(seg)
+    tifs = sorted((config.RAW / "clms").glob("*.tif")) if (config.RAW / "clms").exists() else []
+    if tifs:
+        tcd = sample_rasters(tifs, pts)
+        tcd[(tcd < 0) | (tcd > 100)] = np.nan
+        val = np.nan_to_num(tcd, nan=0.0) / 100.0
+        note("forest", "REAL", "Copernicus CLMS Tree Cover Density", f"{len(tifs)} raster(s)")
+    else:
+        forest = _osm("forest")
+        if forest is None:
+            note("forest", "SIMULATED", "no forest layer", "uniform 0.5")
+            return np.full(len(seg), 0.5)
+        forest = forest[forest.geom_type.isin(["Polygon", "MultiPolygon"])]
+        forest = gpd.GeoDataFrame(geometry=forest.buffer(config.FOREST_BUFFER_M), crs=seg.crs)
+        hit = gpd.sjoin(gpd.GeoDataFrame(geometry=pts), forest, predicate="within", how="left")
+        inside = ~hit.index_right.isna()
+        val = inside.groupby(level=0).any().reindex(range(len(pts)), fill_value=False).values
+        val = val.astype(float)
+        note("forest", "PARTIAL", "OpenStreetMap landuse=forest / natural=wood",
+             "replace with Copernicus Tree Cover Density in data/raw/clms/")
+    return pd.Series(val).groupby(owner).mean().reindex(range(len(seg)), fill_value=0).values
+
+
+def wind(seg: gpd.GeoDataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """Peak gust (m/s) and hour of peak (relative to STORM_START) per segment."""
+    mid = seg.geometry.interpolate(0.5, normalized=True).to_crs("EPSG:4326")
+    f = config.RAW / "era5" / "era5_wind.nc"
+    if f.exists():
+        import xarray as xr
+        ds = xr.open_dataset(f)
+        var = "fg10" if "fg10" in ds else [v for v in ds.data_vars if "fg" in v or "gust" in v][0]
+        tdim = "valid_time" if "valid_time" in ds.dims else "time"
+        da = ds[var]
+        sel = da.sel(latitude=xr.DataArray(mid.y.values, dims="p"),
+                     longitude=xr.DataArray(mid.x.values, dims="p"), method="nearest")
+        gust = sel.max(tdim).values.astype(float)
+        tmax = pd.to_datetime(sel.idxmax(tdim).values)
+        start = pd.Timestamp(config.STORM_START_UTC)
+        hours = ((tmax - start).total_seconds() / 3600).values.astype(float)
+        hours = np.clip(hours, 0, config.HORIZON_H)
+        note("wind", "REAL", "Copernicus ERA5 10 m wind gust", f"max {np.nanmax(gust):.1f} m/s")
+        return gust, hours
+    # Fallback: uniform gust, storm front moving west -> east over ~3 h
+    w, _, e, _ = config.BBOX
+    hours = (mid.x.values - w) / (e - w) * 3.0
+    note("wind", "SIMULATED", f"uniform {config.FALLBACK_GUST_MS} m/s gust, W->E front",
+         "download ERA5 to make this real")
+    return np.full(len(seg), config.FALLBACK_GUST_MS), hours
+
+
+def soil_wetness(seg: gpd.GeoDataFrame) -> np.ndarray:
+    """Soil wetness anomaly in -1..1 (wet soil -> more uprooting)."""
+    f = config.RAW / "era5" / "era5land_soil.nc"
+    if not f.exists():
+        note("soil", "SIMULATED", "not used", "download ERA5-Land soil moisture to include")
+        return np.zeros(len(seg))
+    import xarray as xr
+    ds = xr.open_dataset(f)
+    var = "swvl1" if "swvl1" in ds else list(ds.data_vars)[0]
+    mid = seg.geometry.interpolate(0.5, normalized=True).to_crs("EPSG:4326")
+    tdim = "valid_time" if "valid_time" in ds.dims else "time"
+    v = ds[var].mean(tdim).sel(latitude=xr.DataArray(mid.y.values, dims="p"),
+                               longitude=xr.DataArray(mid.x.values, dims="p"),
+                               method="nearest").values.astype(float)
+    v = np.nan_to_num(v, nan=np.nanmean(v))
+    z = (v - v.mean()) / (v.std() + 1e-9)
+    note("soil", "REAL", "Copernicus ERA5-Land soil moisture layer 1")
+    return np.clip(z / 2, -1, 1)
+
+
+def elevation_z(seg: gpd.GeoDataFrame) -> np.ndarray:
+    tifs = sorted((config.RAW / "dem").glob("*.tif")) if (config.RAW / "dem").exists() else []
+    if not tifs:
+        note("dem", "SIMULATED", "not used", "run download/get_dem.py")
+        return np.zeros(len(seg))
+    mid = seg.geometry.interpolate(0.5, normalized=True)
+    el = sample_rasters(tifs, mid)
+    el = np.nan_to_num(el, nan=np.nanmedian(el))
+    note("dem", "REAL", "Copernicus DEM GLO-30", f"{len(tifs)} tile(s)")
+    return np.clip((el - np.median(el)) / (el.std() + 1e-9), -2, 2)
+
+
+# ----------------------------------------------------------------------------- masts
+def masts() -> gpd.GeoDataFrame:
+    f = config.RAW / "cells" / "246.csv.gz"
+    if f.exists():
+        m = _masts_from_opencellid(f)
+        if len(m) >= 5:
+            return m
+    osm = _osm("masts")
+    if osm is not None and len(osm) >= 5:
+        osm = osm.copy()
+        osm["geometry"] = osm.geometry.centroid
+        m = gpd.GeoDataFrame({"operator": "unknown", "coverage_m": config.DEFAULT_COVERAGE_M,
+                              "n_cells": 0}, geometry=osm.geometry.values, crs=config.METRIC_CRS)
+        note("masts", "PARTIAL", "OpenStreetMap man_made=mast/tower",
+             "operator unknown; add OpenCelliD (data/raw/cells/246.csv.gz)")
+        return _finish_masts(m)
+    return _synthetic_masts()
+
+
+def _masts_from_opencellid(f: Path) -> gpd.GeoDataFrame:
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    from scipy.sparse import coo_matrix
+    names = ["radio", "mcc", "net", "area", "cell", "unit", "lon", "lat", "range", "samples",
+             "changeable", "created", "updated", "averageSignal"]
+    with gzip.open(f, "rt") as fh:
+        first = fh.readline()
+    header = 0 if first.lower().startswith("radio") else None
+    df = pd.read_csv(f, compression="gzip", header=header,
+                     names=None if header == 0 else names, low_memory=False)
+    df.columns = [c.strip().lower() for c in df.columns]
+    w, s, e, n = config.BBOX
+    df = df[(df.lon.between(w, e)) & (df.lat.between(s, n)) & (df.mcc == 246)]
+    g = gpd.GeoDataFrame(df, geometry=gpd.points_from_xy(df.lon, df.lat), crs="EPSG:4326")
+    g = g.to_crs(config.METRIC_CRS)
+    rows = []
+    for net, grp in g.groupby("net"):
+        xy = np.c_[grp.geometry.x, grp.geometry.y]
+        pairs = cKDTree(xy).query_pairs(250, output_type="ndarray")
+        nn = len(xy)
+        if len(pairs):
+            adj = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(nn, nn))
+            _, lab = connected_components(adj, directed=False)
+        else:
+            lab = np.arange(nn)
+        grp = grp.assign(site=lab)
+        for _, site in grp.groupby("site"):
+            rng_m = pd.to_numeric(site["range"], errors="coerce").median()
+            cov = float(np.clip(rng_m if rng_m and rng_m > 0 else config.DEFAULT_COVERAGE_M,
+                                1500, 10000))
+            rows.append({"operator": config.OPERATORS.get(f"{int(net):02d}", f"net {int(net)}"),
+                         "coverage_m": cov, "n_cells": len(site),
+                         "geometry": Point(site.geometry.x.mean(), site.geometry.y.mean())})
+    m = gpd.GeoDataFrame(rows, crs=config.METRIC_CRS)
+    note("masts", "PARTIAL", "OpenCelliD crowdsourced cells (MCC 246) clustered into sites",
+         f"{len(m)} approximate sites; exact positions belong to operators")
+    return _finish_masts(m)
+
+
+def _synthetic_masts() -> gpd.GeoDataFrame:
+    area = study_area().iloc[0]
+    minx, miny, maxx, maxy = area.bounds
+    r = rng(1)
+    rows = []
+    for k, op in enumerate(config.OPERATORS.values()):
+        sp = 7000.0
+        for y in np.arange(miny + sp / 2 + k * 1500, maxy, sp * 0.87):
+            off = (int((y - miny) / (sp * 0.87)) % 2) * sp / 2
+            for x in np.arange(minx + off + k * 2000, maxx, sp):
+                jx, jy = r.normal(0, 800, 2)
+                rows.append({"operator": op, "coverage_m": float(r.uniform(4000, 7000)),
+                             "n_cells": 0, "geometry": Point(x + jx, y + jy)})
+    m = gpd.GeoDataFrame(rows, crs=config.METRIC_CRS)
+    note("masts", "SIMULATED", "synthetic hexagonal mast layout, 3 operators",
+         "replace with OpenCelliD or RRT data")
+    return _finish_masts(m)
+
+
+def _finish_masts(m: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    m = m.reset_index(drop=True)
+    m["mast_id"] = [f"M{i:03d}" for i in range(len(m))]
+    m["battery_h"] = rng(2).uniform(*config.BATTERY_H, len(m)).round(1)
+    note("battery", "SIMULATED", f"uniform {config.BATTERY_H[0]}-{config.BATTERY_H[1]} h per mast",
+         "range from LRT reporting on the Aug 2026 storm; real values only from operators")
+    return m
+
+
+# ----------------------------------------------------------------------------- villages
+def villages() -> gpd.GeoDataFrame:
+    p = _osm("places")
+    if p is None or not len(p):
+        raise SystemExit("No places found - run download/get_osm.py first")
+    p = p.copy()
+    p["geometry"] = p.geometry.centroid
+    p = p[p["place"].isin(list(config.PLACE_POP_DEFAULT))].reset_index(drop=True)
+    area = _osm("area")
+    if area is not None:
+        p = p[p.within(area.union_all())].reset_index(drop=True)
+        note("study_area", "REAL", f"OSM boundary: {config.AREA_OSM_QUERY}", f"{len(p)} settlements")
+    p["name"] = p["name"].fillna("(unnamed)") if "name" in p else "(unnamed)"
+    pop = pd.to_numeric(p.get("population"), errors="coerce") if "population" in p else None
+    ghsl = sorted((config.RAW / "ghsl").glob("*.tif")) if (config.RAW / "ghsl").exists() else []
+    if ghsl:
+        est = _ghsl_population(ghsl, p.geometry)
+        note("population", "REAL", "Copernicus GHSL population grid (sum within 800 m)")
+    else:
+        est = p["place"].map(config.PLACE_POP_DEFAULT).astype(float).values
+        note("population", "PARTIAL", "OSM population tag, else typical size per place type",
+             "add GHSL raster to data/raw/ghsl/")
+    if pop is not None:
+        est = np.where(pop.notna(), pop, est)
+    p["population"] = np.maximum(np.nan_to_num(est, nan=10), 1).round().astype(int)
+    p["village_id"] = [f"V{i:03d}" for i in range(len(p))]
+    return p[["village_id", "name", "place", "population", "geometry"]]
+
+
+def _ghsl_population(paths, pts: gpd.GeoSeries, radius=800.0) -> np.ndarray:
+    import rasterio
+    from rasterio.windows import from_bounds
+    out = np.full(len(pts), np.nan)
+    for path in paths:
+        with rasterio.open(path) as src:
+            local = pts.to_crs(src.crs)
+            geographic = src.crs.is_geographic
+            for i, pt in enumerate(local):
+                if not np.isnan(out[i]):
+                    continue
+                r = radius / 111_000 if geographic else radius
+                l, b, rr, t = src.bounds
+                if not (l <= pt.x <= rr and b <= pt.y <= t):
+                    continue
+                win = from_bounds(pt.x - r, pt.y - r, pt.x + r, pt.y + r, src.transform)
+                arr = src.read(1, window=win, boundless=True, fill_value=0).astype(float)
+                arr[arr < 0] = 0
+                out[i] = arr.sum()
+    return out
+
+
+def facilities() -> gpd.GeoDataFrame | None:
+    f = _osm("facilities")
+    if f is None:
+        return None
+    f = f.copy()
+    f["geometry"] = f.geometry.centroid
+    f["name"] = f["name"].fillna(f["amenity"]) if "name" in f else f["amenity"]
+    note("facilities", "REAL", "OpenStreetMap amenities (fire stations, care homes, halls...)")
+    return f
+
+
+# ----------------------------------------------------------------------------- roads
+def load_roads_graph():
+    import osmnx as ox
+    p = config.RAW / "osm" / "roads.graphml"
+    if not p.exists():
+        raise SystemExit("roads.graphml missing - run download/get_osm.py first")
+    G = ox.load_graphml(p)
+    G = ox.routing.add_edge_speeds(G)
+    G = ox.routing.add_edge_travel_times(G)
+    return ox.project_graph(G, to_crs=config.METRIC_CRS)
+
+
+def load_roads_gdf() -> gpd.GeoDataFrame:
+    import osmnx as ox
+    G = load_roads_graph()
+    return ox.graph_to_gdfs(G, nodes=False).reset_index()
