@@ -24,7 +24,7 @@ def line_risk(seg, forest, gust, soil, elev_z, s1_damage=None) -> np.ndarray:
     If Sentinel-1 shows post-storm change along the segment, the probability is raised (the
     satellite 'confirms' damage - this is the post-event correction step).
     """
-    z = -6.0 + 3.0 * forest + 0.20 * (gust - 20.0) + 0.6 * soil + 0.25 * elev_z
+    z = config.RISK_INTERCEPT + 3.0 * forest + 0.20 * (gust - 20.0) + 0.6 * soil + 0.25 * elev_z
     p = 1 / (1 + np.exp(-z))
     p *= seg["vclass"].map(VOLTAGE_FACTOR).fillna(0.8).values
     p *= np.clip(seg.length.values / config.SEGMENT_M, 0.2, 1.5)

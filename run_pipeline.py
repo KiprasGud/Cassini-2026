@@ -22,6 +22,9 @@ from blackout import model, dispatch, alerts, s1_change
 def to_web(gdf, name, cols):
     config.WEB_DATA.mkdir(parents=True, exist_ok=True)
     out = gdf[cols + ["geometry"]].to_crs("EPSG:4326")
+    for c in cols:  # list columns -> JSON text (the web map parses them back)
+        if len(out) and isinstance(out[c].iloc[0], (list, tuple, np.ndarray)):
+            out[c] = out[c].apply(lambda v: json.dumps([round(float(x), 3) for x in v]))
     out.to_file(config.WEB_DATA / f"{name}.geojson", driver="GeoJSON", COORDINATE_PRECISION=5)
     print(f"  wrote web/data/{name}.geojson ({len(out)})")
 

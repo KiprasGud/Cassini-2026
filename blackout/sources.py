@@ -217,11 +217,16 @@ def masts() -> gpd.GeoDataFrame:
         if len(m) >= 5:
             return m
     osm = _osm("masts")
+    if osm is not None:
+        mm = osm.get("man_made", pd.Series("", index=osm.index)).astype(str)
+        tt = osm.get("tower:type", pd.Series("", index=osm.index)).astype(str)
+        mob = osm.get("communication:mobile_phone", pd.Series("", index=osm.index)).astype(str)
+        osm = osm[mm.isin(["mast", "communications_tower"]) | tt.eq("communication") | mob.eq("yes")]
     if osm is not None and len(osm) >= 5:
-        osm = osm.copy()
-        osm["geometry"] = osm.geometry.centroid
-        m = gpd.GeoDataFrame({"operator": "unknown", "coverage_m": config.DEFAULT_COVERAGE_M,
-                              "n_cells": 0}, geometry=osm.geometry.values, crs=config.METRIC_CRS)
+        pts = osm.geometry.centroid.values
+        m = gpd.GeoDataFrame({"operator": ["unknown"] * len(pts),
+                              "coverage_m": [float(config.DEFAULT_COVERAGE_M)] * len(pts),
+                              "n_cells": [0] * len(pts)}, geometry=pts, crs=config.METRIC_CRS)
         note("masts", "PARTIAL", "OpenStreetMap man_made=mast/tower",
              "operator unknown; add OpenCelliD (data/raw/cells/246.csv.gz)")
         return _finish_masts(m)

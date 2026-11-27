@@ -2,14 +2,15 @@
 
 ## 1. Line failure risk (per ~1 km segment)
 ```
-z = -6 + 3.0·forest + 0.20·(gust − 20 m/s) + 0.6·soil_wetness + 0.25·elevation_z
+z = RISK_INTERCEPT (−5.5) + 3.0·forest + 0.20·(gust − 20 m/s) + 0.6·soil_wetness + 0.25·elevation_z
 p_fail = sigmoid(z) × voltage_factor × length_factor
 ```
 - `forest`: share of the 30 m corridor that is forest (CLMS Tree Cover Density; OSM forest as fallback).
 - `gust`: ERA5 peak 10 m gust at the segment; the hour of the peak is the failure onset.
 - `voltage_factor`: LV/MV 1.0, MV 0.9, HV 0.25, EHV 0.1 — transmission corridors are wide and cleared.
-- Coefficients are set by judgement so that a forested MV segment in a 28 m/s gust fails with ~10–15 %
-  per km and an open-field segment ~1 %. **To calibrate: backtest on ESO outage records for 22 Aug 2026.**
+- Slopes are set by judgement; the intercept is calibrated so the peak expected share of masts off air is
+  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations). Intercept −6 → 9 %,
+  −5 → 17 %, −4.5 → 23 %. **Next: backtest per municipality on ESO outage records.**
 - Post-storm correction: if Sentinel-1 shows > 3 dB change along > 30 % of a segment, p_fail ≥ 0.8.
 
 ## 2. Masts

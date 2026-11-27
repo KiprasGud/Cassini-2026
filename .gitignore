@@ -33,3 +33,4 @@ data/raw/dem/*
 !data/raw/ghsl/
 data/raw/ghsl/*
 !data/raw/ghsl/ghsl_pop_2025_area.tif
+.claude/
