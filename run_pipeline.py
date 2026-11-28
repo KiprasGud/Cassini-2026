@@ -165,8 +165,17 @@ def main():
              + f"; {config.PLAN_GEN_FAIL:.0%} of generators fail; crews leave at T+{config.MOBILISE_H:g} h; "
              f"travel x{config.PLAN_TRAVEL_MULT:g}; {n_excluded} masts of OSNMA-failed crews not counted")
     alert_list = alerts.build_alerts(vill, fac)
-    src.note("ewss_alerts", "SIMULATED", "CAMF-like JSON (EWSS not operational)",
+    src.note("ewss_alerts", "SIMULATED", "village alerts with CAMF fields (EWSS not operational)",
              f"{len(alert_list)} village alerts")
+    # WP07 (blackout/ewss.py): each alert also encoded as a 122-bit CAMF Issue 1.2 message (structured
+    # draft: provider ID and library version are placeholders; no official test vector exists)
+    from blackout import ewss
+    ll = vill.set_index("village_id").geometry.to_crs("EPSG:4326")
+    for a in alert_list:
+        p = ll.get(a["area"]["village_id"])
+        if p is not None:
+            a["lon"], a["lat"] = round(float(p.x), 6), round(float(p.y), 6)
+    ewss.annotate(alert_list, sent_utc=config.STORM_START_UTC)  # adds a["camf_hex"], notes ewss_camf
 
     print("Export:")
     to_web(seg[seg.p_fail >= 0.02], "lines", ["seg_id", "vclass", "p_fail", "forest", "gust", "onset_h"])
@@ -184,7 +193,9 @@ def main():
     to_web(depots.assign(name=depots["name"].astype(str)), "depots", ["name"])
     if block:
         import osmnx as ox
-        e = ox.graph_to_gdfs(G, nodes=False).loc[block].reset_index()[["geometry"]]
+        e = ox.graph_to_gdfs(G, nodes=False).loc[block].reset_index()
+        # one feature per road: a two-way road is two directed graph edges (u->v, v->u)
+        e = e[~e[["u", "v"]].apply(lambda r: frozenset(r), axis=1).duplicated()][["geometry"]]
         to_web(e.assign(blocked=True), "blocked_roads", ["blocked"])
     s1_images = None
     if ch is not None:

@@ -36,7 +36,7 @@ def build_alerts(villages, facilities, threshold=0.5):
         onset = (start + pd.Timedelta(hours=float(h) if not np.isnan(h) else 6)).isoformat()
         alerts.append({
             "status": "SIMULATED - Galileo EWSS not yet operational",
-            "format": "CAMF-like fields (not bit-encoded)",
+            "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
             "sender": "PAGD (Fire and Rescue Department) - example",
             "hazard": "Loss of mobile network and 112 access after storm power outage",
             "severity": "severe" if v["p_silent_12h"] >= 0.5 else "moderate",

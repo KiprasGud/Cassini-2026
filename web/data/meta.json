@@ -328,9 +328,14 @@
   },
   "ewss_alerts": {
    "status": "SIMULATED",
-   "source": "CAMF-like JSON (EWSS not operational)",
+   "source": "village alerts with CAMF fields (EWSS not operational)",
    "detail": "5 village alerts"
+  },
+  "ewss_camf": {
+   "status": "SIMULATED",
+   "source": "EWSS Common Alert Message Format (CAMF) Issue 1.2, March 2026 (https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf)",
+   "detail": "5 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T01:12:39.898655+00:00"
+ "generated_utc": "2026-11-28T01:18:22.155752+00:00"
 }
