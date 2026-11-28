@@ -1,0 +1,46 @@
+{
+ "pre": "s1_lt/s1_pre.png",
+ "post": "s1_lt/s1_post.png",
+ "change": "s1_lt/s1_change.png",
+ "dates": [
+  "2026-08-17..22",
+  "2026-08-23..28"
+ ],
+ "bounds": [
+  [
+   53.84636093348903,
+   20.9037744
+  ],
+  [
+   56.50042129999999,
+   26.885785454990277
+  ]
+ ],
+ "orbits": [
+  {
+   "orbit": 153,
+   "pre": "2026-08-21",
+   "post": "2026-08-27"
+  },
+  {
+   "orbit": 80,
+   "pre": "2026-08-22",
+   "post": "2026-08-28"
+  },
+  {
+   "orbit": 51,
+   "pre": "2026-08-20",
+   "post": "2026-08-26"
+  },
+  {
+   "orbit": 7,
+   "pre": "2026-08-17",
+   "post": "2026-08-23"
+  }
+ ],
+ "pixel_m": 50,
+ "changed_forest_pixels": 7478,
+ "forest_pixels": 10358757,
+ "threshold_db": 3.0,
+ "source": "Microsoft Planetary Computer sentinel-1-rtc (Sentinel-1 RTC gamma0 10 m), national mosaic; contains modified Copernicus Sentinel data 2026"
+}

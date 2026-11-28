@@ -47,6 +47,7 @@ def test_road_proxy_ignores_reverse_direction(monkeypatch):
         geometry=[LineString([(0, 0), (1000, 0)]), LineString([(1000, 0), (0, 0)])], crs=run_pipeline.config.METRIC_CRS)
     monkeypatch.setattr(sources, "_osm", lambda name: None)
     monkeypatch.setattr(sources, "load_roads_gdf", lambda: roads)
+    monkeypatch.setattr(sources, "_with_eso", lambda lines: lines)  # ignore a local ESO download
     seg = sources.power_segments()
     assert len(seg) == 1 and seg.vclass.tolist() == ["proxy"]
 
@@ -283,10 +284,23 @@ def test_pipeline_runs_offline_and_meets_c09(tiny_area):
         assert v[col].between(0, 1).all()
     assert (v["p_silent_12h"] <= v["p_silent_24h"] + 1e-9).all()
 
+    # plan v2 (C09 v2): named depots with a kind, blockages with a kind, line risk bands
+    d = gpd.read_file(web / "depots.geojson")
+    assert {"name", "kind", "crews"} <= set(d.columns)
+    assert not d["name"].astype(str).str.lower().isin(["fire_station", "fire station"]).any()
+    b = gpd.read_file(web / "blocked_roads.geojson")
+    if len(b):
+        assert b["kind"].isin(["forecast", "s1_candidate", "s1_confirmed", "reported", "manual"]).all()
+    lines = gpd.read_file(web / "lines.geojson")
+    if len(lines):
+        assert (lines["p_fail_p10"] <= lines["p_fail"] + 1e-9).all()
+        assert (lines["p_fail"] <= lines["p_fail_p90"] + 1e-9).all()
+        assert (lines.loc[lines["vclass"] == "UG", "p_fail"] < 0.05).all()
+
 
 def test_plan_never_worse_than_no_plan(tiny_area, monkeypatch):
     import config
-    monkeypatch.setattr(config, "FALLBACK_GUST_MS", 40.0)  # severe storm so masts actually go silent
+    monkeypatch.setattr(config, "FALLBACK_GUST_MS", 60.0)  # severe storm so masts actually go silent
     run_pipeline.main()
     meta = json.loads((tiny_area / "web_data" / "meta.json").read_text(encoding="utf-8"))
     assert max(meta["expected_people_without_112"]) > 0, "storm too weak to test the plan"

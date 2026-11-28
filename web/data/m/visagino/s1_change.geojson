@@ -1,0 +1,11 @@
+{
+"type": "FeatureCollection",
+"name": "s1_change",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "c": 1 }, "geometry": { "type": "Point", "coordinates": [ 26.48035, 55.57494 ] } },
+{ "type": "Feature", "properties": { "c": 1 }, "geometry": { "type": "Point", "coordinates": [ 26.48114, 55.57494 ] } },
+{ "type": "Feature", "properties": { "c": 1 }, "geometry": { "type": "Point", "coordinates": [ 26.48192, 55.57494 ] } }
+]
+}

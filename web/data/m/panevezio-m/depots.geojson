@@ -1,0 +1,12 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Panevėžio apskrities priešgaisrinė gelbėjimo valdyba", "kind": "PGT", "municipality": "Panevėžio miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.36159, 55.72557 ] } },
+{ "type": "Feature", "properties": { "name": "Panevėžio APGV 1-oji komanda.", "kind": "PGT", "municipality": "Panevėžio miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.3065, 55.73662 ] } },
+{ "type": "Feature", "properties": { "name": "Ramygalos ugniagesių komanda", "kind": "UK", "municipality": "Panevėžio rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.30514, 55.50484 ] } },
+{ "type": "Feature", "properties": { "name": "Tiltagalių ugniagesių komanda", "kind": "UK", "municipality": "Panevėžio rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.67515, 55.79971 ] } }
+]
+}

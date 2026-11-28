@@ -3,8 +3,9 @@ import { state, OP_COLOR, ramp, pick } from './state.js';
 import { tr } from './i18n.js';
 import { setT, showAlert } from './panels.js';
 import { h } from './dom.js';
+import { buildNational, paintNational } from './national.js';
 import {
-  villagePopup, mastPopup, depotPopup, crewPopup, linePopup, osnmaPopup, depotName,
+  villagePopup, mastPopup, depotPopup, crewPopup, linePopup, osnmaPopup, depotName, blockedPopup,
 } from './popup.js';
 
 /* ---------- map icons (see Figma "Map icons & Report") ---------- */
@@ -23,6 +24,8 @@ export const NODE_SVG = (c) => `<svg viewBox="0 0 40 40" aria-hidden="true"><pat
 export const svgIcon = (html, cls, w, h, anchorY) => L.divIcon({
   className: cls, html, iconSize: [w, h], iconAnchor: [w / 2, anchorY === undefined ? h / 2 : anchorY], popupAnchor: [0, -h / 2],
 });
+/** Power-line colour by p_fail (fitted model: most segments are below 0.05, the worst ~0.3). */
+export const lineColor = (p) => (p >= 0.1 ? '#8E2A20' : p >= 0.05 ? '#C2412F' : p >= 0.02 ? '#D9824F' : p >= 0.01 ? '#C9A227' : '#A89D8F');
 /* Swatches for layer-control rows; each mirrors the symbol its layer draws on the map. */
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LG = {
@@ -53,6 +56,7 @@ const villageSize = (pop) => Math.round(Math.max(10, Math.min(24, Math.sqrt(pop)
 
 export const map = L.map('map', { preferCanvas: true });
 state.map = map;
+window.cassiniMap = map; // for screenshots and the browser console
 // CARTO requires an application key. Supply window.CASSINI_CARTO_KEY before this module loads.
 const tileKey = window.CASSINI_CARTO_KEY;
 const baseTiles = tileKey ? L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${encodeURIComponent(tileKey)}`, {
@@ -92,7 +96,32 @@ export function renderLegend() {
   const row = (color, label) => { const dot = h('span', { className:'dot', 'aria-hidden':'true' }); dot.style.background = color; return h('div', {}, dot, label); };
   const rows = [h('b', {}, tr('legendTitle')), ...[[0, '<5%'], [0.1, '5–25%'], [0.3, '25–50%'], [0.6, '50–75%'], [0.8, '>75%']].map(([p, s]) => row(ramp(p), s)), h('div', {}, tr('lgMast')), h('div', {}, tr('lgDepot')), h('div', {}, tr('lgCrew'))];
   if (hasOps) rows.push(h('b', {}, tr('mapOperators')), ...['Telia', 'Bitė', 'Tele2'].map((op) => row(OP_COLOR[op], op)));
-  rows.push(h('div', {}, `┅ ${tr('lgBlocked')}`)); el.replaceChildren(...rows);
+  const kinds = new Set(((D.blocked || {}).features || []).map((f) => f.properties.kind || 'blocked'));
+  if (kinds.size) rows.push(h('b', {}, tr('lgBlocked')));
+  for (const k of ['forecast', 's1_candidate', 's1_confirmed', 'reported', 'manual', 'blocked']) {
+    if (!kinds.has(k)) continue;
+    const sw = h('span', { className: 'line-swatch', 'aria-hidden': 'true' });
+    Object.assign(sw.style, { display: 'inline-block', width: '18px', verticalAlign: 'middle',
+      borderTop: `3px ${BLOCK_STYLE[k].dashArray ? 'dashed' : 'solid'} ${BLOCK_STYLE[k].color}` });
+    rows.push(h('div', {}, sw, ' ', tr('bk_' + k)));
+  }
+  if (state.layers.municipalities) {
+    const ring = (fill, stroke) => { const d = h('span', { className: 'dot', 'aria-hidden': 'true' }); Object.assign(d.style, { background: fill, border: `2px solid ${stroke}`, boxSizing: 'border-box' }); return d; };
+    rows.push(h('b', {}, tr('lgLithuania')), h('div', {}, tr('lgMunis')));
+    if (state.layers.lt_villages) rows.push(h('div', {}, tr('lgLtVillages')));
+    if (state.layers.lt_masts) rows.push(h('div', {}, ring('#FFFFFF', '#2F5E8C'), ' ', tr('lgLtMastOn')), h('div', {}, ring('#8E2A20', '#8E2A20'), ' ', tr('lgLtMastOff')));
+    if (state.layers.fireStations) rows.push(h('div', {}, ring('#B8472F', '#FFFFFF'), ' ', tr('natStations')));
+    if (state.layers.lt_routes) {
+      const sw = h('span', { 'aria-hidden': 'true' });
+      Object.assign(sw.style, { display: 'inline-block', width: '18px', verticalAlign: 'middle', borderTop: '3px solid #2B746E' });
+      rows.push(h('div', {}, sw, ' ', tr('lgLtRoutes')));
+    }
+    if (state.layers.ltS1) {
+      const sw = h('span', { className: 'dot', 'aria-hidden': 'true' }); sw.style.background = '#D62828';
+      rows.push(h('div', {}, sw, ' ', tr('lgLtS1')));
+    }
+  }
+  el.replaceChildren(...rows);
 }
 
 export function addLegend() {
@@ -145,9 +174,25 @@ export function buildOsnmaTrack(fc) {
   return group;
 }
 
+/* Blocked-road kinds (C09 v2): forecast drawn with opacity = p_block; satellite candidates dashed. */
+export const BLOCK_STYLE = {
+  forecast: { color: '#6B3FA0', weight: 3 },
+  s1_candidate: { color: '#2F5DA8', weight: 3, dashArray: '3 6' },
+  s1_confirmed: { color: '#A8352A', weight: 4 },
+  reported: { color: '#A8352A', weight: 4 },
+  manual: { color: '#A8352A', weight: 4, dashArray: '8 4' },
+  blocked: { color: '#6B3FA0', weight: 3, dashArray: '4 4' }, // files written before C09 v2
+};
+const blockStyle = (p) => {
+  const st = BLOCK_STYLE[p.kind] || BLOCK_STYLE.blocked;
+  const pb = Number(p.p_block);
+  return { ...st, opacity: p.kind === 'forecast' && Number.isFinite(pb) ? Math.max(0.25, Math.min(1, pb)) : 0.9 };
+};
+
 /** Colour village and mast markers for hour `t`. */
 export function paintMap(t) {
   const { layers } = state;
+  paintNational(t);
   if (layers.villages) {
     layers.villages.eachLayer((l) => {
       const p = pick(l.feature.properties, 'p_series')[t] || 0;
@@ -183,8 +228,8 @@ export function buildLayers(m) {
   if (D.lines) {
     layers.lines = L.geoJSON(D.lines, {
       style: (f) => ({
-        color: f.properties.p_fail > 0.3 ? '#A8352A' : f.properties.p_fail > 0.1 ? '#D9824F' : '#A89D8F',
-        weight: f.properties.p_fail > 0.1 ? 2.5 : 1.2,
+        color: lineColor(f.properties.p_fail),
+        weight: f.properties.p_fail >= 0.05 ? 2.8 : f.properties.p_fail >= 0.02 ? 2 : 1.2,
         opacity: 0.85,
       }),
       onEachFeature: (f, l) => l.bindPopup(() => linePopup(f.properties)),
@@ -192,8 +237,12 @@ export function buildLayers(m) {
   }
 
   if (D.blocked) {
-    layers.blocked = L.geoJSON(D.blocked, { style: (f) => ({ color: '#6B3FA0', weight: 3, dashArray: f.properties?.kind === 's1_candidate' ? '4 4' : null }),
-      onEachFeature: (f, l) => l.bindTooltip(() => h('span', {}, `${f.properties?.kind || 'road'}: ${f.properties?.reason || 'needs field check'}`)) }).addTo(map);
+    // forecast roads below p_block 0.2 are left out by default (PLAN_V2 D1)
+    layers.blocked = L.geoJSON(D.blocked, {
+      filter: (f) => f.properties.kind !== 'forecast' || !(Number(f.properties.p_block) < 0.2),
+      style: (f) => blockStyle(f.properties),
+      onEachFeature: (f, l) => l.bindPopup(() => blockedPopup(f.properties)),
+    }).addTo(map);
   }
 
   if (D.s1) {
@@ -253,7 +302,7 @@ export function buildLayers(m) {
   if (D.depots) {
     layers.depots = L.geoJSON(D.depots, {
       pointToLayer: (f, ll) => L.marker(ll, { title: `Depot ${f.properties.name || ''}`, icon: svgIcon(DEPOT_SVG, 'depot-icon', 30, 36, 34) }),
-      onEachFeature: (f, l) => l.bindTooltip(() => depotName(f.properties.name)).bindPopup(() => depotPopup(f.properties.name)),
+      onEachFeature: (f, l) => l.bindTooltip(() => depotName(f.properties.name)).bindPopup(() => depotPopup(f.properties)),
     }).addTo(map);
   }
 
@@ -263,9 +312,11 @@ export function buildLayers(m) {
 
   if (m.s1_images) {
     const b = m.s1_images.bounds;
-    layers.s1Pre = L.imageOverlay('data/' + m.s1_images.pre, b, { opacity: 0.8 });
-    layers.s1Post = L.imageOverlay('data/' + m.s1_images.post, b, { opacity: 0.8 });
+    layers.s1Pre = L.imageOverlay(state.base + m.s1_images.pre, b, { opacity: 0.8 });
+    layers.s1Post = L.imageOverlay(state.base + m.s1_images.post, b, { opacity: 0.8 });
   }
+  // Lithuania-wide layers (national.js): [label function, layer] pairs, more are added once lt/* loads
+  state.natOverlays = buildNational();
   rebuildLayerControl();
 }
 
@@ -275,6 +326,7 @@ export function rebuildLayerControl() {
   if (!layers.villages) return;
   if (state.layerControl) map.removeControl(state.layerControl);
   const overlays = {}, icons = {};
+  for (const [label, layer] of state.natOverlays || []) overlays[label()] = layer;
   const add = (key, layer, icon) => {
     if (!layer) return;
     const label = tr(key);
@@ -303,7 +355,7 @@ export function rebuildLayerControl() {
     ]) {
       const label = `${tr(key)} (${date})`;
       overlays[label] = layer;
-      icons[label] = { html: `<img class="lg-thumb" alt="" src="${esc('data/' + file)}">` };
+      icons[label] = { html: `<img class="lg-thumb" alt="" src="${esc(state.base + file)}">` };
     }
   }
   state.layerControl = L.control.layers(null, overlays, { collapsed: true }).addTo(map);

@@ -18,6 +18,7 @@ import pandas as pd
 import geopandas as gpd
 from shapely.geometry import Point, box
 from shapely.ops import substring
+from scipy.spatial import cKDTree
 
 import config
 
@@ -68,9 +69,11 @@ def sample_rasters(paths: list[Path], pts: gpd.GeoSeries, nodata_vals=(None,)) -
 
 # ----------------------------------------------------------------------------- power lines
 def _voltage_class(row) -> str:
-    if str(row.get("power", "")).lower() == "cable" or str(row.get("location", "")).lower() == "underground":
+    power = str(row.get("power"))
+    # Underground or submarine cable: trees cannot fall on it (PLAN_V2 B2)
+    if power == "cable" or str(row.get("location")) in ("underground", "underwater"):
         return "UG"
-    if str(row.get("power")) == "minor_line":
+    if power == "minor_line":
         return "LV/MV"
     v = str(row.get("voltage") or "")
     nums = [int(x) for x in v.replace(",", ";").split(";") if x.strip().isdigit()]
@@ -81,7 +84,47 @@ def _voltage_class(row) -> str:
         return "EHV"
     if m >= 100_000:
         return "HV"
+    if m < 1_000:  # 0.4 kV / 230 V service lines tagged in volts
+        return "LV/MV"
     return "MV"
+
+
+def _infer_untagged(lines: gpd.GeoDataFrame, max_d: float = 30.0) -> gpd.GeoDataFrame:
+    """Lines with no voltage tag take the class of a tagged overhead line running within max_d m
+    (OSM often maps a second circuit without tags); the rest are assumed 10 kV distribution."""
+    lines = lines.copy()
+    lines["class_inferred"] = (lines["vclass"] == "MV?").values
+    unk = lines[lines["class_inferred"]]
+    known = lines[~lines["vclass"].isin(["MV?", "UG"])]
+    if len(unk) and len(known):
+        mids = gpd.GeoDataFrame(geometry=unk.geometry.interpolate(0.5, normalized=True), crs=lines.crs)
+        hit = gpd.sjoin_nearest(mids, known[["vclass", "geometry"]], max_distance=max_d, how="left")
+        hit = hit[~hit.index.duplicated()]
+        lines.loc[unk.index, "vclass"] = hit["vclass"].fillna("MV").values
+    else:
+        lines.loc[unk.index, "vclass"] = "MV"
+    return lines
+
+
+def _with_eso(lines: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """ESO's 10 kV network (WP04 grid.eso_lines, data/raw/grid/) replaces OSM medium voltage; OSM keeps
+    HV/EHV, 0.4 kV minor lines and underground cables. Without ESO files the OSM lines are returned."""
+    try:
+        from blackout import grid
+        eso = grid.eso_lines() if hasattr(grid, "eso_lines") else None
+    except ImportError:
+        eso = None
+    if eso is None or not len(eso):
+        return lines
+    keep = lines[lines["vclass"].isin(["HV", "EHV", "LV/MV", "UG"])] if "vclass" in lines else lines.iloc[:0]
+    eso = eso.assign(vclass=eso.get("vclass", "MV"), class_inferred=False, power="line", voltage="10000")
+    out = gpd.GeoDataFrame(pd.concat([keep, eso], ignore_index=True), geometry="geometry", crs=config.METRIC_CRS)
+    note("power_lines", "REAL", "ESO 10 kV network with feeder IDs (public ArcGIS, permission granted) + "
+         "OpenStreetMap 110-330 kV, 0.4 kV and cables",
+         f"{eso.length.sum() / 1000:.0f} km ESO 10 kV on {eso['feeder_id'].nunique()} feeders "
+         f"({eso['age_old'].mean():.0%} older than 20 years, {eso['eso_flag'].mean():.0%} on ESO's lines-through-"
+         f"forest list); OSM: {keep.length.sum() / 1000:.0f} km other voltages (PARTIAL)")
+    return out
 
 
 def power_segments() -> gpd.GeoDataFrame:
@@ -91,22 +134,14 @@ def power_segments() -> gpd.GeoDataFrame:
         lines = g[g.geom_type.isin(["LineString", "MultiLineString"])].explode(index_parts=False)
         lines = lines[lines["power"].isin(["line", "minor_line", "cable"])] if "power" in lines else lines
     if lines is not None and len(lines) and lines.length.sum() > 50_000:
-        lines = lines.reset_index(drop=True).copy()
+        lines = lines.reset_index(drop=True)
         lines["vclass"] = lines.apply(_voltage_class, axis=1)
-        # Infer untagged overhead lines only when their endpoints meet a tagged distribution line.
-        from scipy.spatial import cKDTree
-        known = lines[lines.vclass.isin(["MV", "LV/MV"])]
-        endpoints = [(p[0], p[1]) for geom in known.geometry for p in (geom.coords[0], geom.coords[-1])]
-        if endpoints:
-            tree = cKDTree(endpoints)
-            for idx in lines.index[lines.vclass == "MV?"]:
-                geom = lines.at[idx, "geometry"]
-                if np.min(tree.query([geom.coords[0][:2], geom.coords[-1][:2]])[0]) <= 5:
-                    lines.at[idx, "vclass"] = "MV"
-        unknown = int((lines.vclass == "MV?").sum())
+        lines = _infer_untagged(lines)
+        ug_km = lines.length[lines["vclass"] == "UG"].sum() / 1000
+        inf_km = lines.length[lines["class_inferred"]].sum() / 1000
         note("power_lines", "PARTIAL", "OpenStreetMap power=line/minor_line/cable",
-             f"{lines.length.sum() / 1000:.0f} km mapped; {unknown} lines remain unclassified; "
-             "connected untagged distribution classes inferred; rural low-voltage lines may be missing")
+             f"{lines.length.sum() / 1000:.0f} km mapped ({ug_km:.0f} km underground cable at low risk; "
+             f"{inf_km:.0f} km with no voltage tag, class inferred); rural low-voltage lines may be missing")
     else:
         # Proxy: rural medium-voltage lines mostly follow local roads.
         roads = load_roads_gdf()
@@ -116,18 +151,30 @@ def power_segments() -> gpd.GeoDataFrame:
             undirected = lines.apply(lambda row: (frozenset((row.u, row.v)), row.key), axis=1)
             lines = lines.loc[~undirected.duplicated()].copy()
         lines["vclass"] = "proxy"
+        lines["class_inferred"] = True
+        lines = lines[["vclass", "class_inferred", "geometry"]]
         note("power_lines", "INFERRED", "road network used as proxy for MV feeders",
              "OSM power lines missing in this area")
+    lines = _with_eso(lines)
+    for c, default in (("power", None), ("voltage", None), ("feeder_id", None), ("age_old", False),
+                       ("eso_flag", False)):
+        if c not in lines:
+            lines[c] = default
+    keep = ["vclass", "class_inferred", "power", "voltage", "feeder_id", "age_old", "eso_flag"]
     segs = []
-    for geom, vc in zip(lines.geometry, lines["vclass"]):
+    for geom, *vals in zip(lines.geometry, *(lines[c] for c in keep)):
         L = geom.length
         n = max(1, math.ceil(L / config.SEGMENT_M))
         for i in range(n):
-            segs.append((substring(geom, i * L / n, (i + 1) * L / n), vc, i == 0, i == n - 1))
-    seg = gpd.GeoDataFrame({"vclass": [s[1] for s in segs]}, geometry=[s[0] for s in segs],
-                           crs=config.METRIC_CRS)
-    seg["source_start"] = [s[2] for s in segs]
-    seg["source_end"] = [s[3] for s in segs]
+            segs.append((substring(geom, i * L / n, (i + 1) * L / n), *vals, i == 0, i == n - 1))
+    seg = gpd.GeoDataFrame({c: [s[k + 1] for s in segs] for k, c in enumerate(keep)},
+                           geometry=[s[0] for s in segs], crs=config.METRIC_CRS)
+    seg["source_start"] = [s[-2] for s in segs]  # first / last piece of its source line (grid topology)
+    seg["source_end"] = [s[-1] for s in segs]
+    seg["class_inferred"] = seg["class_inferred"].astype(bool)
+    seg["voltage"] = seg["voltage"].fillna("").astype(str)
+    seg["age_old"] = seg["age_old"].fillna(False).astype(bool)
+    seg["eso_flag"] = seg["eso_flag"].fillna(False).astype(bool)
     seg = seg[seg.length > 1].reset_index(drop=True)
     seg["seg_id"] = np.arange(len(seg))
     return seg
@@ -441,6 +488,81 @@ def facilities() -> gpd.GeoDataFrame | None:
     f["name"] = f["name"].fillna(f["amenity"]) if "name" in f else f["amenity"]
     note("facilities", "REAL", "OpenStreetMap amenities (fire stations, care homes, halls...)")
     return f
+
+
+def station_kind(name) -> str:
+    """PGT = state fire and rescue service (PAGD), UK = municipal fire brigade."""
+    n = " " + str(name or "").lower().replace(",", " ") + " "
+    if "mokykl" in n or "postas" in n:
+        return "other"
+    if ("savivaldyb" in n or "ugniagesi" in n or "apsaugos tarnyba" in n or " uk " in n
+            or "priešgaisrinė tarnyba" in n
+            or " gaisrinė " in n or n.strip().endswith("gaisrinė")):
+        return "UK"
+    if any(k in n for k in (" pgt ", "pgv", "gelbėjimo", "gelbejimo", "komanda")):
+        return "PGT"
+    return "other"
+
+
+def _unnamed(name) -> bool:
+    return pd.isna(name) or str(name).strip().lower() in ("", "fire_station", "fire station")
+
+
+def _read_metric(p: Path) -> gpd.GeoDataFrame | None:
+    if not p.exists():
+        return None
+    g = gpd.read_file(p)
+    return g.to_crs(config.METRIC_CRS) if len(g) else None
+
+
+def depots(fac, villages_gdf, reach_m: float = 30_000) -> gpd.GeoDataFrame:
+    """Crew depots: fire stations in the study area and within reach_m of its border.
+
+    Prefers the national station list (data/raw/fire/fire_stations.gpkg from
+    download/get_fire_stations.py), then OSM fire stations of the area, then town centres. Never
+    exports the bare name "fire_station". Crews per station: config.CREWS_BY_KIND (assumption)."""
+    area = _osm("area")
+    zone = (area.union_all() if area is not None else study_area().iloc[0]).buffer(reach_m)
+    st = _read_metric(config.RAW / "fire" / "fire_stations.gpkg")
+    source = "national fire-station list (OSM amenity=fire_station + PAGD municipality units)"
+    if st is not None:
+        st = st[st.geometry.within(zone)].copy()
+    if st is None or not len(st):
+        st = fac[fac["amenity"] == "fire_station"].copy() if fac is not None and "amenity" in fac else None
+        source = "OpenStreetMap fire stations of the study area"
+        if st is not None and len(st):
+            st["source"] = "osm"
+            if "name" in st:  # facilities() fills a missing name with the amenity value
+                st.loc[st["name"].astype(str) == "fire_station", "name"] = None
+    if st is None or not len(st):
+        d = villages_gdf[villages_gdf["place"] == "town"].assign(
+            name=lambda d: d["name"] + " (depot)", kind="other", source="simulated", municipality="")
+        d["crews"] = config.CREWS_PER_DEPOT
+        note("depots", "SIMULATED", "town centres used as crew depots")
+        return d[["name", "kind", "municipality", "source", "crews", "geometry"]]
+    st = st.reset_index(drop=True)
+    if len(villages_gdf):
+        _, near = cKDTree(np.c_[villages_gdf.geometry.x, villages_gdf.geometry.y]).query(
+            np.c_[st.geometry.x, st.geometry.y])
+        near_name = villages_gdf["name"].values[near]
+    else:
+        near_name = ["?"] * len(st)
+    names = st["name"] if "name" in st else pd.Series([None] * len(st))
+    st["name"] = [f"Fire station (OSM, unnamed) – {v}" if _unnamed(n) else str(n)
+                  for n, v in zip(names, near_name)]
+    if "kind" not in st:
+        st["kind"] = st["name"].map(station_kind)
+    st["kind"] = st["kind"].fillna("other")
+    for c, default in (("municipality", ""), ("source", "osm")):
+        if c not in st:
+            st[c] = default
+    st["crews"] = st["kind"].map(config.CREWS_BY_KIND).fillna(config.CREWS_PER_DEPOT).astype(int)
+    geocoded = int((st["source"] == "geocoded").sum())
+    note("depots", "PARTIAL" if geocoded else "REAL", source,
+         f"{len(st)} stations within {reach_m / 1000:.0f} km of the area ({(st.kind == 'PGT').sum()} state PGT, "
+         f"{(st.kind == 'UK').sum()} municipal UK, {geocoded} geocoded); crews per station assumed "
+         + ", ".join(f"{k} {v}" for k, v in config.CREWS_BY_KIND.items()))
+    return st[["name", "kind", "municipality", "source", "crews", "geometry"]]
 
 
 # ----------------------------------------------------------------------------- roads

@@ -24,6 +24,7 @@
     </div>
     <div class="topbar-actions">
       <span class="scenario-chip" id="scenario">loading…</span>
+      <select id="muniPicker" hidden aria-label="Municipality"></select>
       <button id="storyBtn" type="button">▶ Story mode</button>
       <button id="liveNodesBtn" type="button" title="Poll http://127.0.0.1:8080/nodes">Live nodes</button>
       <button id="langBtn" type="button" title="Toggle Lithuanian / English">LT</button>
@@ -95,6 +96,7 @@
         <div class="stat"><div class="v" id="sMasts">–</div><div class="l" id="lblMasts">Phone masts without power</div><div class="h" id="hintMasts">expected, out of all studied</div></div>
         <div class="stat s-good"><div class="v" id="sCrews">–</div><div class="l" id="lblCrews">Repair crews arriving in time</div><div class="h" id="hintCrews">before batteries run out</div></div>
       </div>
+      <div class="nat-box" id="natBox" hidden></div>
       <div class="plan-box" id="planBox"></div>
 
       <div class="card chart-card">

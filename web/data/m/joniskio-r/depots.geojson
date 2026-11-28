@@ -1,0 +1,19 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Pakruojo priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Pakruojo rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.85775, 55.97938 ] } },
+{ "type": "Feature", "properties": { "name": "Radviliškio priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Radviliškio rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.53346, 55.8135 ] } },
+{ "type": "Feature", "properties": { "name": "Gaisrinė", "kind": "UK", "municipality": "Šiaulių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.93752, 56.00126 ] } },
+{ "type": "Feature", "properties": { "name": "Joniškio priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Joniškio rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.60233, 56.22831 ] } },
+{ "type": "Feature", "properties": { "name": "Skaistgirio gaisrinė", "kind": "UK", "municipality": "Joniškio rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.38625, 56.30775 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Rukaičiai", "kind": "other", "municipality": "Akmenės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.75045, 56.24276 ] } },
+{ "type": "Feature", "properties": { "name": "Šiaulių apskrities priešgaisrinės gelbėjimo vadybos apratnavimo postas", "kind": "other", "municipality": "Šiaulių miesto savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.32789, 55.95629 ] } },
+{ "type": "Feature", "properties": { "name": "Priešgaisrinė gelbėjimo valdyba", "kind": "PGT", "municipality": "Šiaulių miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.31514, 55.95627 ] } },
+{ "type": "Feature", "properties": { "name": "Saločių ugniagesių komanda", "kind": "UK", "municipality": "Pasvalio rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.40297, 56.23265 ] } },
+{ "type": "Feature", "properties": { "name": "Žeimelio Ugniagesių Komanda", "kind": "UK", "municipality": "Pakruojo rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.01608, 56.21594 ] } },
+{ "type": "Feature", "properties": { "name": "Priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Akmenės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.8954, 56.30492 ] } }
+]
+}

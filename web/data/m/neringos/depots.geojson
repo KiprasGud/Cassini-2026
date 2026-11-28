@@ -1,0 +1,17 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Neringos priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Neringos savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 21.00438, 55.30446 ] } },
+{ "type": "Feature", "properties": { "name": "Šilutės priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Šilutės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 21.46672, 55.34157 ] } },
+{ "type": "Feature", "properties": { "name": "Klaipėdos apskrities priešgaisrinė gelbėjimo valdyba", "kind": "PGT", "municipality": "Klaipėdos miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 21.1419, 55.71848 ] } },
+{ "type": "Feature", "properties": { "name": "Klaipėdos rajono savivaldybės priešgaisrinė tarnyba", "kind": "UK", "municipality": "Klaipėdos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.38847, 55.71514 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Neringa", "kind": "other", "municipality": "Klaipėdos miesto savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.20366, 55.68542 ] } },
+{ "type": "Feature", "properties": { "name": "Priešgaisrinė gelbėjimo stotis", "kind": "PGT", "municipality": "Klaipėdos miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 21.10215, 55.72598 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Neringa", "kind": "other", "municipality": "Klaipėdos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.31582, 55.55045 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Neringa", "kind": "other", "municipality": "Kretingos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.22157, 55.88229 ] } },
+{ "type": "Feature", "properties": { "name": "Gaisrinė", "kind": "UK", "municipality": "Klaipėdos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.39247, 55.585 ] } }
+]
+}

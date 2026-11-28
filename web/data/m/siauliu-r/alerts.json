@@ -1,0 +1,560 @@
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 2.9,
+  "onset_utc": "2026-08-23T00:30:00",
+  "area": {
+   "village": "Naisiai",
+   "village_id": "V172",
+   "radius_km": 3
+  },
+  "probability": 0.377,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 16 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~2.9 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 16 h. Estimated rescue and help team arrival time: ~2.9 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 16 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~2.9 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 16 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~2.9 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.516634,
+  "lat": 56.021318,
+  "camf_hex": "4fc06ea1df0122cfab90b8a5301ea400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T00:12:00",
+  "area": {
+   "village": "Bridai",
+   "village_id": "V180",
+   "radius_km": 3
+  },
+  "probability": 0.373,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 15 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 15 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 15 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 15 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.348244,
+  "lat": 56.010684,
+  "camf_hex": "4fc06ea1cd0122cfa8909a2530012400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T00:12:00",
+  "area": {
+   "village": "Šapnagiai",
+   "village_id": "V136",
+   "radius_km": 3
+  },
+  "probability": 0.373,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 15 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 15 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 15 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 15 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.374837,
+  "lat": 55.973573,
+  "camf_hex": "4fc06ea1cd0122cf9a909f2530102400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.3,
+  "onset_utc": "2026-08-22T23:00:00",
+  "area": {
+   "village": "Girkautai",
+   "village_id": "V418",
+   "radius_km": 3
+  },
+  "probability": 0.287,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 14 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.3 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 14 h. Estimated rescue and help team arrival time: ~3.3 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 14 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.3 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 14 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.3 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 22.653106,
+  "lat": 55.984496,
+  "camf_hex": "4fc06ea1850122cf9e901ba53010a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T00:12:00",
+  "area": {
+   "village": "Domantai",
+   "village_id": "V166",
+   "radius_km": 3
+  },
+  "probability": 0.373,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 15 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 15 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 15 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 15 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.405843,
+  "lat": 56.007223,
+  "camf_hex": "4fc06ea1cd0122cfa690a4a530192400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 4.0,
+  "onset_utc": "2026-08-22T22:30:00",
+  "area": {
+   "village": "Tvibiai",
+   "village_id": "V001",
+   "radius_km": 3
+  },
+  "probability": 0.29,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 14 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~4.0 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 14 h. Estimated rescue and help team arrival time: ~4.0 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 14 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~4.0 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 14 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~4.0 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.233275,
+  "lat": 55.748921,
+  "camf_hex": "4fc06ea1670122cf489085253019a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.4,
+  "onset_utc": "2026-08-22T23:00:00",
+  "area": {
+   "village": "Juozapava",
+   "village_id": "V396",
+   "radius_km": 3
+  },
+  "probability": 0.37,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 14 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.4 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 14 h. Estimated rescue and help team arrival time: ~3.4 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 14 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.4 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 14 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.4 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 22.804754,
+  "lat": 55.965791,
+  "camf_hex": "4fc06ea1850122cf979037253019a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T01:00:00",
+  "area": {
+   "village": "Luiniai",
+   "village_id": "V410",
+   "radius_km": 3
+  },
+  "probability": 0.277,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 16 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 16 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 16 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 16 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 22.698232,
+  "lat": 55.988769,
+  "camf_hex": "4fc06ea1fd0122cfa09023a53006a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T00:12:00",
+  "area": {
+   "village": "Kėbliai",
+   "village_id": "V179",
+   "radius_km": 3
+  },
+  "probability": 0.373,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 15 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 15 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 15 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 15 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.372072,
+  "lat": 56.004645,
+  "camf_hex": "4fc06ea1cd0122cfa5909ea5301c2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T01:00:00",
+  "area": {
+   "village": "Paraudžiai",
+   "village_id": "V440",
+   "radius_km": 3
+  },
+  "probability": 0.277,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 16 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 16 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 16 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 16 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 22.734947,
+  "lat": 56.019078,
+  "camf_hex": "4fc06ea1fd0122cfab902aa530042400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 2.9,
+  "onset_utc": "2026-08-23T00:30:00",
+  "area": {
+   "village": "Gavėnaičiai",
+   "village_id": "V204",
+   "radius_km": 3
+  },
+  "probability": 0.377,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 16 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~2.9 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 16 h. Estimated rescue and help team arrival time: ~2.9 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 16 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~2.9 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 16 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~2.9 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.40179,
+  "lat": 56.064228,
+  "camf_hex": "4fc06ea1df0122cfbb90a3a530132400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 2.9,
+  "onset_utc": "2026-08-23T00:30:00",
+  "area": {
+   "village": "Parkulpis",
+   "village_id": "V485",
+   "radius_km": 3
+  },
+  "probability": 0.377,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 16 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~2.9 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 16 h. Estimated rescue and help team arrival time: ~2.9 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 16 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~2.9 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 16 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~2.9 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.518591,
+  "lat": 56.052226,
+  "camf_hex": "4fc06ea1df0122cfb790b92530052400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T01:00:00",
+  "area": {
+   "village": "Patyreliai",
+   "village_id": "V413",
+   "radius_km": 3
+  },
+  "probability": 0.277,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 16 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 16 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 16 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 16 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 22.729129,
+  "lat": 55.99458,
+  "camf_hex": "4fc06ea1fd0122cfa2902925300ba400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-22T23:00:00",
+  "area": {
+   "village": "Vanagiškė",
+   "village_id": "V437",
+   "radius_km": 3
+  },
+  "probability": 0.283,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 14 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 14 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 14 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 14 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 22.767163,
+  "lat": 56.012536,
+  "camf_hex": "4fc06ea1850122cfa8903025301b2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T01:00:00",
+  "area": {
+   "village": "Kybartiškė",
+   "village_id": "V442",
+   "radius_km": 3
+  },
+  "probability": 0.277,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 16 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 16 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 16 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 16 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 22.69175,
+  "lat": 56.018762,
+  "camf_hex": "4fc06ea1fd0122cfab9022a530012400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T00:12:00",
+  "area": {
+   "village": "Klebonai",
+   "village_id": "V197",
+   "radius_km": 3
+  },
+  "probability": 0.373,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 15 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 15 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 15 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 15 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.394846,
+  "lat": 56.039322,
+  "camf_hex": "4fc06ea1cd0122cfb290a2a530112400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 3.1,
+  "onset_utc": "2026-08-23T01:00:00",
+  "area": {
+   "village": "Pagelžiai",
+   "village_id": "V457",
+   "radius_km": 3
+  },
+  "probability": 0.277,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 16 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~3.1 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 16 h. Estimated rescue and help team arrival time: ~3.1 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 16 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~3.1 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 16 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~3.1 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 22.678715,
+  "lat": 56.027025,
+  "camf_hex": "4fc06ea1fd0122cfae90202530022400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "alert_code": "Code Yellow",
+  "alert_type": "reachable_eta",
+  "crew_eta_h": 4.0,
+  "onset_utc": "2026-08-22T22:30:00",
+  "area": {
+   "village": "Tvibiukai",
+   "village_id": "V000",
+   "radius_km": 3
+  },
+  "probability": 0.29,
+  "instruction_lt": "Geltonasis kodas: dėl audros maždaug po 14 val. yra tikimybė netekti elektros, mobiliojo ryšio ir 112. Numatomas gelbėjimo ir pagalbos komandų atvykimo laikas: ~4.0 val.",
+  "instruction_en": "Code Yellow: due to the storm, there is a possibility of losing electricity, mobile service and 112 in about 14 h. Estimated rescue and help team arrival time: ~4.0 h.",
+  "instruction_pl": "Kod żółty: z powodu burzy za około 14 godz. istnieje ryzyko utraty prądu, sieci komórkowej i numeru 112. Szacowany czas przyjazdu ekip ratunkowych i pomocowych: ~4.0 godz.",
+  "instruction_ru": "Жёлтый код: из-за шторма примерно через 14 ч возможна потеря электричества, мобильной связи и доступа к 112. Ожидаемое время прибытия спасательных и ремонтных бригад: ~4.0 ч.",
+  "languages": [
+   "lt",
+   "en",
+   "pl",
+   "ru"
+  ],
+  "translation_review": "Draft translations; native-speaker review required before operational use",
+  "lon": 23.223718,
+  "lat": 55.739783,
+  "camf_hex": "4fc06ea1670122cf45908325300fa400"
+ }
+]

@@ -248,6 +248,91 @@ def virtual_feeder_along_roads(
     return {"inferred": True, "nodes": path, "length_m": round(length, 1)}
 
 
+ESO_FILES = {"lines": "eso_10kv.gpkg", "old": "eso_old_overhead.gpkg", "forest": "eso_forest_lines.gpkg"}
+ESO_MATCH_M = 5.0  # an ESO 10 kV segment is "old" / "through forest" when its midpoint lies this close
+
+
+def _study_box_3346():
+    import geopandas as gpd
+    from shapely.geometry import box
+    return gpd.GeoSeries([box(*config.BBOX)], crs="EPSG:4326").to_crs(config.METRIC_CRS).total_bounds
+
+
+def eso_lines(raw_dir: Path | str | None = None):
+    """ESO 10 kV lines (download/get_grid.py) in the study area, EPSG:3346, with
+    feeder_id (LINIJOS_ID), age_old (overhead > 20 years, senos_OL) and eso_flag (ESO's lines-through-forest
+    list, linijos_miskams). Returns None when data/raw/grid/eso_10kv.gpkg is missing."""
+    import geopandas as gpd
+    d = Path(raw_dir) if raw_dir else config.RAW / "grid"
+    if not (d / ESO_FILES["lines"]).exists():
+        return None
+    bb = tuple(_study_box_3346())
+    g = gpd.read_file(d / ESO_FILES["lines"], bbox=bb).to_crs(config.METRIC_CRS)
+    g = g[g.geometry.notna() & ~g.geometry.is_empty].explode(index_parts=False).reset_index(drop=True)
+    if not len(g):
+        return None
+    g["feeder_id"] = g["LINIJOS_ID"].astype(str) if "LINIJOS_ID" in g else None
+    mids = gpd.GeoDataFrame(geometry=g.geometry.interpolate(0.5, normalized=True), crs=g.crs)
+    for key, col in (("old", "age_old"), ("forest", "eso_flag")):
+        g[col] = False
+        f = d / ESO_FILES[key]
+        if f.exists():
+            other = gpd.read_file(f, bbox=bb).to_crs(config.METRIC_CRS)
+            if len(other):
+                hit = gpd.sjoin_nearest(mids, other[["geometry"]], max_distance=ESO_MATCH_M, how="inner")
+                g.loc[hit.index.unique(), col] = True
+    g["vclass"] = "MV"
+    _note_provenance("REAL", "ESO 10 kV feeders (LINIJOS_ID), public ArcGIS layers",
+                     f"{len(g)} segments, {g['feeder_id'].nunique()} feeders in the study area")
+    return g[["feeder_id", "age_old", "eso_flag", "vclass", "geometry"]]
+
+
+def eso_feeders(masts, seg, max_dist_m: float | None = None) -> list[list[int]]:
+    """Mast -> positional indices of every segment on the ESO feeder of its nearest 10 kV segment.
+
+    A fault anywhere on a radial 10 kV feeder trips its breaker at the substation, so the mast loses
+    power when any segment of the feeder fails (sectionalisers that isolate parts are ignored).
+    Masts with no ESO segment within max_dist_m get []."""
+    from scipy.spatial import cKDTree
+    max_dist_m = config.MAST_FEED_MAX_M if max_dist_m is None else max_dist_m
+    fid = seg["feeder_id"].values if "feeder_id" in seg else np.full(len(seg), None)
+    has = np.array([f is not None and str(f) not in ("", "None", "nan") for f in fid])
+    if not has.any() or not len(masts):
+        return [[] for _ in range(len(masts))]
+    pos = np.flatnonzero(has)
+    mids = seg.geometry.iloc[pos].interpolate(0.5, normalized=True)
+    d, i = cKDTree(np.c_[mids.x, mids.y]).query(np.c_[masts.geometry.x, masts.geometry.y])
+    by_feeder: dict[str, list[int]] = {}
+    for p in pos:
+        by_feeder.setdefault(str(fid[p]), []).append(int(p))
+    return [by_feeder[str(fid[pos[ii]])] if dd <= max_dist_m else [] for dd, ii in zip(d, i)]
+
+
+def grid_coverage(osm_power, eso, municipalities):
+    """km of line by class per municipality, OSM vs ESO (PLAN_V2 B1) -> DataFrame."""
+    import geopandas as gpd
+    import pandas as pd
+    rows = []
+    for _, m in municipalities.iterrows():
+        r = {"municipality": m["name"], "area_km2": round(m.geometry.area / 1e6, 1)}
+        for label, g, col in (("osm", osm_power, "power"), ("eso", eso, None)):
+            if g is None:
+                continue
+            sub = g.iloc[g.sindex.query(m.geometry, predicate="intersects")].clip(m.geometry)
+            if col:
+                for k, v in (sub.length.groupby(sub[col].astype(str)).sum() / 1000).items():
+                    r[f"osm_{k}_km"] = round(float(v), 1)
+            else:
+                r["eso_10kv_km"] = round(float(sub.length.sum() / 1000), 1)
+        rows.append(r)
+    out = pd.DataFrame(rows).fillna(0)
+    osm_mv = out.filter(regex="osm_(line|minor_line)_km").sum(axis=1)
+    out["osm_mv_per_100km2"] = (100 * osm_mv / out["area_km2"]).round(1)
+    if "eso_10kv_km" in out:
+        out["eso_10kv_per_100km2"] = (100 * out["eso_10kv_km"] / out["area_km2"]).round(1)
+    return out
+
+
 def import_eso_feeder_csv(csv_path: Path | str) -> dict[str, dict[str, Any]]:
     """M3 importer stub for ESO-provided feeder tables.
 
@@ -321,8 +406,29 @@ def _run_on_web_geojson() -> dict[str, Any]:
     }
 
 
+def coverage_main() -> int:
+    """python -m blackout.grid --coverage: OSM vs ESO km per municipality -> data/processed/grid_coverage.csv."""
+    import geopandas as gpd
+    lt = config.ROOT / "data" / "raw" / "osm_lt"
+    if not (lt / "municipalities.gpkg").exists():
+        print("needs data/raw/osm_lt/ (python download/get_osm.py --pbf)")
+        return 1
+    mun = gpd.read_file(lt / "municipalities.gpkg").to_crs(config.METRIC_CRS)
+    osm = gpd.read_file(lt / "power.gpkg").to_crs(config.METRIC_CRS)
+    osm = osm[osm.geom_type.isin(["LineString", "MultiLineString"])]
+    eso_f = config.ROOT / "data" / "raw" / "grid" / ESO_FILES["lines"]
+    eso = gpd.read_file(eso_f).to_crs(config.METRIC_CRS) if eso_f.exists() else None
+    out = grid_coverage(osm, eso, mun)
+    config.PROCESSED.mkdir(parents=True, exist_ok=True)
+    out.to_csv(config.PROCESSED / "grid_coverage.csv", index=False)
+    print(out.sort_values("osm_mv_per_100km2").to_string(index=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if "--coverage" in (argv if argv is not None else sys.argv[1:]):
+        return coverage_main()
     power_gpkg = config.RAW / "osm" / "power.gpkg"
     if power_gpkg.exists():
         try:

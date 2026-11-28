@@ -36,19 +36,25 @@ FALLBACK_GUST_MS = 28.0                   # used when no ERA5 file is present
 
 # --- Model parameters (assumptions, documented in docs/MODEL.md) --------------
 SEED = 42
-# Line-risk intercept, calibrated so the peak expected share of masts off air (~13%) matches the
-# national figure for the 22 Aug 2026 storm (~800 of ~6,000 base stations, LRT). Fitted 28 Nov on Copernicus
-# ERA5 gusts (sweep: -5.0 -> 11.0 %, -4.5 -> 15.1 %); was -4.1 on LHMT station gusts, -5.5 on a simulated
-# uniform 28 m/s. Refit after any input change: python -m blackout.calibrate.
-RISK_INTERCEPT = -4.75
-B_FOREST = 3.0
-B_GUST = 0.20
-B_SOIL = 0.6
-B_ELEV = 0.25
+# Line-risk intercept, calibrated so the national peak expected share of masts off air (~13 %) matches the
+# 22 Aug 2026 figure (~800 of ~6,000 base stations, LRT), on the national run with ESO feeders and the fitted
+# slopes: -5.614 -> 11.2 %, -5.46 -> 12.6 % of 1,122 OSM masts. Refit after any input change
+# (python run_pipeline.py --scope national, then python -m blackout.calibrate fit). History: -4.75 (OSM lines,
+# judgement slopes), -3.85 (plan v2 cable fix + correlated storms), -7.6 (ESO whole-feeder dependence).
+RISK_INTERCEPT = -5.46
+# Line-risk slopes, fitted 28 Nov 2026 on PAGD storm incidents (WP06, validation/line_risk_fit.json); the
+# earlier judgement values were 3.0 / 0.20 / 0.6 / 0.25. calibration.json may override them.
+B_FOREST = 1.122
+B_GUST = 0.143
+B_SOIL = 0.0
+B_ELEV = 0.0
 N_SIMULATIONS = 300
-# Latent-normal shared storm correlation. Kept at zero until calibrated against
-# observed joint failures; set e.g. 0.15 only for explicitly labelled sensitivity runs.
-STORM_FAILURE_CORRELATION = 0.0
+# Correlated storm outcomes (PLAN_V2 E4), latent-normal: a per-run storm-severity factor shared by all
+# segments plus a per-run field on a STORM_CELL_M grid (storm cells). Assumed, not estimated from joint
+# outage observations; WP06 calibration.json overrides them once fitted. Marginal p_fail is unchanged.
+STORM_FAILURE_CORRELATION = 0.3
+STORM_SPATIAL_CORRELATION = 0.2
+STORM_CELL_M = 10_000
 HORIZON_H = 48            # simulate 0..48 h after storm onset
 STEP_H = 0.5
 BATTERY_H = (2.0, 12.0)   # mast battery autonomy range, LRT Aug 2026 reporting
@@ -58,9 +64,16 @@ SEGMENT_M = 1000          # split power lines into ~1 km segments
 FOREST_BUFFER_M = 30      # corridor half-width for forest exposure
 MAST_FEED_MAX_M = 3000    # masts further than this from any mapped line get a synthetic feeder
 DEFAULT_COVERAGE_M = 5000 # rural mast coverage radius when unknown
+ROAD_CLEAR_MEDIAN_H = 4.0 # median time to clear a tree from a forest road (assumption, PAGD to confirm)
 SETUP_H = 0.5             # time to hook up a generator on site
-CREWS_PER_DEPOT = 1
+CREWS_PER_DEPOT = 1       # fallback when a depot has no kind
+# Crews per fire station by kind (assumption, PAGD to confirm): state PGT, municipal UK
+CREWS_BY_KIND = {"PGT": 2, "UK": 1, "other": 1}
 OPERATORS = {"01": "Telia", "02": "Bitė", "03": "Tele2"}  # MCC 246 MNCs, ITU E.212 (see blackout/masts.py)
+
+# EWSS early warning when P(village without 112 within 24 h) reaches this (severe if >= 0.5 within 12 h)
+LINES_EXPORT_MIN_P = 0.005  # segments below this p_fail are modelled but not drawn on the map
+ALERT_P_24H = 0.25
 
 # --- Dispatch plan realism (WP06 audit, docs/VALIDATION.md). All are assumptions without a source yet;
 # data/processed/calibration.json "params" overrides them when present.
@@ -74,7 +87,7 @@ PLAN_CONSUMPTION_LPH = None  # optional measured litres per hour at operational 
 PLAN_EXCLUDE_UNVERIFIED_CREWS = True  # crews whose OSNMA check FAILED deliver nothing in the plan effect
 
 # Population fallbacks when neither OSM population tags nor GHSL are available
-PLACE_POP_DEFAULT = {"town": 3000, "village": 150, "hamlet": 25, "isolated_dwelling": 4}
+PLACE_POP_DEFAULT = {"city": 50000, "town": 3000, "village": 150, "hamlet": 25, "isolated_dwelling": 4}
 
 
 def _load_area_profile(path):
@@ -119,9 +132,13 @@ def _load_area_profile(path):
     S1_EARLY, S1_PRE, S1_POST = tuple(profile["s1_early"]), tuple(profile["s1_pre"]), tuple(profile["s1_post"])
     S1_REL_ORBIT = orbit
     ERA5_YEAR, ERA5_MONTH, ERA5_DAYS = str(year), str(month).zfill(2), [str(d).zfill(2) for d in days]
-    base = ROOT / "data" / "areas" / slug
+    base = AREAS_ROOT / slug
     RAW, PROCESSED, WEB_DATA = base / "raw", base / "processed", base / "web" / "data"
 
+
+# Area profiles live under data/areas/<id>/; CASSINI_AREAS_ROOT moves them (e.g. to a short path on Windows,
+# where deep checkouts exceed the 260-character path limit).
+AREAS_ROOT = Path(os.environ.get("CASSINI_AREAS_ROOT") or ROOT / "data" / "areas")
 
 if os.environ.get("CASSINI_PROFILE"):
     _load_area_profile(os.environ["CASSINI_PROFILE"])

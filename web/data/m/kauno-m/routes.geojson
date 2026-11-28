@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "routes",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "crew": "C23", "depot": "Kauno PGV 1-oji komanda", "seq": 1, "mast_id": "M026", "operator": "unknown", "depart_h": 2.0, "arrive_h": 2.56, "deadline_h": 14.5, "on_time": true, "people_value": 1192.5, "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)" }, "geometry": { "type": "LineString", "coordinates": [ [ 23.90264, 54.89463 ], [ 23.90214, 54.8944 ], [ 23.90857, 54.89461 ], [ 23.90924, 54.89458 ], [ 23.90978, 54.89452 ], [ 23.91191, 54.89419 ], [ 23.91618, 54.89257 ], [ 23.91641, 54.89267 ], [ 23.91716, 54.89382 ], [ 23.91772, 54.8938 ], [ 23.92101, 54.8937 ], [ 23.92117, 54.8954 ] ] } }
+]
+}

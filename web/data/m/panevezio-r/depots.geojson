@@ -1,0 +1,26 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Anykščių PGT", "kind": "PGT", "municipality": "Anykščių rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.09083, 55.52509 ] } },
+{ "type": "Feature", "properties": { "name": "Vabalninko ugniagesių komanda", "kind": "UK", "municipality": "Biržų rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.75197, 55.98273 ] } },
+{ "type": "Feature", "properties": { "name": "Pakruojo priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Pakruojo rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.85775, 55.97938 ] } },
+{ "type": "Feature", "properties": { "name": "Radviliškio priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Radviliškio rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.53346, 55.8135 ] } },
+{ "type": "Feature", "properties": { "name": "Biržų priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Biržų rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.75832, 56.20087 ] } },
+{ "type": "Feature", "properties": { "name": "Papilio ugniagesių komanda", "kind": "UK", "municipality": "Biržų rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 25.00759, 56.11684 ] } },
+{ "type": "Feature", "properties": { "name": "Panevėžio apskrities priešgaisrinė gelbėjimo valdyba", "kind": "PGT", "municipality": "Panevėžio miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.36159, 55.72557 ] } },
+{ "type": "Feature", "properties": { "name": "Kupiškio Kupiškio priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Kupiškio rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.98932, 55.82656 ] } },
+{ "type": "Feature", "properties": { "name": "Skapiškio ugnegiasių komanda", "kind": "PGT", "municipality": "Kupiškio rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.19979, 55.89039 ] } },
+{ "type": "Feature", "properties": { "name": "Anykščių priešgaisrinė gelbėjimo tarnyba, Troškūnų komanda", "kind": "PGT", "municipality": "Anykščių rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.87677, 55.58558 ] } },
+{ "type": "Feature", "properties": { "name": "Panevėžio APGV 1-oji komanda.", "kind": "PGT", "municipality": "Panevėžio miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.3065, 55.73662 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Stieprai", "kind": "other", "municipality": "Ukmergės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.73174, 55.23856 ] } },
+{ "type": "Feature", "properties": { "name": "Bukonių gaisrinė", "kind": "UK", "municipality": "Jonavos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.36245, 55.22787 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Žižmeliai", "kind": "other", "municipality": "Ukmergės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.58534, 55.14063 ] } },
+{ "type": "Feature", "properties": { "name": "Ramygalos ugniagesių komanda", "kind": "UK", "municipality": "Panevėžio rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.30514, 55.50484 ] } },
+{ "type": "Feature", "properties": { "name": "Tiltagalių ugniagesių komanda", "kind": "UK", "municipality": "Panevėžio rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.67515, 55.79971 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Šiekštinės", "kind": "other", "municipality": "Anykščių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.92749, 55.42959 ] } },
+{ "type": "Feature", "properties": { "name": "Kėdainių PGT (geocoded: municipal centre, approximate)", "kind": "PGT", "municipality": "Kėdainių rajono savivaldybė", "source": "geocoded", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.01184, 55.33964 ] } }
+]
+}

@@ -14,38 +14,111 @@ from scipy.special import ndtr, ndtri
 import config
 from blackout.sources import PROVENANCE, note, rng
 
-VOLTAGE_FACTOR = {"LV/MV": 1.0, "MV": 0.9, "MV?": 0.8, "proxy": 0.9, "HV": 0.25, "EHV": 0.1, "UG": 0.02}
+VOLTAGE_FACTOR = {"LV/MV": 1.0, "MV": 0.9, "MV?": 0.8, "proxy": 0.9, "HV": 0.25, "EHV": 0.1,
+                  "UG": 0.02}
+# Slopes of the ESO-only terms. The four main slopes live in config (B_FOREST, B_GUST, B_SOIL, B_ELEV) so
+# calibration.json can override them; their values were fitted 28 Nov 2026 (WP06 `python -m blackout.calibrate
+# fit`, validation/line_risk_fit.json). RISK_SLOPES is a view of all six, rebuilt by slopes().
+RISK_SLOPES = {"forest": 1.122, "gust": 0.143, "soil": 0.0, "elev": 0.0, "age": 0.0, "eso_forest": 0.0}
+_CONFIG_SLOPE = {"forest": "B_FOREST", "gust": "B_GUST", "soil": "B_SOIL", "elev": "B_ELEV"}
 
 
-def _segment_failures(p_seg, n_runs, random, correlation=0.0):
-    """Draw failures with an optional shared Gaussian storm factor.
+def slopes() -> dict:
+    """Current slopes: forest/gust/soil/elev from config.B_*, age/eso_forest from RISK_SLOPES."""
+    out = dict(RISK_SLOPES)
+    out.update({k: float(getattr(config, v, out[k])) for k, v in _CONFIG_SLOPE.items()})
+    RISK_SLOPES.update(out)
+    return out
 
-    Marginal segment probabilities remain p_seg; correlation is a latent-normal
-    correlation, not an observed estimate of physical storm dependence.
+
+def set_slopes(new: dict):
+    """Set slopes by term name (calibration.json `RISK_SLOPES`); keeps config.B_* in sync."""
+    for k, v in new.items():
+        if k in RISK_SLOPES:
+            RISK_SLOPES[k] = float(v)
+            if k in _CONFIG_SLOPE:
+                setattr(config, _CONFIG_SLOPE[k], float(v))
+
+
+def storm_cells(seg, cell_m=None) -> np.ndarray:
+    """Index of the STORM_CELL_M grid cell holding each segment midpoint."""
+    cell_m = cell_m or config.STORM_CELL_M
+    mid = seg.geometry.interpolate(0.5, normalized=True)
+    key = np.c_[np.floor(mid.x.values / cell_m), np.floor(mid.y.values / cell_m)]
+    return np.unique(key, axis=0, return_inverse=True)[1].ravel() if len(key) else np.zeros(0, int)
+
+
+def _segment_failures(p_seg, n_runs, random, correlation=0.0, cells=None, spatial=0.0):
+    """Draw failures with an optional shared Gaussian storm factor and a per-cell storm field.
+
+    Marginal segment probabilities remain p_seg; correlation (whole area) and spatial (same storm
+    cell) are latent-normal correlations, not observed estimates of physical storm dependence.
     """
     p = np.asarray(p_seg, dtype=float)
     if p.ndim != 1 or not np.isfinite(p).all() or (p < 0).any() or (p > 1).any():
         raise ValueError("segment probabilities must be finite and between 0 and 1")
     if not np.isfinite(correlation) or not 0 <= correlation < 1:
         raise ValueError("storm correlation must be in [0, 1)")
-    if correlation == 0:
+    if not np.isfinite(spatial) or not 0 <= spatial or correlation + spatial >= 1:
+        raise ValueError("storm correlations must be >= 0 and sum to less than 1")
+    if cells is None:
+        spatial = 0.0
+    if correlation == 0 and spatial == 0:
         return random.random((len(p), n_runs)) < p[:, None]
     shared = random.standard_normal(n_runs)
-    conditional_p = ndtr((ndtri(p[:, None]) - np.sqrt(correlation) * shared[None, :]) /
-                         np.sqrt(1 - correlation))
+    latent = np.sqrt(correlation) * shared[None, :]
+    if spatial:
+        cells = np.asarray(cells)
+        field = random.standard_normal((int(cells.max()) + 1 if len(cells) else 0, n_runs))
+        latent = latent + np.sqrt(spatial) * field[cells]
+    conditional_p = ndtr((ndtri(p[:, None]) - latent) / np.sqrt(1 - correlation - spatial))
     return random.random((len(p), n_runs)) < conditional_p
+
+
+def risk_band(p, correlation=None, spatial=None, q=(10, 90)):
+    """P10/P90 of a segment's failure probability over storm-severity draws (latent-normal model)."""
+    rho = (config.STORM_FAILURE_CORRELATION if correlation is None else correlation) + \
+        (config.STORM_SPATIAL_CORRELATION if spatial is None else spatial)
+    p = np.clip(np.asarray(p, float), 1e-9, 1 - 1e-9)
+    if rho <= 0:
+        return tuple(np.asarray(p) for _ in q)
+    out = []
+    for qq in q:  # a high storm draw (upper quantile of the latent) raises p
+        s = ndtri(qq / 100)
+        out.append(ndtr((ndtri(p) + np.sqrt(rho) * s) / np.sqrt(1 - rho)))
+    return tuple(out)
+
+
+def risk_terms(forest, gust, soil, elev_z, seg=None) -> dict:
+    """Additive logit contributions of each covariate (shown in the line popup).
+    With ESO data, overhead lines older than 20 years and lines on ESO's lines-through-forest list add
+    c_age and c_eso (informative priors, PLAN_V2 E2)."""
+    b = slopes()
+    forest = np.asarray(forest, float)
+    if seg is not None and "vclass" in seg:  # underground cables have no tree-fall exposure
+        forest = np.where(seg["vclass"].eq("UG").values, 0.0, forest)
+    t = {"c_forest": b["forest"] * forest,
+         "c_gust": b["gust"] * (np.asarray(gust, float) - 20.0),
+         "c_soil": b["soil"] * np.asarray(soil, float),
+         "c_elev": b["elev"] * np.asarray(elev_z, float)}
+    if seg is not None and "age_old" in seg:
+        t["c_age"] = b["age"] * seg["age_old"].astype(float).values
+    if seg is not None and "eso_flag" in seg:
+        t["c_eso"] = b["eso_forest"] * seg["eso_flag"].astype(float).values
+    return t
 
 
 def line_risk(seg, forest, gust, soil, elev_z, s1_damage=None) -> np.ndarray:
     """Probability that a ~1 km segment fails during the storm.
 
     Logistic score: forest corridor share, peak gust above 20 m/s, wet soil and exposed terrain
-    raise the risk; transmission lines (wide cleared corridors) are much less exposed.
+    raise the risk; transmission lines (wide cleared corridors) are much less exposed and
+    underground cables (UG) almost not at all. Length scales as 1 - (1 - p)^(L / SEGMENT_M).
     If Sentinel-1 shows post-storm change along the segment, the probability is raised (the
     satellite 'confirms' damage - this is the post-event correction step).
     """
     underground = seg["vclass"].eq("UG").values
-    z = config.RISK_INTERCEPT + np.where(underground, 0.0, config.B_FOREST * forest) + config.B_GUST * (gust - 20.0) + config.B_SOIL * soil + config.B_ELEV * elev_z
+    z = config.RISK_INTERCEPT + sum(risk_terms(forest, gust, soil, elev_z, seg).values())
     p = 1 / (1 + np.exp(-z))
     p *= seg["vclass"].map(VOLTAGE_FACTOR).fillna(0.8).values
     if s1_damage is not None:
@@ -131,9 +204,12 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
     N, T = config.N_SIMULATIONS, np.arange(0, config.HORIZON_H + 1e-9, config.STEP_H)
     S = len(seg)
     correlation = getattr(config, "STORM_FAILURE_CORRELATION", 0.0)
-    fail = _segment_failures(p_seg, N, r, correlation)
-    note("storm_correlation", "SIMULATED", "shared Gaussian storm factor",
-         f"Latent correlation {correlation:g}; assumed, not estimated from joint outage observations")
+    spatial = getattr(config, "STORM_SPATIAL_CORRELATION", 0.0)
+    cells = storm_cells(seg) if spatial and hasattr(seg, "geometry") else None
+    fail = _segment_failures(p_seg, N, r, correlation, cells, spatial)
+    note("storm_correlation", "SIMULATED", "shared storm-severity factor + storm-cell field",
+         f"latent correlation {correlation:g} area-wide + {spatial:g} within "
+         f"{config.STORM_CELL_M / 1000:g} km cells; assumed, not estimated from joint outage observations")
     fail_t = onset_h[:, None] + r.uniform(0, 1.0, (S, N))
     restore_t = fail_t + r.lognormal(np.log(config.RESTORE_MEDIAN_H), config.RESTORE_SIGMA, (S, N))
     fallback_p = float(np.median(p_seg[p_seg > 0])) if (p_seg > 0).any() else 0.1
@@ -273,12 +349,14 @@ def village_silence(villages, masts, down, T, facilities=None):
     """A village loses 112 when every mast (any operator) covering it is off air.
     (In the EU a 112 call can use any operator's network, so redundancy across operators counts.)"""
     vxy = np.c_[villages.geometry.x, villages.geometry.y]
-    mxy = np.c_[masts.geometry.x, masts.geometry.y]
-    dist = np.sqrt(((vxy[:, None, :] - mxy[None, :, :]) ** 2).sum(-1))
     from blackout import masts as wp03  # WP03 coverage model; radius rule if it returns None
     covers = wp03.coverage_matrix(villages, masts)
     if covers is None:
-        covers = dist <= masts["coverage_m"].values[None, :]
+        covers = np.zeros((len(villages), len(masts)), dtype=bool)
+        if len(villages) and len(masts):  # radius query instead of a dense distance matrix
+            tree = cKDTree(vxy)
+            for m, (x, y, r) in enumerate(zip(masts.geometry.x, masts.geometry.y, masts["coverage_m"])):
+                covers[tree.query_ball_point((x, y), float(r)), m] = True
 
     V = len(villages)
     n_cov = covers.sum(1)

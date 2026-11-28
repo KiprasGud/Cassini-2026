@@ -1,5 +1,43 @@
 # Validation — how far to trust the headline numbers (WP06)
 
+## Line-risk slopes fitted on PAGD incidents (PLAN_V2 E6, 28 Nov 2026)
+
+**Target.** PAGD's open incident log (data.gov.lt 2793, CC BY 4.0) has 611 "Gamtiniai pavojai" (natural
+hazard) call-outs on 22 Aug 2026 and 278 on 23 Aug, each tagged with its municipality
+(`python download/get_pagd.py` writes `data/processed/pagd_storm_by_municipality.csv`). This is the best open
+per-municipality storm-damage signal; ESO's own split per municipality would replace it when available
+(`data/raw/eso_outages/*.csv`, read by `validation/pagd_check.py`).
+
+**Method** (`python -m blackout.calibrate fit`). Inputs are the national run's per-segment covariates (forest,
+ERA5 gust − 20, soil z, elevation z, ESO age and forest-list flags) for the 53 non-city municipalities. City
+municipalities are left out because their call-outs are mostly trees on cars and roofs. The model is
+incidents_m ~ Poisson(k · Σ_s w_s · exp(β·x_s)), where w = length/1 km × voltage factor. Slopes are constrained
+to β ≥ 0 and pulled towards the earlier judgement values with a ridge penalty of 1. Validation is 5-fold
+cross-validation **by municipality**, comparing these fitted slopes with the judgement slopes (each with its
+own fitted scale k).
+
+| | judgement slopes | fitted slopes |
+|---|---|---|
+| forest | 3.0 | **1.122** |
+| gust (per m/s above 20) | 0.20 | **0.143** |
+| soil, elevation, ESO age, ESO forest list | 0.6, 0.25, 0.3, 0.5 | **0** (no detectable effect) |
+| CV Poisson deviance (53 municipalities) | 630.5 | **504.7** |
+| CV Spearman with PAGD incidents | 0.11 | **0.23** |
+
+The fitted slopes beat the judgement slopes out of sample, so they are the model defaults
+(`model.RISK_SLOPES`, `validation/line_risk_fit.json`). The intercept was then reset so that the national peak
+share of masts off air stays at the LRT figure: **−5.46 gives 12.6 %** of 1,122 OSM masts (target 13 % ± 2 %).
+
+**After the refit** (`python validation/pagd_check.py`, all 60 municipalities, `validation/pagd_check.csv`):
+- Spearman correlation of expected failed line segments with PAGD natural incidents: 0.34.
+- The same for the peak number of people without 112: 0.20.
+- Poisson deviance: 784 for incidents ~ expected failures, against 961 for incidents ~ population.
+
+**Limits.** PAGD call-outs are a proxy for line damage (all natural-hazard call-outs, not only trees on lines),
+and 53 municipalities and one storm are few data points. Soil and terrain may matter but cannot be resolved from
+this data. No second storm has been backtested yet: the July 2024 storm needs national ESO outage numbers per
+municipality.
+
 ## Village outage backtest status (#90)
 
 `python -m validation.backtest` reads explicit sourced village-level **mobile silence** observations from

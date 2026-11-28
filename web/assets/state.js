@@ -17,6 +17,8 @@ export const state = {
   tab: 'villages', // open details tab: villages | crews | data
   hashReady: false, // set once the URL hash has been applied (urlstate.js)
   villageQuery: '',
+  base: 'data/', // where this view's files live: data/ (Varėna, default) or data/m/<slug>/
+  muni: null, // slug of the municipality shown, null = the default Varėna district run
 };
 
 export const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

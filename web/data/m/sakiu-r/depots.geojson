@@ -1,0 +1,30 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Vilkijos miesto komanda", "kind": "PGT", "municipality": "Kauno rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.58765, 55.0395 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Pakalniškiai", "kind": "other", "municipality": "Jurbarko rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.98196, 55.10019 ] } },
+{ "type": "Feature", "properties": { "name": "Gaurės Gaisrinė", "kind": "UK", "municipality": "Tauragės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.47717, 55.25046 ] } },
+{ "type": "Feature", "properties": { "name": "Lekėčių ugniagesių komanda", "kind": "UK", "municipality": "Šakių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.49939, 54.98224 ] } },
+{ "type": "Feature", "properties": { "name": "Marijampolės priešgaisrinė gelbėjimo tarnyba 2-oji komanda", "kind": "PGT", "municipality": "Marijampolės savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.34149, 54.54137 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 5-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.88509, 54.93134 ] } },
+{ "type": "Feature", "properties": { "name": "Tauragės Priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Tauragės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.28693, 55.25257 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 2-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.95121, 54.86638 ] } },
+{ "type": "Feature", "properties": { "name": "Griškabūdžio gaisrinė", "kind": "UK", "municipality": "Šakių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.1673, 54.8508 ] } },
+{ "type": "Feature", "properties": { "name": "Šakių Gaisrinė", "kind": "UK", "municipality": "Šakių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.04884, 54.952 ] } },
+{ "type": "Feature", "properties": { "name": "Eržvilko Gaisrinė", "kind": "UK", "municipality": "Jurbarko rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.70229, 55.26247 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Sintautai", "kind": "other", "municipality": "Šakių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.00095, 54.88166 ] } },
+{ "type": "Feature", "properties": { "name": "Vilkaviškio Priešgaisrinė Gelbėjimo Tarnyba", "kind": "PGT", "municipality": "Vilkaviškio rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.03616, 54.66432 ] } },
+{ "type": "Feature", "properties": { "name": "Marijampolės priešgaisrinė gelbėjimo tarnyba 1-oji komanda", "kind": "PGT", "municipality": "Marijampolės savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.36949, 54.57279 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV Garliavos komanda", "kind": "PGT", "municipality": "Kauno rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.88323, 54.8328 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 4-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.94249, 54.91591 ] } },
+{ "type": "Feature", "properties": { "name": "Vandžiogalos gaisrinė tarnyba", "kind": "UK", "municipality": "Kauno rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.95993, 55.11809 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 3-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.01124, 54.91254 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Ramoniškiai", "kind": "other", "municipality": "Jurbarko rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.56714, 55.07399 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Mozūrai", "kind": "other", "municipality": "Kazlų Rūdos savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.50398, 54.75003 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Lekėčiai", "kind": "other", "municipality": "Prienų rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.71759, 54.76417 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 1-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.90226, 54.89493 ] } }
+]
+}

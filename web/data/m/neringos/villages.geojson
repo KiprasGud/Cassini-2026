@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "villages",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "village_id": "V000", "name": "Neringa", "place": "town", "population": 862, "n_masts_covering": 2, "baseline_no_coverage": false, "p_silent_12h": 0.277, "p_silent_24h": 0.507, "median_silent_start_h": 12.0, "expected_silent_h": 10.8, "vulnerability": 2.0, "priority": 72.79, "p_series": [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.03, 0.04, 0.08, 0.13, 0.19, 0.27, 0.35, 0.46, 0.48, 0.46, 0.45, 0.44, 0.43, 0.42, 0.41, 0.39, 0.38, 0.36, 0.35, 0.32, 0.3, 0.29, 0.27, 0.27, 0.25, 0.25, 0.23, 0.22, 0.21, 0.2 ], "p_series_plan": [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.01, 0.02, 0.04, 0.04, 0.05, 0.07, 0.09, 0.1, 0.09, 0.09, 0.08, 0.08, 0.08, 0.08, 0.08, 0.07, 0.07, 0.07, 0.07, 0.06, 0.06, 0.06, 0.06, 0.06, 0.05, 0.05, 0.05, 0.05, 0.05 ], "p_silent_24h_plan": 0.11 }, "geometry": { "type": "Point", "coordinates": [ 20.99637, 55.30645 ] } }
+]
+}

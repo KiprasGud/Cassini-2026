@@ -205,6 +205,9 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); height:
 .stat .h { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .stat.critical { border-color: var(--bad); }
 .stat.critical .v { color: var(--bad); }
+.nat-box { background: var(--sunken); color: var(--text); border-radius: var(--r-md); padding: 12px 16px; font-size: 13px; margin-bottom: 12px; }
+.nat-box .l { font-weight: 600; margin-bottom: 4px; }
+.nat-box .big { font-size: 20px; font-weight: 700; }
 .plan-box { background: var(--good-soft); border-radius: var(--r-md); padding: 12px 16px; font-size: 13px; display: none; }
 .plan-box .l { font-weight: 600; margin-bottom: 4px; }
 

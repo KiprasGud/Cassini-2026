@@ -27,7 +27,7 @@ def _run(monkeypatch, out_dir):
     return meta
 
 
-@pytest.mark.parametrize("gust", [None, 40.0], ids=["default", "severe"])
+@pytest.mark.parametrize("gust", [None, 60.0], ids=["default", "severe"])
 def test_pipeline_twice_gives_identical_outputs(tiny, monkeypatch, gust):
     if gust is not None:
         monkeypatch.setattr(config, "FALLBACK_GUST_MS", gust)  # severe storm -> non-zero silence

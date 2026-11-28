@@ -7,6 +7,7 @@ generator failures. Also sweeps the risk intercept (share of masts off air at pe
 
     python -m blackout.calibrate              # real data in config.RAW (or $CASSINI_RAW)
     python -m blackout.calibrate --quick      # fewer variants
+    python -m blackout.calibrate fit [--write]  # line-risk slopes from PAGD incidents (after a national run)
 
 Writes data/processed/calibration.json (contract C06) and validation/plan_audit.csv.
 Nothing in model.py / dispatch.py is modified: module constants are overridden only for the
@@ -32,7 +33,8 @@ REALISTIC_FUEL_H = 12.0      # portable genset tank at load, without a refuel ro
 REALISTIC_MOBILISE_H = 2.0   # crews leave the depot once the gust front has passed (assumption)
 REALISTIC_TRAVEL_MULT = 1.5  # storm debris on roads that are not fully blocked (assumption)
 REALISTIC_GEN_FAIL = 0.2     # genset fails to start / is stolen / wrong connector (assumption)
-INTERCEPT_RANGE = (-6.0, -5.5, -5.0, -4.75, -4.5)
+# k-nearest-feeder fixture (tests) and Varena district; the national ESO run uses config.RISK_INTERCEPT
+INTERCEPT_RANGE = (-5.0, -4.75, -4.5)
 SHARE_BOUNDS = (0.05, 0.30)  # plausible peak share of masts off air (national ~13 %, LRT)
 
 
@@ -169,11 +171,9 @@ def build_state(raw: str | None = None) -> dict:
     run_pipeline.apply_calibration()
     state = run_pipeline.build_model_state()
     G = src.load_roads_graph()
-    block = dispatch.blocked_edges(G, state["seg"], state["p_seg"], src._osm("forest"), state["ch"])
-    fac, vill = state["fac"], state["vill"]
-    depots = fac[fac["amenity"] == "fire_station"] if fac is not None and "amenity" in fac else None
-    if depots is None or not len(depots):
-        depots = vill[vill["place"] == "town"].assign(name=lambda d: d["name"] + " (depot)")
+    block = dispatch.blocked_edges(G, state["seg"], state["p_seg"], src._osm("forest"), state["ch"],
+                                   gust=state["gust"], soil=state["soil"])
+    depots = src.depots(state["fac"], state["vill"])
     state.update(G=G, block=block, depots=depots)
     return state
 
@@ -353,8 +353,139 @@ def calibration_json(rows: list[dict], checks: dict, sweep: list[dict]) -> dict:
     }
 
 
+# --- PLAN_V2 E6: fit line-risk slopes on PAGD natural-hazard incidents per municipality ----------------
+FIT_TERMS = ["forest", "gust", "soil", "elev", "age", "eso_forest"]
+FIT_RIDGE = 1.0  # pull towards the judgement slopes (model.RISK_SLOPES); small data: 53 municipalities
+
+
+def _muni_key(name: str) -> str:
+    n = str(name).lower().replace("savivaldybė", "").replace("sav.", "")
+    n = n.replace("rajono", "r.").replace("miesto", "m.").replace(".", "")
+    return " ".join(n.split())
+
+
+def fit_tables(areas_root=None, pagd_csv=None):
+    """Per-municipality segment covariates (from each area's processed/segments.parquet, written by
+    run_pipeline) and PAGD natural-hazard counts. Returns (list of (name, X, w), y) without city
+    municipalities, whose incidents are mostly not tree-on-line damage."""
+    import pandas as pd
+    from blackout import model
+    areas_root = Path(areas_root or getattr(config, "AREAS_ROOT", config.ROOT / "data" / "areas"))
+    pagd = pd.read_csv(pagd_csv or config.PROCESSED / "pagd_storm_by_municipality.csv")
+    counts = {_muni_key(m): n for m, n in zip(pagd["municipality"], pagd["natural"])}
+    groups, y = [], []
+    for base in sorted(areas_root.glob("lt-*")):
+        f = base / "processed" / "segments.parquet"
+        prof = base / "profile.json"
+        if not f.exists() or not prof.exists():
+            continue
+        name = json.loads(prof.read_text(encoding="utf-8"))["area_name"]
+        if "miesto" in name:
+            continue
+        d = pd.read_parquet(f)
+        d = d[d["in_area"]]
+        if not len(d):
+            continue
+        X = np.c_[d["forest"], d["gust"] - 20.0, d["soil"], d["elev"],
+                  d["age_old"].astype(float), d["eso_flag"].astype(float)]
+        w = d["length_m"].values / config.SEGMENT_M * d["vclass"].map(model.VOLTAGE_FACTOR).fillna(0.8).values
+        groups.append((name, X, w))
+        y.append(counts.get(_muni_key(name), 0))
+    return groups, np.asarray(y, float)
+
+
+def _expected(groups, beta):
+    """sum_s w_s exp(beta . x_s) per municipality (rare-event form of the logistic line risk)."""
+    return np.array([(w * np.exp(np.clip(X @ beta, -30, 30))).sum() for _, X, w in groups])
+
+
+def _poisson_fit(groups, y, prior, ridge=FIT_RIDGE):
+    from scipy.optimize import minimize
+
+    def nll(theta):
+        beta, logk = theta[:-1], theta[-1]
+        mu = np.exp(logk) * _expected(groups, beta)
+        return float((mu - y * np.log(np.maximum(mu, 1e-12))).sum() + ridge * ((beta - prior) ** 2).sum())
+
+    k0 = np.log(max(y.sum(), 1) / max(_expected(groups, prior).sum(), 1e-12))
+    res = minimize(nll, np.r_[prior, k0], method="L-BFGS-B",
+                   bounds=[(0, 10)] * len(prior) + [(None, None)])
+    return res.x[:-1], res.x[-1]
+
+
+def _dev(y, mu):
+    mu = np.maximum(mu, 1e-9)
+    return float(2 * (np.where(y > 0, y * np.log(np.maximum(y, 1e-9) / mu), 0) - (y - mu)).sum())
+
+
+def fit_line_risk(areas_root=None, pagd_csv=None, folds=5, seed=0):
+    """Constrained (slopes >= 0) Poisson fit of PAGD natural incidents on expected line failures, with
+    5-fold cross-validation by municipality against the judgement slopes. Returns a dict."""
+    from scipy.stats import spearmanr
+    from blackout import model
+    groups, y = fit_tables(areas_root, pagd_csv)
+    if len(groups) < 10:
+        return None
+    prior = np.array([model.RISK_SLOPES[t] for t in FIT_TERMS], float)
+    idx = np.random.default_rng(seed).permutation(len(groups))
+    oos = {"fitted": np.zeros(len(y)), "judgement": np.zeros(len(y))}
+    for f in range(folds):
+        test = idx[f::folds]
+        train = np.setdiff1d(idx, test)
+        g_tr, g_te = [groups[i] for i in train], [groups[i] for i in test]
+        beta, logk = _poisson_fit(g_tr, y[train], prior)
+        oos["fitted"][test] = np.exp(logk) * _expected(g_te, beta)
+        kj = y[train].sum() / max(_expected(g_tr, prior).sum(), 1e-12)
+        oos["judgement"][test] = kj * _expected(g_te, prior)
+    beta, logk = _poisson_fit(groups, y, prior)
+    # keep the national number of expected failures (so the 13 % mast-share calibration roughly holds)
+    shift = float(np.log(_expected(groups, prior).sum() / _expected(groups, beta).sum()))
+    return {
+        "municipalities": len(groups), "incidents": int(y.sum()), "terms": FIT_TERMS,
+        "judgement_slopes": dict(zip(FIT_TERMS, prior.round(3).tolist())),
+        "fitted_slopes": dict(zip(FIT_TERMS, beta.round(3).tolist())),
+        "intercept_shift": round(shift, 3), "ridge": FIT_RIDGE,
+        "cv_deviance": {k: round(_dev(y, v), 1) for k, v in oos.items()},
+        "cv_spearman": {k: round(float(spearmanr(v, y).statistic), 3) for k, v in oos.items()},
+        "in_sample_spearman": round(float(spearmanr(_expected(groups, beta), y).statistic), 3),
+        "note": "PAGD natural-hazard incidents 22-23 Aug 2026 per municipality (city municipalities excluded) "
+                "as a proxy for line damage; Poisson with free scale; slopes >= 0 and pulled to the judgement "
+                "values with a ridge penalty",
+    }
+
+
+def fit_main(argv):
+    ap = argparse.ArgumentParser(description="fit line-risk slopes on PAGD incidents (PLAN_V2 E6)")
+    ap.add_argument("--areas", help="area profiles root (default config.AREAS_ROOT)")
+    ap.add_argument("--write", action="store_true", help="write the slopes into calibration.json")
+    a = ap.parse_args(argv)
+    r = fit_line_risk(a.areas)
+    if r is None:
+        print("not enough municipality runs; run python run_pipeline.py --scope national first")
+        return None
+    print(json.dumps(r, indent=1, ensure_ascii=False))
+    out = config.ROOT / "validation" / "line_risk_fit.json"
+    out.write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8")
+    if a.write and r["cv_deviance"]["fitted"] < r["cv_deviance"]["judgement"]:
+        f = config.PROCESSED / "calibration.json"
+        cal = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"params": {}}
+        cal.setdefault("params", {})
+        cal["params"]["RISK_SLOPES"] = r["fitted_slopes"]
+        cal["params"]["RISK_INTERCEPT"] = round(float(cal["params"].get("RISK_INTERCEPT", config.RISK_INTERCEPT))
+                                                + r["intercept_shift"], 3)
+        cal["line_risk_fit"] = {k: r[k] for k in ("cv_deviance", "cv_spearman", "municipalities", "incidents")}
+        f.write_text(json.dumps(cal, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"wrote fitted slopes and intercept {cal['params']['RISK_INTERCEPT']} to {f}")
+    elif a.write:
+        print("fitted slopes do not beat the judgement slopes out of sample; calibration.json unchanged")
+    return r
+
+
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "fit":
+        return fit_main(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--raw", help="data/raw directory (default config.RAW or $CASSINI_RAW)")
     ap.add_argument("--quick", action="store_true")

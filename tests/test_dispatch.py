@@ -90,8 +90,12 @@ def test_s1_candidate_roads_are_retained_and_slowed(processed, monkeypatch):
     change = (np.zeros((2, 2), dtype=bool), __import__("rasterio").transform.from_origin(0, 0, 20, 20),
               __import__("rasterio").crs.CRS.from_epsg(3346), np.ones((2, 2), dtype=bool))
     block = dispatch.blocked_edges(G, None, None, None, change)
-    assert not block
-    assert all(d["s1_kind"] == "s1_candidate" and d["s1_reason"] == "residential street" and d["travel_time"] == 5400 for *_, d in G.edges(data=True))
+    assert set(block["kind"]) == {"s1_candidate"} and len(block) == G.number_of_edges()
+    assert (block["reason"] == "residential street").all()
+    assert not block["kind"].isin(dispatch.HARD_KINDS).any()           # retained, not removed
+    H = dispatch.routing_graph(G, block)
+    assert H.number_of_edges() == G.number_of_edges()
+    assert all(d["travel_time"] == 5400 for *_, d in H.edges(data=True))  # slowed 1.5x
 
 
 def test_osnma_c2_spoofing_is_labelled_simulated(processed):

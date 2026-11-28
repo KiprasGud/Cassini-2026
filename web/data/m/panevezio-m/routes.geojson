@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "routes",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "crew": "C3", "depot": "Panevėžio APGV 1-oji komanda.", "seq": 1, "mast_id": "M018", "operator": "unknown", "depart_h": 2.0, "arrive_h": 2.53, "deadline_h": 13.9, "on_time": true, "people_value": 8328.3, "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)" }, "geometry": { "type": "LineString", "coordinates": [ [ 24.30687, 55.73726 ], [ 24.30786, 55.73762 ], [ 24.31047, 55.73855 ], [ 24.31147, 55.73879 ], [ 24.31163, 55.73878 ], [ 24.31188, 55.73887 ], [ 24.31193, 55.73897 ], [ 24.31255, 55.7393 ], [ 24.31327, 55.73955 ], [ 24.31812, 55.74069 ], [ 24.31856, 55.74075 ] ] } }
+]
+}

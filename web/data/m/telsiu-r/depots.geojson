@@ -1,0 +1,25 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Plungės priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Plungės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 21.82293, 55.91874 ] } },
+{ "type": "Feature", "properties": { "name": "Kelmės Priešgaisrinė Gelbėjimo Tarnyba", "kind": "PGT", "municipality": "Kelmės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.93155, 55.62839 ] } },
+{ "type": "Feature", "properties": { "name": "Kražių gaisrinė", "kind": "UK", "municipality": "Kelmės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.68116, 55.59525 ] } },
+{ "type": "Feature", "properties": { "name": "Gaisrinė", "kind": "UK", "municipality": "Telšių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.37031, 55.74128 ] } },
+{ "type": "Feature", "properties": { "name": "Šateikių ugniagesių komanda", "kind": "UK", "municipality": "Plungės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.68223, 55.99848 ] } },
+{ "type": "Feature", "properties": { "name": "Gaisrinė", "kind": "UK", "municipality": "Šiaulių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.93752, 56.00126 ] } },
+{ "type": "Feature", "properties": { "name": "Telšių Gaisrinė", "kind": "UK", "municipality": "Telšių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.24098, 55.98536 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Mickiškė", "kind": "other", "municipality": "Akmenės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.75045, 56.24276 ] } },
+{ "type": "Feature", "properties": { "name": "Skaudvilės Gaisrinė", "kind": "UK", "municipality": "Tauragės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.58326, 55.40705 ] } },
+{ "type": "Feature", "properties": { "name": "Rietavo Gaisrinė", "kind": "UK", "municipality": "Rietavo savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.92911, 55.7255 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Čepaičiai", "kind": "other", "municipality": "Šilalės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.193, 55.49175 ] } },
+{ "type": "Feature", "properties": { "name": "Kulių Gaisrinė", "kind": "UK", "municipality": "Plungės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.65749, 55.80488 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Nevarėnai", "kind": "other", "municipality": "Telšių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.28648, 56.10547 ] } },
+{ "type": "Feature", "properties": { "name": "Mažeikių priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Mažeikių rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.30879, 56.31442 ] } },
+{ "type": "Feature", "properties": { "name": "Priešgaisrinė gelbėjimo tarnbyba - Sedos komanda", "kind": "PGT", "municipality": "Mažeikių rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.10292, 56.17447 ] } },
+{ "type": "Feature", "properties": { "name": "Priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Akmenės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.8954, 56.30492 ] } },
+{ "type": "Feature", "properties": { "name": "Skuodo PGT (geocoded: station)", "kind": "PGT", "municipality": "Skuodo rajono savivaldybė", "source": "geocoded", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.30873, 56.31443 ] } }
+]
+}

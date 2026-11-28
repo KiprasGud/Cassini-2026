@@ -35,7 +35,8 @@ def _mast_eta_lookup(routes) -> dict[str, float]:
     return eta
 
 
-def build_alerts(villages, facilities, threshold=0.5, routes=None, covers=None, masts=None):
+def build_alerts(villages, facilities, threshold=None, routes=None, covers=None, masts=None):
+    threshold = config.ALERT_P_24H if threshold is None else threshold
     hot = villages[villages["p_silent_24h"] >= threshold]
     if not len(hot):
         return []

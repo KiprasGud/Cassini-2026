@@ -1,0 +1,17 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Varėnos r. priešgaisrinės apsaugos tarnyba", "kind": "UK", "municipality": "Varėnos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.57548, 54.21575 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Vaikšnoriškė", "kind": "other", "municipality": "Alytaus miesto savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.03985, 54.39333 ] } },
+{ "type": "Feature", "properties": { "name": "Druskininkų priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Druskininkų savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.96874, 54.01809 ] } },
+{ "type": "Feature", "properties": { "name": "Lazdijų priešgaisrinė gelbėjimo tarnyba, Veisiejų komanda", "kind": "PGT", "municipality": "Lazdijų rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.70442, 54.09396 ] } },
+{ "type": "Feature", "properties": { "name": "Alytaus APGV 2-oji komanda", "kind": "PGT", "municipality": "Alytaus miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.00829, 54.44098 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Vaikšnoriškė", "kind": "other", "municipality": "Alytaus rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.9003, 54.33402 ] } },
+{ "type": "Feature", "properties": { "name": "Alovės UK", "kind": "UK", "municipality": "Alytaus rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.17735, 54.3507 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Čivonys", "kind": "other", "municipality": "Lazdijų rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.50921, 54.21173 ] } },
+{ "type": "Feature", "properties": { "name": "Marcinkonių ugniagesių komanda", "kind": "UK", "municipality": "Varėnos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.3983, 54.0594 ] } }
+]
+}

@@ -81,3 +81,42 @@ def test_virtual_feeder_and_eso_csv_importer(tmp_path: Path):
     bad_csv.write_text("mast_id,feeder_id\nM001,F04\n", encoding="utf-8")
     with pytest.raises(ValueError, match="ESO feeder CSV"):
         import_eso_feeder_csv(bad_csv)
+
+
+# --------------------------------------------------------------------------- ESO 10 kV (PLAN_V2 B4)
+def _eso_fixture(tmp_path):
+    import geopandas as gpd
+    import config
+    crs = config.METRIC_CRS
+    x0, y0 = 560000.0, 6000000.0
+    lines = gpd.GeoDataFrame({"LINIJOS_ID": ["F1", "F1", "F2"]}, geometry=[
+        LineString([(x0, y0), (x0 + 1000, y0)]), LineString([(x0 + 1000, y0), (x0 + 2000, y0)]),
+        LineString([(x0, y0 + 5000), (x0 + 1000, y0 + 5000)])], crs=crs)
+    old = gpd.GeoDataFrame(geometry=[LineString([(x0, y0), (x0 + 1000, y0)])], crs=crs)
+    forest = gpd.GeoDataFrame(geometry=[LineString([(x0, y0 + 5000), (x0 + 1000, y0 + 5000)])], crs=crs)
+    lines.to_file(tmp_path / "eso_10kv.gpkg", driver="GPKG")
+    old.to_file(tmp_path / "eso_old_overhead.gpkg", driver="GPKG")
+    forest.to_file(tmp_path / "eso_forest_lines.gpkg", driver="GPKG")
+    return x0, y0
+
+
+def test_eso_lines_flags_and_feeders(tmp_path, monkeypatch):
+    import geopandas as gpd
+    import config
+    from blackout import grid
+    x0, y0 = _eso_fixture(tmp_path)
+    box = gpd.GeoSeries([Point(x0 - 9000, y0 - 9000), Point(x0 + 9000, y0 + 9000)], crs=config.METRIC_CRS).to_crs(4326)
+    monkeypatch.setattr(config, "BBOX", (box.x.min(), box.y.min(), box.x.max(), box.y.max()))
+    g = grid.eso_lines(tmp_path)
+    assert list(g["feeder_id"]) == ["F1", "F1", "F2"]
+    assert list(g["age_old"]) == [True, False, False]
+    assert list(g["eso_flag"]) == [False, False, True]
+    masts = gpd.GeoDataFrame({"mast_id": ["A", "B", "C"]}, geometry=[
+        Point(x0 + 1900, y0 + 100), Point(x0 + 500, y0 + 5100), Point(x0 + 50000, y0)], crs=config.METRIC_CRS)
+    f = grid.eso_feeders(masts, g)
+    assert f == [[0, 1], [2], []]  # whole feeder F1; F2; too far
+
+
+def test_eso_lines_missing_returns_none(tmp_path):
+    from blackout import grid
+    assert grid.eso_lines(tmp_path) is None

@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "routes",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "crew": "C1", "depot": "Fire station (OSM, unnamed) – Alytus", "seq": 1, "mast_id": "M016", "operator": "unknown", "depart_h": 2.0, "arrive_h": 2.56, "deadline_h": 9.5, "on_time": true, "people_value": 547.9, "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)" }, "geometry": { "type": "LineString", "coordinates": [ [ 24.04063, 54.39376 ], [ 24.03876, 54.39359 ], [ 24.03861, 54.39421 ], [ 24.0386, 54.3943 ], [ 24.03791, 54.3942 ], [ 24.0361, 54.3936 ], [ 24.03572, 54.39364 ], [ 24.03562, 54.39347 ], [ 24.0332, 54.39297 ], [ 24.02954, 54.39058 ], [ 24.02464, 54.38896 ], [ 24.0245, 54.38878 ], [ 24.02516, 54.38827 ], [ 24.02549, 54.38799 ], [ 24.02586, 54.38807 ], [ 24.02701, 54.38701 ], [ 24.02701, 54.38682 ], [ 24.02798, 54.38683 ], [ 24.02833, 54.38683 ], [ 24.02849, 54.38854 ] ] } }
+]
+}

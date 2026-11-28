@@ -266,10 +266,10 @@ def test_simulator_top_villages_and_storm_curve(live_server):
 
     villages = select_top_villages(5)
     assert len(villages) == 5
-    assert villages[0]["village_id"] == "V001"
-    assert villages[0]["name"] == "Merkinė"
-    assert villages[1]["village_id"] == "V008"
-    assert villages[1]["name"] == "Marcinkonys"
+    # ranked by priority, then population (the names depend on the committed forecast in web/data)
+    keys = [(-v["priority"], -v["population"], v["village_id"]) for v in villages]
+    assert keys == sorted(keys)
+    assert all(v["village_id"].startswith("V") and v["name"] for v in villages)
 
     batches = simulate_storm(villages, hours=6.0, step_h=1.0, mains_off_h=1.0, battery_h=6.0)
     assert len(batches) == 7  # T+0..T+6

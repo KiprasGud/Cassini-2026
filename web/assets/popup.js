@@ -34,6 +34,7 @@ export function popupHtml(c) {
     + `<div class="pop-big"><b>${c.big.value}</b><span>${esc(c.big.label)}</span></div>`
     + `<dl class="pop-rows">${c.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`
     + (c.note ? `<div class="pop-note">${esc(c.note)}</div>` : '')
+    + (c.noteHtml ? `<div class="pop-note">${c.noteHtml}</div>` : '') // built from numbers and tr() strings only
     + (c.action ? `<button type="button" class="pop-action" data-pop-action="${c.action.name}" data-pop-arg="${esc(c.action.arg || '')}">${esc(c.action.label)}</button>` : '')
     + `</div>`;
 }
@@ -79,7 +80,9 @@ export function mastPopup(p, latlng) {
   });
 }
 
-export function depotPopup(name) {
+export function depotPopup(props) {
+  const p = typeof props === 'string' ? { name: props } : props;
+  const name = p.name;
   const legs = state.D.routes ? state.D.routes.features.map((f) => f.properties).filter((r) => r.depot === name) : [];
   const crews = new Set(legs.map((r) => r.crew));
   return popupHtml({
@@ -88,6 +91,9 @@ export function depotPopup(name) {
     badge: provBadge('depots'),
     big: { value: num(legs.length), label: tr('popJobs') },
     rows: [
+      ...(p.kind ? [[tr('popKind'), tr('kind' + p.kind)]] : []),
+      ...(p.crews !== undefined && p.crews !== null ? [[tr('popCrewsAvail'), num(p.crews)]] : []),
+      ...(p.source ? [[tr('popSource'), esc(p.source)]] : []),
       [tr('popCrews'), num(crews.size)],
       [tr('popOnTime'), legs.length ? `${num(legs.filter((r) => r.on_time).length)} / ${num(legs.length)}` : '–'],
       [tr('popFirstDepart'), legs.length ? atHour(Math.min(...legs.map((r) => +r.depart_h))) : '–'],
@@ -128,16 +134,56 @@ export function nodePopup(n) {
   });
 }
 
+const isNum = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(+v);
+const isTrue = (v) => v === true || v === 'true' || v === 1;
+
+/** Bar of the logit contributions (trees, wind, soil, terrain, line age, ESO forest list) of a segment. */
+function contribBar(p) {
+  const parts = [['c_forest', '#2B746E', 'cTrees'], ['c_gust', '#2F5DA8', 'cWind'], ['c_soil', '#9A6200', 'cSoil'],
+    ['c_elev', '#8C8174', 'cTerrain'], ['c_age', '#7B5EA7', 'cAge'], ['c_eso', '#A8352A', 'cEso']]
+    .filter(([k]) => isNum(p[k]));
+  if (!parts.length) return '';
+  const tot = parts.reduce((s, [k]) => s + Math.abs(+p[k]), 0) || 1;
+  const seg = parts.map(([k, c, lbl]) => `<span title="${tr(lbl)}: ${num(+p[k], 2)}" style="display:inline-block;height:8px;`
+    + `width:${(100 * Math.abs(+p[k]) / tot).toFixed(1)}%;background:${c};opacity:${+p[k] < 0 ? 0.35 : 1}"></span>`).join('');
+  const key = parts.map(([k, c, lbl]) => `<span style="color:${c}">■</span> ${tr(lbl)} ${num(+p[k], 1)}`).join(' · ');
+  return `<div class="contrib"><div class="sub">${tr('popWhy')}</div>`
+    + `<div style="display:flex;width:100%;border-radius:3px;overflow:hidden">${seg}</div>`
+    + `<div class="sub" style="font-size:11px">${key}</div></div>`;
+}
+
 export function linePopup(p) {
+  const band = isNum(p.p_fail_p10) && isNum(p.p_fail_p90) ? [[tr('popBand'), `${pct(p.p_fail_p10)} – ${pct(p.p_fail_p90)}`]] : [];
+  const flags = [isTrue(p.age_old) ? tr('cAge') : null, isTrue(p.eso_flag) ? tr('cEso') : null].filter(Boolean);
   return popupHtml({
     kind: tr('popLine'),
     title: `${tr('popSegment')} ${p.seg_id ?? ''}`.trim(),
     badge: provBadge('power_lines'),
     big: { value: pct(p.p_fail), label: tr('popFailChance') },
     rows: [
+      ...band,
       [tr('popForest'), pct(p.forest)],
       [tr('popGust'), `${num(p.gust, 1)} m/s`],
-      [tr('popVoltage'), esc(p.vclass)],
+      [tr('popVoltage'), esc(p.vclass) + (isTrue(p.class_inferred) ? ` (${tr('popInferred')})` : '')],
+      ...(p.feeder_id ? [[tr('popFeeder'), esc(p.feeder_id)]] : []),
+      ...(flags.length ? [[tr('popFlags'), flags.join(', ')]] : []),
+    ],
+    noteHtml: contribBar(p),
+  });
+}
+
+export function blockedPopup(p) {
+  const kind = p.kind || 'blocked';
+  return popupHtml({
+    kind: tr('lgBlocked'),
+    title: tr('bk_' + kind),
+    badge: provBadge(kind === 's1_candidate' ? 'road_blockage_s1' : 'road_blockage'),
+    big: kind === 'forecast' ? { value: pct(p.p_block), label: tr('popBlockChance') }
+      : { value: isTrue(p.blocked) ? tr('popClosed') : tr('popCheck'), label: tr('popRouting') },
+    rows: [
+      ...(isNum(p.cleared_by_h) ? [[tr('popCleared'), hours(p.cleared_by_h)]] : []),
+      ...(p.reason ? [[tr('popReason'), esc(p.reason)]] : []),
+      [tr('popNote'), tr('bkNote_' + kind)],
     ],
   });
 }

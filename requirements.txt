@@ -8,6 +8,8 @@ networkx==3.7
 osmnx==2.2.0
 scipy==1.18.1
 requests==2.34.2
+# national OSM extract (Geofabrik .pbf, download/get_osm.py --pbf)
+pyrosm==0.29.1
 python-dotenv==1.2.4
 # OSNMAlib runtime (the upstream checkout is pinned in osnma/run_osnma.py)
 bitstring==4.3.1
@@ -16,7 +18,7 @@ reedsolo==1.7.0
 wrapt==1.17.3
 six==1.17.0
 pycryptodome==3.23.0
-protobuf==6.31.1
+protobuf==6.33.5  # >= 6.33.5 for pyrosm; OSNMAlib works with 6.x
 pyserial==3.5
 ntplib==0.4.0
 # satellite downloads
