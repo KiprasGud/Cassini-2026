@@ -429,3 +429,17 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); height:
 .status-banner.fatal { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
 .status-actions { display: flex; gap: 8px; margin-left: auto; }
 .rank-empty { padding: 16px; text-align: center; color: var(--muted, #6E645A); font-size: 14px; }
+
+/* Exports and one-page briefing link (WP09 #111). */
+.export-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.export-row button { font-size: 13px; }
+.export-row button:disabled { opacity: .5; cursor: not-allowed; }
+.brief-link { display: inline-block; margin-top: 8px; }
+
+/* Layer-control icons: same symbols as the map layers (WP09 #112). */
+.lg-icon { flex: none; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
+.lg-icon svg { width: 100%; height: 100%; display: block; }
+.lg-icon.lg-mast { width: 22px; height: 22px; }
+.lg-icon.lg-mast svg { filter: drop-shadow(0 1px 1px rgba(43, 38, 34, .35)); }
+.lg-thumb { width: 22px; height: 22px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); display: block; }
+

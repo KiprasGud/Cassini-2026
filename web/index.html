@@ -120,8 +120,13 @@
       <p class="sub" id="rankSub">Sorted by how soon they are likely to lose 112. Tap one to zoom in and see its warning.</p>
       <input id="villageSearch" class="search-input" type="search" placeholder="Filter villages (e.g. Merkine, Marcinkonys)…" aria-label="Search villages">
       <div id="rank" class="stack"></div>
+      <div class="export-row" role="group" aria-label="Export villages">
+        <button type="button" id="exportVillCsv">Villages (CSV)</button>
+        <button type="button" id="exportVillGeo">Villages (GeoJSON)</button>
+      </div>
       <h2 id="hAlert" class="alert-heading">Warning sent to residents</h2>
       <div id="alert" class="alert" tabindex="-1">Click a village to preview its Galileo EWSS warning.</div>
+      <a id="briefLink" class="btn-link brief-link" target="_blank" rel="noopener" hidden>Printable one-page briefing</a>
       <details class="explain"><summary id="ewssQ">What is EWSS?</summary>
         <p id="ewssA">Galileo's Emergency Warning Satellite Service can broadcast alerts straight to phones, even when mobile networks are down. Here the broadcast is simulated.</p></details>
     </section>
@@ -130,6 +135,10 @@
       <h2 id="hDisp">Repair crews</h2>
       <p class="sub" id="dispSub">Crews bring generators to masts before their batteries run out.</p>
       <div id="disp" class="stack"></div>
+      <div class="export-row" role="group" aria-label="Export dispatch plan">
+        <button type="button" id="exportCrewCsv">Dispatch plan (CSV)</button>
+        <button type="button" id="exportCrewGeo">Dispatch plan (GeoJSON)</button>
+      </div>
       <details class="explain"><summary id="osnmaQ">What is “verified by Galileo”?</summary>
         <p id="osnmaA">Galileo OSNMA lets a phone prove its satellite position signal is genuine. A crew whose location cannot be verified may be spoofed, so it is excluded from the plan.</p></details>
     </section>

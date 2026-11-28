@@ -4,6 +4,7 @@ import { tr, ltPlural } from './i18n.js';
 import { map, paintMap } from './map.js';
 import { renderTimelineChart } from './chart.js';
 import { writeHash } from './urlstate.js';
+import { compareVillages } from './export.js';
 import { refreshOpenPopups } from './popup.js';
 import { h } from './dom.js';
 import { intervalSummary } from './intervals.js';
@@ -53,7 +54,7 @@ export function setT(nt) {
 function renderRank(vs) {
   const q = normText(state.villageQuery.trim());
   const pool = q ? vs.filter((p) => normText(p.name).includes(q)) : vs.filter((p) => p.p_silent_24h > 0.05);
-  const rank = pool.sort((a, b) => b.priority - a.priority || b.population - a.population).slice(0, 12);
+  const rank = pool.sort(compareVillages).slice(0, 12);
   const rankEl = document.getElementById('rank');
   if (!rank.length) {
     const empty = document.createElement('div');
@@ -102,6 +103,15 @@ export function showTab(name) {
   writeHash();
 }
 
+/** Shows the one-page briefing link for the selected village (report.html in briefing mode). */
+export function syncBriefLink() {
+  const el = document.getElementById('briefLink');
+  if (!el) return;
+  const id = state.selectedVillageId;
+  el.hidden = !id;
+  if (id) el.href = `report.html#v=${encodeURIComponent(id)}&lang=${state.lang}`;
+}
+
 export function zoomTo(id) {
   state.layers.villages.eachLayer((l) => {
     if (l.feature.properties.village_id === id) {
@@ -114,6 +124,7 @@ export function zoomTo(id) {
 
 export function showAlert(id, focus = false) {
   state.selectedVillageId = id;
+  syncBriefLink();
   const a = (state.D.alerts || []).find((x) => x.area && x.area.village_id === id);
   const el = document.getElementById('alert');
   writeHash();

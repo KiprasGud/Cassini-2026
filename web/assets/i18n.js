@@ -100,6 +100,9 @@ export const I18N = {
     popGust: 'Peak gust', popVoltage: 'Voltage class',
     osnma_AUTHENTICATED: 'Authenticated', osnma_UNAUTHENTICATED: 'Not authenticated', osnma_FAILED: 'Authentication failed',
     popAuthSats: 'authenticated satellites', popTime: 'Time (UTC)', popSource: 'Source',
+    exportVillCsv: 'Villages (CSV)', exportVillGeo: 'Villages (GeoJSON)',
+    exportCrewCsv: 'Dispatch plan (CSV)', exportCrewGeo: 'Dispatch plan (GeoJSON)',
+    briefLink: 'Printable one-page briefing',
   },
   lt: {
     title: '112 ryšio nutrūkimų prognozė',
@@ -199,6 +202,9 @@ export const I18N = {
     popGust: 'Stipriausias gūsis', popVoltage: 'Įtampos klasė',
     osnma_AUTHENTICATED: 'Autentifikuota', osnma_UNAUTHENTICATED: 'Neautentifikuota', osnma_FAILED: 'Autentifikacija nepavyko',
     popAuthSats: 'autentifikuoti palydovai', popTime: 'Laikas (UTC)', popSource: 'Šaltinis',
+    exportVillCsv: 'Gyvenvietės (CSV)', exportVillGeo: 'Gyvenvietės (GeoJSON)',
+    exportCrewCsv: 'Remonto planas (CSV)', exportCrewGeo: 'Remonto planas (GeoJSON)',
+    briefLink: 'Spausdinama vienos lapo santrauka',
   },
 };
 
