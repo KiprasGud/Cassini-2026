@@ -358,6 +358,88 @@ def _write_api_tile(path, data, bounds):
         dst.write(arr)
 
 
+# ----------------------------------------------------------------------------- --planetary
+PC_STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+PC_SAS = "https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-1-rtc"
+PC_COLLECTION = "sentinel-1-rtc"
+
+
+def planetary_items(date, bounds):
+    """STAC items of the relative-orbit-153 descending pass on `date` covering `bounds` (public, no account)."""
+    import requests
+    body = {"collections": [PC_COLLECTION], "bbox": list(bounds), "limit": 50,
+            "datetime": f"{date}T00:00:00Z/{date}T23:59:59Z"}
+    r = requests.post(PC_STAC, json=body, timeout=60)
+    r.raise_for_status()
+    return [f for f in r.json().get("features", [])
+            if f["properties"].get("sat:relative_orbit") == REL_ORBIT
+            and f["properties"].get("sat:orbit_state") == "descending"]
+
+
+def planetary_download(res_m=RES_M, tags=("early", "pre", "post")):
+    """Sentinel-1 RTC (gamma0, 10 m, terrain-corrected) from Microsoft Planetary Computer, read only over
+    the study area, averaged to `res_m` in EPSG:4326, written to export/<tag>/ and packed like a browser
+    export. Contains modified Copernicus Sentinel data; RTC processing by Microsoft (Planetary Computer)."""
+    import numpy as np
+    import rasterio
+    import rasterio.errors
+    import requests
+    from rasterio.enums import Resampling
+    from rasterio.transform import from_origin
+    from rasterio.vrt import WarpedVRT
+    bounds, what = _crop_bounds()
+    w, s, e, n = bounds
+    lat = math.radians((s + n) / 2)
+    xres, yres = res_m / (111320 * math.cos(lat)), res_m / 111320
+    width, height = math.ceil((e - w) / xres), math.ceil((n - s) / yres)
+    dst_t = from_origin(w, n, xres, yres)
+    token = requests.get(PC_SAS, timeout=60).json()["token"]
+    print(f"crop {what} {width}x{height} px at {res_m} m")
+    got = []
+    for tag in tags:
+        name, (date, _) = TAGS[tag]
+        items = planetary_items(date, bounds)
+        if not items:
+            print(f"  {tag} {date}: no orbit-{REL_ORBIT} descending pass in the catalogue - skipped")
+            continue
+        folder = EXPORT / tag
+        folder.mkdir(parents=True, exist_ok=True)
+        keep = {f"pc_{it['id']}_VV.tif" for it in items}
+        for old in folder.glob("pc_*.tif"):
+            if old.name not in keep:
+                old.unlink()
+        for it in items:
+            out = folder / f"pc_{it['id']}_VV.tif"
+            if out.exists():  # resume: tiles already read are kept
+                print(f"  {tag} {date} {it['id'][:32]}… already on disk")
+                continue
+            href = it["assets"]["vv"]["href"] + "?" + token
+            for attempt in range(3):  # remote COG reads over HTTP fail now and then
+                try:
+                    with rasterio.open(href) as src, WarpedVRT(
+                            src, crs="EPSG:4326", transform=dst_t, width=width, height=height,
+                            resampling=Resampling.average,
+                            src_nodata=src.nodata if src.nodata is not None else 0,
+                            nodata=np.nan, dtype="float32") as vrt:
+                        band = vrt.read(1)
+                    break
+                except rasterio.errors.RasterioIOError:
+                    if attempt == 2:
+                        raise
+                    print(f"  read failed, retry {attempt + 1}")
+            with rasterio.open(out, "w", driver="GTiff", width=width, height=height, count=1,
+                               dtype="float32", crs="EPSG:4326", transform=dst_t, nodata=np.nan,
+                               compress="DEFLATE") as dst:
+                dst.write(band, 1)
+            print(f"  {tag} {date} {it['id'][:32]}… valid {np.isfinite(band).mean() * 100:.0f}%")
+        got.append(tag)
+    if "pre" in got and "post" in got:
+        pack(bounds=bounds, source=f"Microsoft Planetary Computer {PC_COLLECTION} (Sentinel-1 RTC gamma0, "
+                                   f"10 m) averaged to {res_m:g} m")
+    else:
+        sys.exit("pre and post passes are both needed")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Sentinel-1 export / pack / check (see module docstring)")
     g = ap.add_mutually_exclusive_group(required=True)
@@ -365,6 +447,8 @@ def main(argv=None):
     g.add_argument("--pack", action="store_true", help="export/{early,pre,post}/ -> compact aligned tifs")
     g.add_argument("--check", action="store_true", help="validate data/raw/s1 files offline")
     g.add_argument("--api", action="store_true", help="download via Sentinel Hub Process API")
+    g.add_argument("--planetary", action="store_true",
+                   help="download RTC from Microsoft Planetary Computer (public, no account) and pack")
     ap.add_argument("--res", type=float, default=RES_M, help=f"pixel size in m (default {RES_M})")
     ap.add_argument("--dir", help="folder to check / pack into (default data/raw/s1)")
     ap.add_argument("--export-dir", help="folder with early/ pre/ post/ exports (default data/raw/s1/export)")
@@ -375,6 +459,8 @@ def main(argv=None):
         pack(Path(a.export_dir) if a.export_dir else EXPORT, Path(a.dir) if a.dir else OUT)
     elif a.check:
         return 0 if check(Path(a.dir) if a.dir else OUT) else 1
+    elif a.planetary:
+        planetary_download(a.res)
     else:
         api_download(a.res)
     return 0
