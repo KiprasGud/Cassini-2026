@@ -7,76 +7,66 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
 <style>
-  :root { --bg:#FAF6F0; --card:#FFFFFF; --sunken:#F3EBDF; --line:#E8DFD2; --text:#2B2622; --muted:#6E645A;
-          --primary:#B8472F; --good:#2B746E; --good-soft:#DDEFEC; --warn:#9A6200; --warn-soft:#FBEBC8; --bad:#A8352A; --bad-soft:#F6DAD6;
-          --r1:#F3E3C3; --r2:#EBC27E; --r3:#D9824F; --r4:#B8472F; --r5:#7E2A20; }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .sheet { max-width:794px; margin:24px auto; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:40px 48px; display:flex; flex-direction:column; gap:20px; }
-  h1, h2, p { margin:0; }
-  h1 { font-size:28px; line-height:34px; font-weight:700; }
-  h2 { font-size:20px; line-height:26px; font-weight:600; }
-  .sub { color:var(--muted); font-size:12px; }
-  header { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-  .mark { width:48px; height:48px; border-radius:12px; background:var(--primary); color:#fff; font-weight:700; font-size:18px; display:grid; place-items:center; flex:none; }
-  .head-text { flex:1; min-width:220px; }
-  .head-text .sub { font-size:14px; }
-  .actions { display:flex; gap:8px; }
-  .btn { font:inherit; font-weight:600; font-size:14px; padding:9px 16px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; text-decoration:none; }
-  .btn.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
-  .rule { height:3px; background:var(--primary); border:0; margin:0; }
-  .summary { background:var(--sunken); border-radius:12px; padding:16px 20px; display:flex; flex-direction:column; gap:6px; }
-  .eyebrow { font-size:12px; font-weight:600; color:var(--primary); text-transform:uppercase; letter-spacing:.06em; }
-  .summary p { font-size:20px; line-height:26px; font-weight:600; }
-  .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
-  .kpi { border:1px solid var(--line); border-radius:12px; padding:14px; }
-  .kpi::before { content:""; display:block; width:24px; height:4px; border-radius:2px; background:var(--primary); margin-bottom:8px; }
-  .kpi.bad::before { background:var(--bad); } .kpi.good::before { background:var(--good); }
-  .kpi .v { font-size:28px; line-height:34px; font-weight:700; font-variant-numeric:tabular-nums; }
-  .kpi .l { font-weight:600; }
-  .cols { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
-  .col { display:flex; flex-direction:column; gap:8px; min-width:0; }
-  .v-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
-  .v-row:last-child { border-bottom:0; }
-  .rank { width:14px; color:var(--muted); font-size:12px; }
-  .bar { width:6px; height:30px; border-radius:3px; flex:none; }
-  .v-main { flex:1; min-width:0; display:flex; flex-direction:column; }
-  .v-main b { font-weight:600; }
-  .v-when { text-align:right; display:flex; flex-direction:column; white-space:nowrap; }
-  .v-when b { font-weight:600; }
-  .crew { border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; }
-  .crew-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:600; }
-  .badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500; padding:3px 10px; border-radius:999px; white-space:nowrap; }
-  .badge::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
-  .REAL { background:var(--good-soft); color:var(--good); }
-  .PARTIAL, .INFERRED { background:var(--warn-soft); color:var(--warn); }
-  .SIMULATED { background:var(--bad-soft); color:var(--bad); }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:999px; padding:5px 6px 5px 12px; }
-  .ledger { font-size:12px; color:var(--muted); }
-  .ledger summary { cursor:pointer; font-weight:600; color:var(--text); }
-  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
-  th, td { padding:5px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
-  th { color:var(--muted); font-weight:600; }
-  .num { text-align:right; font-variant-numeric:tabular-nums; }
-  footer { border-top:1px solid var(--line); padding-top:12px; }
-  .section { display:flex; flex-direction:column; gap:10px; }
-  @media (max-width:640px) {
-    .sheet { margin:0; border:0; border-radius:0; padding:20px 16px; }
-    .kpis { grid-template-columns:1fr 1fr; }
-    .cols { grid-template-columns:1fr; }
+  [hidden] { display: none !important; }
+  .sheet { max-width: 794px; margin: 24px auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 40px 48px; display: flex; flex-direction: column; gap: 20px; }
+  .sheet h1 { font-size: 28px; line-height: 34px; font-weight: 700; }
+  .sheet header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .mark { width: 48px; height: 48px; border-radius: var(--r-md); background: var(--primary); color: #fff; font-weight: 700; font-size: 18px; display: grid; place-items: center; flex: none; }
+  .head-text { flex: 1; min-width: 220px; }
+  .head-text .sub { font-size: 14px; }
+  .actions { display: flex; gap: 8px; }
+  .rule { height: 3px; background: var(--primary); border: 0; margin: 0; }
+  .summary { background: var(--sunken); border-radius: var(--r-md); padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .eyebrow { font-size: 12px; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: .06em; }
+  .summary p { font-size: 18px; line-height: 25px; font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; }
+  .kpi::before { content: ""; display: block; width: 24px; height: 4px; border-radius: 2px; background: var(--primary); margin-bottom: 8px; }
+  .kpi.bad::before { background: var(--bad); }
+  .kpi.good::before { background: var(--good); }
+  .kpi .v { font-size: 28px; line-height: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-weight: 600; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .rep-svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); }
+  .v-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .v-row:last-child { border-bottom: 0; }
+  .rank { width: 14px; color: var(--muted); font-size: 12px; }
+  .bar { width: 6px; height: 30px; border-radius: 3px; flex: none; }
+  .v-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .v-main b { font-weight: 600; }
+  .v-when { text-align: right; display: flex; flex-direction: column; white-space: nowrap; }
+  .v-when b { font-weight: 600; }
+  .crew { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .crew-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 6px 5px 12px; }
+  .ledger { font-size: 12px; color: var(--muted); }
+  .ledger summary { cursor: pointer; font-weight: 600; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  th, td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sheet footer { border-top: 1px solid var(--line); padding-top: 12px; }
+  .section { display: flex; flex-direction: column; gap: 10px; }
+  @media (max-width: 640px) {
+    .sheet { margin: 0; border: 0; border-radius: 0; padding: 20px 16px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
   }
   @media print {
-    @page { size:A4; margin:12mm; }
-    body { background:#fff; }
-    .actions, .ledger summary::marker { display:none; }
-    .sheet { margin:0; max-width:none; border:0; border-radius:0; padding:0; }
-    .ledger { display:block; }
-    .crew, .v-row, .kpi, .summary { break-inside:avoid; }
-    h2 { break-after:avoid; }
-    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    @page { size: A4; margin: 12mm; }
+    body { background: #fff; }
+    .actions, .ledger summary::marker { display: none; }
+    .sheet { margin: 0; max-width: none; border: 0; border-radius: 0; padding: 0; }
+    .ledger { display: block; }
+    .section { break-before: auto; break-inside: avoid; }
+    .crew, .v-row, .kpi, .summary { break-inside: avoid; }
+    h2 { break-after: avoid; }
+    a[href]::after { content: " (" attr(href) ")"; font-size: 10px; color: var(--muted); }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 </head>
@@ -85,18 +75,19 @@
   <header>
     <div class="mark" aria-hidden="true">112</div>
     <div class="head-text">
-      <h1>Storm summary for emergency planners</h1>
+      <h1 id="repTitle">Storm summary for emergency planners</h1>
       <div id="metaSub" class="sub">Loading scenario…</div>
     </div>
     <div class="actions">
-      <a class="btn" href="index.html">Back to map</a>
-      <button type="button" class="btn primary" onclick="window.print()">Print / Save PDF</button>
+      <button id="langBtn" type="button" title="Toggle Lithuanian / English">LT</button>
+      <a id="backBtn" class="btn-link" href="index.html">Back to map</a>
+      <button id="printBtn" type="button" class="primary" onclick="window.print()">Print / Save PDF</button>
     </div>
   </header>
   <hr class="rule">
 
   <section class="summary" id="summary" hidden>
-    <div class="eyebrow">In short</div>
+    <div class="eyebrow" id="eyebrowShort">In short</div>
     <p id="summaryText"></p>
   </section>
 
@@ -104,19 +95,31 @@
 
   <div class="cols">
     <section class="col">
-      <h2>Villages to protect first</h2>
-      <div class="sub">Ranked by people affected and how soon they lose signal.</div>
+      <h2 id="chartTitle">People without 112 over time</h2>
+      <svg id="timelineSvg" class="rep-svg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Expected people without 112 over time"></svg>
+      <div id="chartLegend" class="chart-legend"></div>
+    </section>
+    <section class="col">
+      <h2 id="mapTitle">District risk snapshot (24 h)</h2>
+      <svg id="mapSnapSvg" class="rep-svg" viewBox="0 0 420 250" role="img" aria-label="District risk map snapshot"></svg>
+    </section>
+  </div>
+
+  <div class="cols">
+    <section class="col">
+      <h2 id="villTitle">Villages to protect first</h2>
+      <div id="villSub" class="sub">Ranked by people affected and how soon they lose signal.</div>
       <div id="villList"></div>
     </section>
     <section class="col">
-      <h2>Repair crews</h2>
-      <div class="sub">Generators must arrive before the mast battery runs out.</div>
+      <h2 id="crewTitle">Repair crews</h2>
+      <div id="crewSub" class="sub">Generators must arrive before the mast battery runs out.</div>
       <div id="crewList" class="col"></div>
     </section>
   </div>
 
   <section class="section" id="nodesSection" hidden>
-    <h2>Village resilience nodes</h2>
+    <h2 id="nodesTitle">Village resilience nodes</h2>
     <table id="nodesTable">
       <thead><tr><th>Node</th><th>Village</th><th>Mains</th><th class="num">Battery</th><th>Timestamp</th><th>Tag</th></tr></thead>
       <tbody></tbody>
@@ -124,13 +127,13 @@
   </section>
 
   <section class="section">
-    <h2>How much can you trust these numbers?</h2>
-    <div class="sub">Real = measured data. Partial = incomplete. Inferred = estimated by the model. Simulated = stand-in values for the demo.</div>
+    <h2 id="provTitle">How much can you trust these numbers?</h2>
+    <div id="provSub" class="sub">Real = measured data. Partial = incomplete. Inferred = estimated by the model. Simulated = stand-in values for the demo.</div>
     <div class="chips" id="provChips"></div>
     <details class="ledger" open>
-      <summary>Full data ledger (sources and details)</summary>
+      <summary id="ledgerSummary">Full data ledger (sources and details)</summary>
       <table id="provTable">
-        <thead><tr><th>Layer</th><th>Status</th><th>Source &amp; detail</th></tr></thead>
+        <thead><tr><th id="thLayer">Layer</th><th id="thStatus">Status</th><th id="thSource">Source &amp; detail</th></tr></thead>
         <tbody></tbody>
       </table>
     </details>
@@ -139,72 +142,6 @@
   <footer class="sub">Map © OpenStreetMap contributors (ODbL) · Contains modified Copernicus Sentinel data (2026) and Copernicus DEM · GHSL © European Commission, JRC · Weather: LHMT (CC BY-SA 4.0) · Cell towers derived from OpenCelliD (CC BY-SA) · Galileo OSNMA via OSNMAlib (EUPL-1.2)</footer>
 </main>
 
-<script>
-const get = async (f) => { try { const r = await fetch('data/' + f, { cache: 'no-store' }); return r.ok ? r.json() : null; } catch { return null; } };
-const RISK = ['#F3E3C3', '#EBC27E', '#D9824F', '#B8472F', '#7E2A20'];
-const riskColor = (p) => RISK[p >= 0.75 ? 4 : p >= 0.5 ? 3 : p >= 0.25 ? 2 : p >= 0.05 ? 1 : 0];
-const cap = (s) => String(s).charAt(0) + String(s).slice(1).toLowerCase();
-(async () => {
-  const [meta, villages, routes, nodes] = await Promise.all([
-    get('meta.json'), get('villages.geojson'), get('routes.geojson'), get('nodes.json'),
-  ]);
-  if (!meta) { document.getElementById('metaSub').textContent = 'No data/meta.json found.'; return; }
-  document.getElementById('metaSub').textContent =
-    `${meta.area} · ${meta.storm} · ${meta.simulations} simulations · Generated ${String(meta.generated_utc || '').slice(0, 19).replace('T', ' ')} UTC`;
-
-  const peakNo = meta.peak_people_without_112 ? meta.peak_people_without_112.no_plan : Math.max(...(meta.expected_people_without_112 || [0]));
-  const peakPlan = meta.peak_people_without_112 ? meta.peak_people_without_112.plan : null;
-  if (meta.peak_people_without_112) {
-    document.getElementById('summary').hidden = false;
-    document.getElementById('summaryText').textContent =
-      `Without help, up to ${peakNo.toLocaleString()} people could be unable to call 112 at the worst moment. `
-      + `Sending generators to the right masts in time cuts that to ${peakPlan.toLocaleString()}.`;
-  }
-  document.getElementById('kpis').innerHTML = [
-    [peakNo.toLocaleString(), 'Peak people without 112', 'no plan', 'bad'],
-    [peakPlan === null ? '–' : peakPlan.toLocaleString(), 'Peak with repair plan', 'model estimate', 'good'],
-    [(meta.people_kept_connected ?? 0).toLocaleString(), 'People kept connected', 'by the plan (model)', 'good'],
-    [`${meta.villages} / ${meta.masts}`, 'Villages / masts', 'studied', ''],
-  ].map(([v, l, h, c]) => `<div class="kpi ${c}"><div class="v">${v}</div><div class="l">${l}</div><div class="sub">${h}</div></div>`).join('');
-
-  if (villages && villages.features) {
-    const top = villages.features.map((f) => f.properties).sort((a, b) => b.priority - a.priority).slice(0, 10);
-    document.getElementById('villList').innerHTML = top.map((p, i) => (
-      `<div class="v-row"><span class="rank">${i + 1}</span><span class="bar" style="background:${riskColor(p.p_silent_24h)}"></span>`
-      + `<span class="v-main"><b>${p.name}</b><span class="sub">${p.population.toLocaleString()} people</span></span>`
-      + `<span class="v-when"><b style="color:${p.p_silent_24h >= 0.5 ? 'var(--bad)' : 'inherit'}">cut off ${(p.p_silent_24h * 100).toFixed(0)}%</b>`
-      + `<span class="sub">${p.median_silent_start_h == null ? 'start unknown' : 'from T+' + Math.round(p.median_silent_start_h) + ' h'}</span></span></div>`
-    )).join('');
-  }
-
-  if (routes && routes.features) {
-    document.getElementById('crewList').innerHTML = routes.features.map((f) => f.properties).slice(0, 8).map((r) => {
-      const bad = String(r.osnma || '').startsWith('FAILED');
-      return `<div class="crew"><div class="crew-head"><span>Crew ${r.crew} → mast ${r.mast_id}</span>`
-        + `<span class="badge ${bad ? 'SIMULATED' : 'REAL'}" title="${r.osnma}">${bad ? 'Not verified' : 'Verified'}</span></div>`
-        + `<div class="sub">${bad ? 'Location could not be verified (Galileo OSNMA) · treat with caution'
-          : `Arrives T+${r.arrive_h} h · battery until T+${r.deadline_h} h · ${r.on_time ? 'on time ✔' : 'too late ✖'}`}</div></div>`;
-    }).join('') || '<div class="sub">No dispatch plan.</div>';
-  }
-
-  if (Array.isArray(nodes) && nodes.length) {
-    document.getElementById('nodesSection').hidden = false;
-    document.querySelector('#nodesTable tbody').innerHTML = nodes.map((n) => (
-      `<tr><td>${n.node_id}</td><td>${n.village_name || n.village_id || '–'}</td>`
-      + `<td>${n.mains ? 'ON' : 'OFF'}</td><td class="num">${n.battery_pct}%</td><td>${n.ts_utc}</td>`
-      + `<td><span class="badge ${n.simulated ? 'SIMULATED' : 'REAL'}">${n.simulated ? 'Simulated' : 'Real'}</span></td></tr>`
-    )).join('');
-  }
-
-  const prov = Object.entries(meta.provenance || {});
-  document.getElementById('provChips').innerHTML = prov.map(([k, v]) => (
-    `<span class="chip" title="${v.source || ''}">${k.replace(/_/g, ' ')}<span class="badge ${v.status}">${cap(v.status)}</span></span>`
-  )).join('');
-  document.querySelector('#provTable tbody').innerHTML = prov.map(([k, v]) => (
-    `<tr><td>${k.replace(/_/g, ' ')}</td><td><span class="badge ${v.status}">${cap(v.status)}</span></td>`
-    + `<td>${v.source}${v.detail ? ' — ' + v.detail : ''}</td></tr>`
-  )).join('');
-})();
-</script>
+<script type="module" src="assets/report.js"></script>
 </body>
 </html>
