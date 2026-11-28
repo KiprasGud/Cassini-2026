@@ -10,7 +10,7 @@ unless it has a source.
 |---|---|---|---|---|
 | Civil protection | PAGD (Fire and Rescue Department), municipal crisis teams; 60 municipalities [F15] | After the 22 Aug storm ~268,000 customers lost power [F01] and ~800 base stations went out of service [F03]; no view of which villages lose 112 next | Storm-Ops map: time-to-silence per village, generator dispatch, warning text | User + buyer |
 | Regulator | RRT | Operators must have resources to maintain/restore communications by mid-2028 and run emergency-scenario tests [F06] | Cross-operator resilience audit per district; neutral data environment | Convener, possible buyer, data broker |
-| Mobile operators | Telia, Bitė, Tele2 (MNC mapping in WP03 hand-off, branch `wp/03-masts`, citing the ITU E.212 list) | Same mid-2028 requirement [F06]; batteries last 2–12 h [F04] | Audit: which masts matter most for 112 across all networks; where to add battery/generator | Buyer |
+| Mobile operators | Telia, Bitė, Tele2 (MNC mapping in `docs/handoff/WP03.md`, citing the ITU E.212 list) | Same mid-2028 requirement [F06]; batteries last 2–12 h [F04] | Audit: which masts matter most for 112 across all networks; where to add battery/generator | Buyer |
 | Grid operator | ESO | Automatic compensation for outages not restored within 72 h; €6 m forecast for the August storm [F08] | Feeder-level risk ranking where line failure also silences 112 | Buyer / data partner |
 | Residents | Rural villages, care homes, halls | Lose 112 when the last covering mast fails | Warnings with nearest help point; Village Resilience Node at a community site | Beneficiary |
 
@@ -32,7 +32,7 @@ We do not state prices, margins or revenue until a buyer conversation gives us a
 - Not yet researched (TODO): Horizon Europe civil-security calls, EUSPA downstream calls, CASSINI follow-ups.
 
 ## 4. Market sizing — only what we can source
-- Lithuania: 60 municipalities [F15]; ~6,000 mobile base stations [F03]; 3 mobile network operators (WP03 hand-off, branch `wp/03-masts`).
+- Lithuania: 60 municipalities [F15]; ~6,000 mobile base stations [F03]; 3 mobile network operators (`docs/handoff/WP03.md`).
 - The August storm also hit Latvia and Estonia [F16]. Finland, Poland and the other Nordic countries are
   **target markets, not yet researched** (no sourced figures).
 - **No euro market size is claimed.** TODO: source number of municipalities and base stations for LV/EE.

@@ -2,8 +2,8 @@
 
 Every external fact used in `docs/SUBMISSION.md`, `docs/PITCH.md`, `docs/BUSINESS.md` and `pitch/` must
 appear here with a specific URL (article, not homepage). Model numbers are **not** here: they come from
-`web/data/meta.json` (pipeline output) or `docs/VALIDATION.md` (WP06 audit, branch `wp/06-calibration`
-until merged) and are model output, not observations. Checked 2026-11-28 unless noted.
+`web/data/meta.json` (pipeline output; headline numbers are cited by meta key) or `docs/VALIDATION.md` (WP06 audit of plan
+assumptions) and are model output, not observations. Checked 2026-11-28 unless noted.
 
 ## 1. Facts table (one row per fact)
 
