@@ -18,6 +18,23 @@ from blackout import model, calibrate
 FIX = Path(__file__).parent / "fixtures" / "wp06" / "scenario.json"
 
 
+def test_backtest_uses_only_explicit_sourced_mobile_observations():
+    from validation.backtest import evaluate
+    rows = [
+        {"village_id": "a", "observed_silence": "1", "evidence_type": "mobile_silence", "source_url": "https://example.org/a", "observed_rank": "1"},
+        {"village_id": "b", "observed_silence": "0", "evidence_type": "mobile_silence", "source_url": "https://example.org/b", "observed_rank": "2"},
+        {"village_id": "c", "observed_silence": "1", "evidence_type": "mobile_silence", "source_url": "https://example.org/c"},
+    ]
+    result = evaluate(rows, {"a": 0.9, "b": 0.7, "c": 0.1})
+    assert (result["tp"], result["fp"], result["fn"], result["tn"]) == (1, 1, 1, 0)
+    assert result["precision"] == result["recall"] == 0.5
+    assert result["rank_correlation"] == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="power outages"):
+        evaluate([{**rows[0], "evidence_type": "power_outage"}], {"a": 0.9})
+    with pytest.raises(ValueError, match="source URL"):
+        evaluate([{**rows[0], "source_url": ""}], {"a": 0.9})
+
+
 @pytest.fixture(scope="module")
 def sc():
     d = json.loads(FIX.read_text(encoding="utf-8"))

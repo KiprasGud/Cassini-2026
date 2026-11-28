@@ -231,6 +231,7 @@ def main():
                                     "plan": int(round(with_plan.max()))},
         "people_hours_avoided_0_36": int(round((no_plan - with_plan).sum())),
         "people_kept_connected": int(round((pop * (any_np - any_p)).sum())),
+        "headline_intervals": model.headline_intervals(vill, covers, down, down_plan, T),
         "villages": int(len(vill)), "masts": int(len(masts)), "line_segments": int(len(seg)),
         "people_in_area_model": int(pop.sum()),
         "baseline_no_coverage_villages": int(vill["baseline_no_coverage"].sum()),

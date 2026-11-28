@@ -36,9 +36,9 @@ SAMPLE_STEP_M = 40       # sample spacing along features
 EARLY_NAME = "pre_early.tif"   # optional second pre-storm acquisition (stability check)
 ROAD_ADJ_MIN = 0.3       # rule used by dispatch.blocked_edges (kept here for the validation report)
 ROAD_FOREST_MIN = 0.5
-S1_META = {"pre": "2026-08-21 Sentinel-1D", "post": "2026-08-27 Sentinel-1C",
-           "early": "2026-08-15 (optional pre_early.tif, same orbit)",
-           "orbit": "relative orbit 153, descending", "polarisation": "VV",
+S1_META = {"pre": config.S1_PRE[0], "post": config.S1_POST[0],
+           "early": f"{config.S1_EARLY[0]} (optional pre_early.tif, same orbit)",
+           "orbit": f"relative orbit {config.S1_REL_ORBIT}, {config.S1_ORBIT_DIRECTION.lower()}", "polarisation": "VV",
            "product": "IW GRD backscatter, Copernicus Browser export"}
 
 
@@ -147,9 +147,9 @@ def change_raster():
         return None
     changed = _detect(ratio, ok, forest, THRESH_DB, stable)
     extra = "" if stable is None else \
-        f"; must be stable 15->21 Aug ({int((~stable & forest).sum())} unstable forest pixels excluded)"
+        f"; must be stable {config.S1_EARLY[0]}->{config.S1_PRE[0]} ({int((~stable & forest).sum())} unstable forest pixels excluded)"
     note("s1_change", "REAL", "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked "
-         "(post-event image 27 Aug 2026)",
+         f"(post-event image {config.S1_POST[0]})",
          f"VV drop > {THRESH_DB} dB on OSM forest pixels: {changed.sum() / max(forest.sum(), 1) * 100:.2f}% "
          f"of forest pixels, {changed.mean() * 100:.3f}% of all pixels "
          f"(unmasked |change| > {THRESH_DB} dB: {(np.abs(ratio[ok]) > THRESH_DB).mean() * 100:.1f}%; "
@@ -370,7 +370,7 @@ def validation_report(osm_dir=None, write: bool = True, n_sample: int = 20) -> d
     rep = {"meta": {**S1_META, "pixel_m": round(_pixel_m(transform, crs, shape[0]), 1),
                     "grid": list(shape), "crs": str(crs), "threshold_db": THRESH_DB,
                     "smooth_px": SMOOTH_PX, "region": region_name, "stability_check": stable is not None,
-                    "note": "post image is 5 days after the storm: post-event update, not a forecast input"},
+                    "note": "Post-event comparison; check scene dates before treating it as a post-storm update."},
            "pixels": {"valid_in_region": int(region.sum()), "forest": int(fr.sum()),
                       "changed_forest_3dB": int(_detect(ratio, ok, fr, THRESH_DB, stable).sum())},
            "forest_median_ratio_db": round(bias, 3),

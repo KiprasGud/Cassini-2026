@@ -44,6 +44,7 @@ function applyLang() {
   renderSpaceChips();
   renderLegend();
   if (D.meta) {
+    renderPlanBox(D.meta);
     renderTimelineChart();
     renderDispatch();
     if (D.villages) setT(state.t);

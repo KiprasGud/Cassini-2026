@@ -3,6 +3,7 @@ import { state, ramp } from './state.js';
 import { loadData } from './data.js';
 import { renderTimelineChart } from './chart.js';
 import { h } from './dom.js';
+import { intervalSummary } from './intervals.js';
 
 const STR = {
   en: {
@@ -155,6 +156,10 @@ function render() {
     document.getElementById('summaryText').textContent = state.lang === 'lt'
       ? `Be pagalbos piko metu iki ${peakNo.toLocaleString()} gyventojų gali likti be 112 ryšio. Su remonto ekipažų planu šis skaičius sumažėja iki ${peakPlan.toLocaleString()} (ryšį išlaiko ${(meta.people_kept_connected ?? 0).toLocaleString()} žmonių).`
       : `Without help, up to ${peakNo.toLocaleString()} people could be unable to call 112 at the worst moment. With the repair-crew plan, that drops to ${peakPlan.toLocaleString()} (${(meta.people_kept_connected ?? 0).toLocaleString()} kept connected).`;
+    const old = document.getElementById('reportIntervals');
+    if (old) old.remove();
+    const intervals = intervalSummary(meta, state.lang === 'lt');
+    if (intervals) { intervals.id = 'reportIntervals'; document.getElementById('summary').append(intervals); }
   }
 
   const vs = D.villages ? D.villages.features.map((f) => f.properties) : [];

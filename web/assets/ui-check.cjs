@@ -42,6 +42,10 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let ready = false;
   for (let i = 0; i < 100; i++) { await delay(100); try { ready = await evaluate("document.querySelectorAll('#rank .v-row').length > 0"); if (ready) break; } catch {} }
   assert.ok(ready, 'application failed to load');
+  const intervalFixture = { peak_no_plan:{p10:1,p50:2,p90:3}, peak_plan:{p10:0,p50:1,p90:2}, people_hours_avoided_0_36:{p10:0,p50:1,p90:2}, people_kept_connected:{p10:0,p50:1,p90:2} };
+  await evaluate(`(async () => { const {state} = await import('/assets/state.js'); const {renderPlanBox} = await import('/assets/panels.js'); state.D.meta.headline_intervals = ${JSON.stringify(intervalFixture)}; renderPlanBox(state.D.meta); })()`);
+  assert.ok((await evaluate("document.querySelector('#planBox').textContent")).includes('1 / 2 / 3'));
+  await evaluate("(async () => { const {state} = await import('/assets/state.js'); delete state.D.meta.headline_intervals; })()");
   const meta = await (await fetch('http://127.0.0.1:8765/data/meta.json')).json();
   const peaks = meta.peak_people_without_112;
   assert.ok((await evaluate("document.querySelector('#planBox').textContent")).includes(peaks.no_plan.toLocaleString()));

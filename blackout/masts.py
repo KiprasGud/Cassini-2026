@@ -235,13 +235,56 @@ def load_masts(cells_path=None, osm_path=None, register: bool = True) -> gpd.Geo
 
 
 def coverage_matrix(villages: gpd.GeoDataFrame, masts: gpd.GeoDataFrame) -> np.ndarray | None:
-    """C03 (M1): radius rule, village within the mast's coverage_m. DEM line-of-sight is M2."""
+    """Radius-limited terrain line of sight, with per-path radius fallback for missing DEM data.
+
+    This is an inferred geometric screening model, not a validated radio coverage map.
+    """
     if villages is None or masts is None or not len(villages) or not len(masts):
         return None
     vxy = np.c_[villages.geometry.x, villages.geometry.y]
     mxy = np.c_[masts.geometry.x, masts.geometry.y]
     d = np.hypot(vxy[:, None, 0] - mxy[None, :, 0], vxy[:, None, 1] - mxy[None, :, 1])
-    return d <= masts["coverage_m"].to_numpy(float)[None, :]
+    covered = d <= masts["coverage_m"].to_numpy(float)[None, :]
+    dem_path = config.RAW / "dem" / "copernicus_dem_area.tif"
+    if not dem_path.exists():
+        note("coverage", "INFERRED", "mast radius rule", "DEM missing; terrain not considered")
+        return covered
+    try:
+        import rasterio
+        from rasterio.warp import transform as transform_coords
+        checked = fallback = 0
+        with rasterio.open(dem_path) as dem:
+            if dem.crs is None:
+                raise ValueError("DEM has no CRS")
+            for vi, mi in zip(*np.where(covered)):
+                length = d[vi, mi]
+                n = max(2, int(np.ceil(length / 100.0)) + 1)
+                fractions = np.linspace(0, 1, n)
+                x = mxy[mi, 0] + (vxy[vi, 0] - mxy[mi, 0]) * fractions
+                y = mxy[mi, 1] + (vxy[vi, 1] - mxy[mi, 1]) * fractions
+                xs, ys = transform_coords(config.METRIC_CRS, dem.crs, x.tolist(), y.tolist())
+                samples = list(dem.sample(zip(xs, ys), indexes=1, masked=True))
+                heights = np.ma.asarray(samples).reshape(-1)
+                if np.ma.getmaskarray(heights).any() or not np.isfinite(heights.data).all():
+                    fallback += 1
+                    continue
+                raw_height = masts.iloc[mi].get("height_m", masts.iloc[mi].get("height", 40.0))
+                try:
+                    mast_height = float(raw_height)
+                except (TypeError, ValueError):
+                    mast_height = 40.0
+                if not np.isfinite(mast_height) or mast_height <= 0:
+                    mast_height = 40.0
+                sightline = (heights.data[0] + mast_height) * (1 - fractions) + (heights.data[-1] + 1.5) * fractions
+                covered[vi, mi] = bool(np.all(heights.data[1:-1] <= sightline[1:-1]))
+                checked += 1
+        note("coverage", "INFERRED", "Copernicus DEM line of sight with radius fallback",
+             f"{checked} paths tested, {fallback} paths use radius fallback; 100 m sampling, "
+             "40 m default mast height and 1.5 m receiver; no propagation or clutter model")
+    except (OSError, ValueError, rasterio.errors.RasterioError) as exc:
+        covered = d <= masts["coverage_m"].to_numpy(float)[None, :]
+        note("coverage", "INFERRED", "mast radius rule", f"DEM unavailable ({type(exc).__name__}); terrain not considered")
+    return covered
 
 
 # ----------------------------------------------------------------------------- CLI

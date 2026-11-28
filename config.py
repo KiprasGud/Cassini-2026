@@ -3,6 +3,10 @@
 Change the study area / storm here; every download and pipeline script reads this file.
 """
 from pathlib import Path
+import json
+import os
+import re
+from datetime import datetime
 
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "raw"
@@ -23,6 +27,8 @@ STORM_START_UTC = "2026-08-22T09:00:00"   # T+0: first hour the district-max ERA
 # Sentinel-1 passes found in the CDSE catalogue: relative orbit 153, descending, ~04:42 UTC
 S1_PRE = ("2026-08-21", "2026-08-21")     # S1D, day before the storm
 S1_POST = ("2026-08-27", "2026-08-27")    # S1C, 5 days after (same geometry -> clean change detection)
+S1_EARLY = ("2026-08-15", "2026-08-15")
+S1_REL_ORBIT = 153
 S1_ORBIT_DIRECTION = "DESCENDING"         # must match for pre and post
 ERA5_DAYS = ["21", "22", "23"]
 ERA5_YEAR, ERA5_MONTH = "2026", "08"
@@ -36,6 +42,9 @@ SEED = 42
 # uniform 28 m/s. Refit after any input change: python -m blackout.calibrate.
 RISK_INTERCEPT = -4.75
 N_SIMULATIONS = 300
+# Latent-normal shared storm correlation. Kept at zero until calibrated against
+# observed joint failures; set e.g. 0.15 only for explicitly labelled sensitivity runs.
+STORM_FAILURE_CORRELATION = 0.0
 HORIZON_H = 48            # simulate 0..48 h after storm onset
 STEP_H = 0.5
 BATTERY_H = (2.0, 12.0)   # mast battery autonomy range, LRT Aug 2026 reporting
@@ -60,3 +69,53 @@ PLAN_EXCLUDE_UNVERIFIED_CREWS = True  # crews whose OSNMA check FAILED deliver n
 
 # Population fallbacks when neither OSM population tags nor GHSL are available
 PLACE_POP_DEFAULT = {"town": 3000, "village": 150, "hamlet": 25, "isolated_dwelling": 4}
+
+
+def _load_area_profile(path):
+    """Apply an explicit JSON profile and isolate its data products from the demo."""
+    global RAW, PROCESSED, WEB_DATA, AREA_NAME, AREA_OSM_QUERY, BBOX
+    global STORM_NAME, STORM_START_UTC, S1_EARLY, S1_PRE, S1_POST, S1_REL_ORBIT, ERA5_YEAR, ERA5_MONTH, ERA5_DAYS
+    profile = json.loads(Path(path).read_text(encoding="utf-8"))
+    required = {"id", "area_name", "area_osm_query", "bbox", "storm_name", "storm_start_utc",
+                "s1_early", "s1_pre", "s1_post", "s1_relative_orbit", "era5_year", "era5_month", "era5_days"}
+    missing = required - profile.keys()
+    if missing:
+        raise ValueError(f"area profile missing fields: {', '.join(sorted(missing))}")
+    slug = profile["id"]
+    if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,39}", slug):
+        raise ValueError("area profile id must contain only lowercase letters, digits, _ or -")
+    box = profile["bbox"]
+    if not isinstance(box, list) or len(box) != 4 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in box):
+        raise ValueError("area profile bbox must contain four numbers")
+    w, s, e, n = box
+    if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
+        raise ValueError("area profile bbox must be ordered WGS84 coordinates")
+    for key in ("area_name", "area_osm_query", "storm_name"):
+        if not isinstance(profile[key], str) or not profile[key].strip():
+            raise ValueError(f"area profile {key} must be a nonempty string")
+    datetime.fromisoformat(profile["storm_start_utc"].replace("Z", "+00:00"))
+    for key in ("s1_early", "s1_pre", "s1_post"):
+        dates = profile[key]
+        if not isinstance(dates, list) or len(dates) != 2:
+            raise ValueError(f"area profile {key} must be a two-date list")
+        if datetime.fromisoformat(dates[0]) > datetime.fromisoformat(dates[1]):
+            raise ValueError(f"area profile {key} start must precede end")
+    year, month, days = profile["era5_year"], profile["era5_month"], profile["era5_days"]
+    if not isinstance(days, list) or not days:
+        raise ValueError("area profile era5_days must be a nonempty list")
+    for day in days:
+        datetime(int(year), int(month), int(day))
+    orbit = profile["s1_relative_orbit"]
+    if isinstance(orbit, bool) or not isinstance(orbit, int) or not 1 <= orbit <= 175:
+        raise ValueError("area profile s1_relative_orbit must be an integer from 1 to 175")
+    AREA_NAME, AREA_OSM_QUERY, BBOX = profile["area_name"], profile["area_osm_query"], tuple(box)
+    STORM_NAME, STORM_START_UTC = profile["storm_name"], profile["storm_start_utc"]
+    S1_EARLY, S1_PRE, S1_POST = tuple(profile["s1_early"]), tuple(profile["s1_pre"]), tuple(profile["s1_post"])
+    S1_REL_ORBIT = orbit
+    ERA5_YEAR, ERA5_MONTH, ERA5_DAYS = str(year), str(month).zfill(2), [str(d).zfill(2) for d in days]
+    base = ROOT / "data" / "areas" / slug
+    RAW, PROCESSED, WEB_DATA = base / "raw", base / "processed", base / "web" / "data"
+
+
+if os.environ.get("CASSINI_PROFILE"):
+    _load_area_profile(os.environ["CASSINI_PROFILE"])

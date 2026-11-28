@@ -16,6 +16,94 @@ C09_MAST_FIELDS = {"mast_id", "operator", "coverage_m", "battery_h", "p_grid_los
 STATUSES = {"REAL", "PARTIAL", "INFERRED", "SIMULATED"}
 
 
+def test_shared_storm_failure_factor_preserves_marginals_and_widens_tail():
+    from blackout.model import _segment_failures
+    p = np.full(80, 0.13)
+    independent = _segment_failures(p, 20000, np.random.default_rng(42), 0)
+    correlated = _segment_failures(p, 20000, np.random.default_rng(42), 0.15)
+    assert abs(correlated.mean() - 0.13) < 0.004
+    assert abs(correlated.mean() - independent.mean()) < 0.004
+    assert np.percentile(correlated.sum(axis=0), 90) > np.percentile(independent.sum(axis=0), 90)
+
+
+def test_shared_storm_factor_rejects_invalid_inputs():
+    import pytest
+    from blackout.model import _segment_failures
+    with pytest.raises(ValueError):
+        _segment_failures([0.2], 10, np.random.default_rng(1), 1.0)
+    with pytest.raises(ValueError):
+        _segment_failures([float('nan')], 10, np.random.default_rng(1), 0.1)
+
+
+def test_shared_storm_factor_widens_simulated_peak_silence(monkeypatch):
+    import config
+    from blackout.model import simulate
+    monkeypatch.setattr(config, "N_SIMULATIONS", 3000)
+    masts = gpd.GeoDataFrame({"battery_h": [3.0] * 30, "battery_fixed": [True] * 30})
+    probabilities, onset = np.full(30, 0.13), np.zeros(30)
+    feeders = [[i] for i in range(30)]
+    monkeypatch.setattr(config, "STORM_FAILURE_CORRELATION", 0.0)
+    _, a, _ = simulate(range(30), probabilities, onset, masts, feeders)
+    monkeypatch.setattr(config, "STORM_FAILURE_CORRELATION", 0.15)
+    _, b, _ = simulate(range(30), probabilities, onset, masts, feeders)
+    assert abs(a.mean() - b.mean()) < 0.01
+    assert np.percentile(b.sum(axis=0).max(axis=1), 90) > np.percentile(a.sum(axis=0).max(axis=1), 90)
+
+
+def test_backhaul_dependency_and_plan_respects_hub():
+    import pandas as pd
+    from blackout.model import apply_backhaul_dependencies, apply_plan
+    from blackout.calibrate import apply_plan_realistic
+    masts = gpd.GeoDataFrame({"mast_id": ["hub", "child", "leaf"], "backhaul_parent": [None, "hub", "child"], "battery_h": [2, 2, 2]})
+    local = np.zeros((3, 1, 4), dtype=bool)
+    local[0, 0, 1:3] = True
+    baseline = apply_backhaul_dependencies(local, masts)
+    assert baseline[:, 0, 1].tolist() == [True, True, True]
+    assert not baseline[:, 0, 0].any()
+    masts.attrs["local_mast_down"] = local
+    routes = pd.DataFrame({"mast_id": ["hub"], "arrive_h": [2]})
+    T = np.arange(4)
+    for planned in (apply_plan(baseline, T, masts, routes), apply_plan_realistic(baseline, T, masts, routes)):
+        assert planned[:, 0, 1].all()
+        assert not planned[:, 0, 2].any()
+
+
+def test_backhaul_rejects_invalid_topology():
+    import pytest
+    from blackout.model import apply_backhaul_dependencies
+    down = np.zeros((2, 1, 2), dtype=bool)
+    cyclic = gpd.GeoDataFrame({"mast_id": ["a", "b"], "backhaul_parent": ["b", "a"]})
+    with pytest.raises(ValueError, match="cycle"):
+        apply_backhaul_dependencies(down, cyclic)
+    cyclic["backhaul_parent"] = [None, "missing"]
+    with pytest.raises(ValueError, match="unknown backhaul"):
+        apply_backhaul_dependencies(down, cyclic)
+
+
+def test_area_profile_isolates_all_output_paths(tmp_path):
+    import os
+    import subprocess
+    import sys
+    profile = {"id": "example_district", "area_name": "Example", "area_osm_query": "Example, Lithuania",
+               "bbox": [23.0, 54.0, 24.0, 55.0], "storm_name": "Example storm",
+               "storm_start_utc": "2025-08-22T09:00:00Z", "s1_early": ["2025-08-14", "2025-08-14"], "s1_pre": ["2025-08-20", "2025-08-20"],
+               "s1_post": ["2025-08-26", "2025-08-26"], "s1_relative_orbit": 153, "era5_year": "2025", "era5_month": "08", "era5_days": ["21", "22"]}
+    path = tmp_path / "area.json"
+    path.write_text(json.dumps(profile), encoding="utf-8")
+    env = {**os.environ, "CASSINI_PROFILE": str(path)}
+    result = subprocess.run([sys.executable, "-c", "import config,json; print(json.dumps([str(config.RAW),str(config.PROCESSED),str(config.WEB_DATA),config.AREA_NAME,config.S1_PRE]))"],
+                            cwd=run_pipeline.config.ROOT, env=env, capture_output=True, text=True, check=True)
+    raw, processed, web, name, pre = json.loads(result.stdout)
+    assert all("example_district" in p for p in (raw, processed, web))
+    assert web != str(run_pipeline.config.ROOT / "web" / "data")
+    assert name == "Example" and pre == ["2025-08-20", "2025-08-20"]
+    profile["id"] = "../unsafe"
+    path.write_text(json.dumps(profile), encoding="utf-8")
+    result = subprocess.run([sys.executable, "-c", "import config"], cwd=run_pipeline.config.ROOT,
+                            env=env, capture_output=True, text=True)
+    assert result.returncode != 0
+
+
 def test_pipeline_runs_offline_and_meets_c09(tiny_area):
     run_pipeline.main()
     web = tiny_area / "web_data"
@@ -23,6 +111,9 @@ def test_pipeline_runs_offline_and_meets_c09(tiny_area):
 
     assert C09_META_KEYS <= meta.keys()
     assert len(meta["hours"]) == len(meta["expected_people_without_112"]) == 37
+    for key in ("peak_no_plan", "peak_plan", "people_hours_avoided_0_36", "people_kept_connected"):
+        q = meta["headline_intervals"][key]
+        assert q["p10"] <= q["p50"] <= q["p90"]
 
     v = gpd.read_file(web / "villages.geojson")
     m = gpd.read_file(web / "masts.geojson")
@@ -51,6 +142,23 @@ def test_plan_never_worse_than_no_plan(tiny_area, monkeypatch):
     assert (b <= a).all()
     assert meta["peak_people_without_112"]["plan"] <= meta["peak_people_without_112"]["no_plan"]
     assert meta["people_kept_connected"] >= 0
+
+
+def test_headline_intervals_are_paired_run_values():
+    import pandas as pd
+    from blackout.model import headline_intervals
+    T = np.arange(37)
+    villages = pd.DataFrame({"population": [10, 20]})
+    covers = np.eye(2, dtype=bool)
+    down = np.zeros((2, 2, 37), dtype=bool)
+    down[0, 0, 1:3] = True
+    down[1, 1, 2:4] = True
+    plan = down.copy()
+    plan[0, 0, :] = False
+    result = headline_intervals(villages, covers, down, plan, T)
+    assert result["peak_no_plan"]["p50"] == 15
+    assert result["people_hours_avoided_0_36"]["p50"] == 10
+    assert result["people_kept_connected"]["p50"] == 5
 
 
 def test_web_page_references_only_committed_files():

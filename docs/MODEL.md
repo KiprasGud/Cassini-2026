@@ -28,6 +28,14 @@ p_fail = sigmoid(z) × voltage_factor × length_factor
   WP04; 41 of 91 masts). Otherwise its 5 nearest distribution segments within 3 km of their midpoints.
   Masts with no mapped segment at all get a **synthetic feeder**: loss probability 3 × the district median
   segment risk, district-median onset, independent of any other mast (no spatial correlation).
+- Optional `backhaul_parent` values in the mast table can express a directed mast-to-hub dependency.
+  A child is off air while its parent is off air; dependencies cascade and cycles or unknown parents are
+  rejected. Generator plans are applied to local outages before propagating hub outages. Links are labelled
+  `INFERRED` and are not populated by the current data loaders; missing links do not imply known connectivity.
+- Village coverage applies a radius limit and, where DEM samples are available, a geometric line-of-sight
+  screen at 100 m intervals (40 m default mast height, 1.5 m receiver). Missing DEM paths fall back to the
+  radius rule and are noted as `INFERRED`. Diffraction, clutter, equipment and actual radio coverage are not
+  modelled; this must not be presented as a verified service map.
 - Battery autonomy: unknown per mast (SIMULATED) — drawn per mast **and per run** from uniform 2–12 h, so
   no single draw is treated as known; `battery_h` in the export is the median over runs. A live village
   node (WP08) on battery fixes the value for masts it sits under. Restoration: lognormal, median 20 h
@@ -37,6 +45,17 @@ p_fail = sigmoid(z) × voltage_factor × length_factor
   (`meta.people_without_mapped_coverage`).
 
 ## 3. Monte Carlo (300 runs, 0–48 h, 30 min steps)
+An optional shared Gaussian storm factor is available through `STORM_FAILURE_CORRELATION` in `config.py`.
+The latent-normal construction preserves each segment's marginal failure probability while increasing
+co-failures; its correlation parameter is an **assumption**, not a measured storm correlation. It is zero by
+default, preserving the existing independent calibration. A nonzero value is for sensitivity experiments
+only: even with unchanged segment probabilities it can change mast-level failure rates because feeders
+combine multiple segments. Recalibrate against observations before enabling it in a published forecast.
+
+`meta.headline_intervals` reports P10/P50/P90 across runs for per-run peaks, person-hours avoided and people
+kept connected. These are conditional simulation percentiles with fixed parameters, not confidence intervals
+for parameter uncertainty. A per-run peak percentile is not the same statistic as the peak of the mean curve.
+
 For each run: segments fail with p_fail at their onset hour (+0–1 h); a mast loses grid when any feeder
 segment fails; it goes off air at `loss + battery` and comes back at restoration.
 A **village is without 112** when *every* mast covering it — any operator — is off air

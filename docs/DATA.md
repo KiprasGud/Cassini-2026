@@ -1,5 +1,27 @@
 # Getting the data
 
+## Experimental isolated area profiles
+
+Set `CASSINI_PROFILE` to a JSON file before starting the pipeline or download scripts. All three
+data paths become `data/areas/<id>/raw`, `processed` and `web/data`; the default demo remains untouched.
+The profile requires an identifier, study-area name and OSM query, WGS84 bbox, storm name/start, three
+Sentinel-1 date windows and relative orbit, and ERA5 year/month/days. For example, this is a **schema
+illustration only**, not a verified district, storm or satellite acquisition:
+
+```json
+{"id":"example", "area_name":"Example", "area_osm_query":"Example, Lithuania",
+ "bbox":[23.0,54.0,24.0,55.0], "storm_name":"Example storm", "storm_start_utc":"2025-08-22T09:00:00Z",
+ "s1_early":["2025-08-14","2025-08-14"], "s1_pre":["2025-08-20","2025-08-20"],
+ "s1_post":["2025-08-26","2025-08-26"], "s1_relative_orbit":153,
+ "era5_year":"2025", "era5_month":"08", "era5_days":["21","22"]}
+```
+
+PowerShell: `$env:CASSINI_PROFILE = 'C:\path\to\profile.json'`, then run the desired download and
+pipeline commands. Remove the variable to return to the default: `Remove-Item Env:CASSINI_PROFILE`.
+The EPSG:3346 metric CRS and several assumptions are Lithuania-specific. A second-district run has **not**
+yet been performed; verify inputs, satellite dates/orbit and calibration rather than treating this schema
+or a fallback-generated output as evidence of generalisation.
+
 Everything lands in `data/raw/` (gitignored — each teammate downloads their own). Keys go in `.env`
 (copy `.env.example`), never in code or chat. Priority: 🔴 essential · 🟡 improves · ⚪ pilot only.
 

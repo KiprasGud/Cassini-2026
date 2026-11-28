@@ -6,6 +6,7 @@ import { renderTimelineChart } from './chart.js';
 import { writeHash } from './urlstate.js';
 import { refreshOpenPopups } from './popup.js';
 import { h } from './dom.js';
+import { intervalSummary } from './intervals.js';
 
 let announcementTimer = null;
 let latestAnnouncement = '';
@@ -144,6 +145,8 @@ export function renderPlanBox(m) {
     pb.replaceChildren(h('div', { className:'l' }, lt ? 'Plano poveikis (modelis, 0–36 val.) ' : 'What the plan changes (model, 0–36 h) ', h('span', { className:'badge INFERRED' }, 'Inferred')),
       h('div', {}, `${lt ? 'Daugiausia žmonių be 112' : 'Peak without 112'}: ${m.peak_people_without_112.no_plan.toLocaleString()} → ${m.peak_people_without_112.plan.toLocaleString()}`),
       h('div', {}, `${(m.people_kept_connected ?? 0).toLocaleString()} ${lt ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lt ? 'išvengta žmogaus valandų be ryšio' : 'person-hours saved'}`));
+    const intervals = intervalSummary(m, lt);
+    if (intervals) pb.append(intervals);
   } else {
     document.getElementById('planToggle').disabled = true;
   }

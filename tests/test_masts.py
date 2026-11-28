@@ -87,6 +87,34 @@ def test_coverage_matrix_radius():
     assert M.coverage_matrix(v, m.iloc[:0]) is None
 
 
+def test_coverage_uses_dem_and_falls_back_for_missing_pixels(tmp_path, monkeypatch):
+    import rasterio
+    from rasterio.transform import from_origin
+    dem_dir = tmp_path / "dem"
+    dem_dir.mkdir()
+    path = dem_dir / "copernicus_dem_area.tif"
+    dem = np.zeros((12, 12), dtype="float32")
+    dem[5, 6] = 100  # ridge blocks the direct line of sight
+    with rasterio.open(path, "w", driver="GTiff", width=12, height=12, count=1,
+                       dtype="float32", crs=config.METRIC_CRS,
+                       transform=from_origin(500000, 6001200, 100, 100), nodata=-9999) as dst:
+        dst.write(dem, 1)
+    monkeypatch.setattr(config, "RAW", tmp_path)
+    m = gpd.GeoDataFrame({"coverage_m": [2000]}, geometry=[Point(500150, 6000650)], crs=config.METRIC_CRS)
+    v = gpd.GeoDataFrame(geometry=[Point(500950, 6000650), Point(500150, 6000250), Point(499950, 6000650)], crs=config.METRIC_CRS)
+    assert M.coverage_matrix(v, m).ravel().tolist() == [False, True, True]
+    assert PROVENANCE["coverage"]["status"] == "INFERRED"
+    assert "fallback" in PROVENANCE["coverage"]["detail"]
+
+
+def test_coverage_missing_dem_uses_radius(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "RAW", tmp_path)
+    m = gpd.GeoDataFrame({"coverage_m": [1000]}, geometry=[Point(500000, 6000000)], crs=config.METRIC_CRS)
+    v = gpd.GeoDataFrame(geometry=[Point(500500, 6000000), Point(502000, 6000000)], crs=config.METRIC_CRS)
+    assert M.coverage_matrix(v, m).ravel().tolist() == [True, False]
+    assert PROVENANCE["coverage"]["status"] == "INFERRED"
+
+
 def test_cli_writes_geojson(tmp_path):
     out = tmp_path / "masts_sites.geojson"
     assert M.main(["--cells", str(CELLS), "--osm", str(OSM), "--out", str(out)]) == 0

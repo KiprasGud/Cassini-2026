@@ -22,6 +22,7 @@ contract changed, say so in your hand-off note; **only WP00 edits this file**. C
 
 **Masts** — `blackout.sources.masts()` (until WP03 lands)
 `GeoDataFrame[mast_id:str "M###", operator:str, coverage_m:float, n_cells:int, battery_h:float, geometry:Point]`
+Optional `backhaul_parent` names another `mast_id`; a missing value means the dependency is unknown, not absent.
 
 **Villages** — `blackout.sources.villages()`
 `GeoDataFrame[village_id:str "V###", name:str, place:str, population:int, geometry:Point]` (inside municipality)
@@ -110,13 +111,18 @@ instruction_lt, instruction_en}` (+ optional `lon`, `lat` added by WP00).
 Reads only `web/data/*`. Must tolerate any optional key being absent. Current files and keys:
 | File | Key fields |
 |---|---|
-| `meta.json` | area, bbox, storm, storm_start_utc, simulations, hours, expected_people_without_112[37], expected_people_without_112_plan[37]?, peak_people_without_112{no_plan,plan}?, people_hours_avoided_0_36?, people_kept_connected?, villages, masts, crews[], s1_images{pre,post,dates,bounds}?, provenance{layer:{status,source,detail}} |
+| `meta.json` | area, bbox, storm, storm_start_utc, simulations, hours, expected_people_without_112[37], expected_people_without_112_plan[37]?, peak_people_without_112{no_plan,plan}?, people_hours_avoided_0_36?, people_kept_connected?, headline_intervals?, villages, masts, crews[], s1_images{pre,post,dates,bounds}?, provenance{layer:{status,source,detail}} |
 | `villages.geojson` | village_id, name, place, population, n_masts_covering, baseline_no_coverage, p_silent_12h, p_silent_24h, median_silent_start_h, expected_silent_h, vulnerability, priority, p_series (JSON text, 37), p_series_plan?, p_silent_24h_plan? |
 | `masts.geojson` | mast_id, operator, coverage_m, battery_h, p_grid_loss, p_silent_any, deadline_h, feeder_mapped, p_down_series (JSON text), p_down_series_plan? |
 | `lines.geojson` | seg_id, vclass, p_fail, forest, gust, onset_h |
 | `routes.geojson` | crew, depot, seq, mast_id, operator, depart_h, arrive_h, deadline_h, on_time, people_value, osnma |
 | `depots.geojson`, `blocked_roads.geojson`, `s1_change.geojson`, `alerts.json`, `s1_pre.png`, `s1_post.png` | see files |
 | future (WP00 adds when ready) | `osnma_track.geojson` (C01), `nodes.json` (C08), `alerts.json[*].camf_hex` (C07) |
+
+`headline_intervals` is optional. Its `peak_no_plan`, `peak_plan`, `people_hours_avoided_0_36`, and
+`people_kept_connected` objects have `p10`, `p50`, `p90` values across individual Monte Carlo runs.
+They are conditional on fixed input parameters, not intervals for parameter uncertainty; peak percentiles
+are per-run maxima, not the maximum of the ensemble-mean time series.
 
 ### C10 — Business documents (WP10)
 Markdown only, in `docs/` files it owns and `pitch/`. Numbers must cite a URL or `web/data/meta.json`.

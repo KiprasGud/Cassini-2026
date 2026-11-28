@@ -9,11 +9,31 @@ import numpy as np
 import pandas as pd
 import geopandas as gpd
 from scipy.spatial import cKDTree
+from scipy.special import ndtr, ndtri
 
 import config
-from blackout.sources import rng
+from blackout.sources import note, rng
 
 VOLTAGE_FACTOR = {"LV/MV": 1.0, "MV": 0.9, "MV?": 0.8, "proxy": 0.9, "HV": 0.25, "EHV": 0.1}
+
+
+def _segment_failures(p_seg, n_runs, random, correlation=0.0):
+    """Draw failures with an optional shared Gaussian storm factor.
+
+    Marginal segment probabilities remain p_seg; correlation is a latent-normal
+    correlation, not an observed estimate of physical storm dependence.
+    """
+    p = np.asarray(p_seg, dtype=float)
+    if p.ndim != 1 or not np.isfinite(p).all() or (p < 0).any() or (p > 1).any():
+        raise ValueError("segment probabilities must be finite and between 0 and 1")
+    if not np.isfinite(correlation) or not 0 <= correlation < 1:
+        raise ValueError("storm correlation must be in [0, 1)")
+    if correlation == 0:
+        return random.random((len(p), n_runs)) < p[:, None]
+    shared = random.standard_normal(n_runs)
+    conditional_p = ndtr((ndtri(p[:, None]) - np.sqrt(correlation) * shared[None, :]) /
+                         np.sqrt(1 - correlation))
+    return random.random((len(p), n_runs)) < conditional_p
 
 
 def line_risk(seg, forest, gust, soil, elev_z, s1_damage=None) -> np.ndarray:
@@ -50,6 +70,50 @@ def map_masts_to_feeders(masts: gpd.GeoDataFrame, seg: gpd.GeoDataFrame, k: int 
     return masts, feeders
 
 
+def apply_backhaul_dependencies(down, masts):
+    """Propagate parent-mast outages to dependent masts for each run and time.
+
+    Optional `backhaul_parent` values refer to mast_id; missing links mean unknown.
+    Invalid links and cycles fail explicitly rather than silently claiming a topology.
+    """
+    if "backhaul_parent" not in masts:
+        return down
+    ids = list(masts["mast_id"])
+    if len(ids) != len(set(ids)):
+        raise ValueError("mast_id values must be unique for backhaul dependencies")
+    lookup = {mast_id: i for i, mast_id in enumerate(ids)}
+    parents = {}
+    for i, parent in enumerate(masts["backhaul_parent"]):
+        if pd.isna(parent) or parent == "":
+            continue
+        if parent not in lookup:
+            raise ValueError(f"unknown backhaul parent: {parent}")
+        parents[i] = lookup[parent]
+    if not parents:
+        return down
+    result = down.copy()
+    done, visiting = set(), set()
+
+    def visit(i):
+        if i in done:
+            return
+        if i in visiting:
+            raise ValueError("backhaul dependency cycle")
+        visiting.add(i)
+        if i in parents:
+            parent = parents[i]
+            visit(parent)
+            result[i] |= result[parent]
+        visiting.remove(i)
+        done.add(i)
+
+    for child in parents:
+        visit(child)
+    note("backhaul", "INFERRED", "optional mast parent topology",
+         f"{len(parents)} declared links; dependency assumptions are not independently validated")
+    return result
+
+
 def simulate(seg, p_seg, onset_h, masts, feeders):
     """Monte Carlo over storm outcomes.
 
@@ -59,7 +123,10 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
     r = rng(3)
     N, T = config.N_SIMULATIONS, np.arange(0, config.HORIZON_H + 1e-9, config.STEP_H)
     S = len(seg)
-    fail = r.random((S, N)) < p_seg[:, None]
+    correlation = getattr(config, "STORM_FAILURE_CORRELATION", 0.0)
+    fail = _segment_failures(p_seg, N, r, correlation)
+    note("storm_correlation", "SIMULATED", "shared Gaussian storm factor",
+         f"Latent correlation {correlation:g}; assumed, not estimated from joint outage observations")
     fail_t = onset_h[:, None] + r.uniform(0, 1.0, (S, N))
     restore_t = fail_t + r.lognormal(np.log(config.RESTORE_MEDIAN_H), config.RESTORE_SIGMA, (S, N))
     fallback_p = float(np.median(p_seg[p_seg > 0])) if (p_seg > 0).any() else 0.1
@@ -92,7 +159,11 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
         p_grid_loss[m] = lost.mean()
         if on_air_gap.any():
             deadline[m] = np.median(t_silent[on_air_gap])
+    local_down = down
+    down = apply_backhaul_dependencies(local_down, masts)
     masts = masts.copy()
+    if "backhaul_parent" in masts and down is not local_down:
+        masts.attrs["local_mast_down"] = local_down
     masts["p_grid_loss"] = p_grid_loss.round(3)
     masts["p_silent_any"] = down.any(axis=2).mean(axis=1).round(3)
     masts["deadline_h"] = np.round(deadline, 1)
@@ -136,13 +207,13 @@ def apply_plan(down, T, masts, routes):
     horizon: generator until grid restoration, grid after it. Assumption: fuel lasts the horizon.
     Arriving before the battery runs out prevents the outage; arriving late shortens it.
     """
-    down_plan = down.copy()
+    down_plan = masts.attrs.get("local_mast_down", down).copy()
     if routes is None or not len(routes):
-        return down_plan
+        return apply_backhaul_dependencies(down_plan, masts)
     pos = {mid: i for i, mid in enumerate(masts["mast_id"])}
     for mid, arrive in zip(routes["mast_id"], routes["arrive_h"]):
         down_plan[pos[mid]][:, T >= arrive] = False
-    return down_plan
+    return apply_backhaul_dependencies(down_plan, masts)
 
 
 def plan_effect(villages, covers, down, down_plan, T):
@@ -155,6 +226,36 @@ def plan_effect(villages, covers, down, down_plan, T):
             and ((pp * pop[:, None]).sum(0) <= (ps * pop[:, None]).sum(0) + 1e-6).all()):
         raise RuntimeError("plan effect made some village worse - apply_plan is broken")
     return pp, p24p, any0, any1
+
+
+def headline_intervals(villages, covers, down, down_plan, T):
+    """Conditional simulation percentiles, not parameter-uncertainty intervals."""
+    T = np.asarray(T)
+    hourly = np.searchsorted(T, np.arange(37))
+    within = T <= 36
+    n = down.shape[1]
+    baseline = np.zeros((n, 37), dtype=float)
+    planned = np.zeros((n, 37), dtype=float)
+    kept = np.zeros(n, dtype=float)
+    for i, population in enumerate(villages["population"]):
+        mast_idx = np.flatnonzero(covers[i])
+        if not len(mast_idx):
+            continue
+        silent = down[mast_idx].all(axis=0)
+        silent_plan = down_plan[mast_idx].all(axis=0)
+        baseline += population * silent[:, hourly]
+        planned += population * silent_plan[:, hourly]
+        kept += population * (silent[:, within].any(axis=1) & ~silent_plan[:, within].any(axis=1))
+
+    def quantiles(values):
+        return {f"p{q}": round(float(np.percentile(values, q)), 1) for q in (10, 50, 90)}
+
+    return {"kind": "conditional_monte_carlo_percentiles",
+            "note": "Conditional on fixed model parameters; per-run peaks are not the peak of the mean series.",
+            "peak_no_plan": quantiles(baseline.max(axis=1)),
+            "peak_plan": quantiles(planned.max(axis=1)),
+            "people_hours_avoided_0_36": quantiles((baseline - planned).sum(axis=1)),
+            "people_kept_connected": quantiles(kept)}
 
 
 def village_silence(villages, masts, down, T, facilities=None):

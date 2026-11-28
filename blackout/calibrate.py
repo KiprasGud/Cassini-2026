@@ -103,9 +103,11 @@ def apply_plan_realistic(down, T, masts, routes, fuel_h=float("inf"), gen_fail=0
     is no refuel round). A failed generator (prob gen_fail, per mast and simulation) changes nothing.
     With fuel_h = inf and gen_fail = 0 this is identical to model.apply_plan.
     """
-    out = down.copy()
+    from blackout.model import apply_backhaul_dependencies
+    local_down = masts.attrs.get("local_mast_down", down)
+    out = local_down.copy()
     if routes is None or not len(routes):
-        return out
+        return apply_backhaul_dependencies(out, masts)
     r = np.random.default_rng(config.SEED + 606 if seed is None else seed)
     pos = {mid: i for i, mid in enumerate(masts["mast_id"])}
     batt = masts["battery_h"].values
@@ -116,12 +118,12 @@ def apply_plan_realistic(down, T, masts, routes, fuel_h=float("inf"), gen_fail=0
         if np.isinf(fuel_h):
             end = np.full(N, np.inf)
         else:
-            t0, _ = silent_window(down[m], T)
+            t0, _ = silent_window(local_down[m], T)
             g = np.maximum(a, np.nan_to_num(t0, nan=np.inf) - batt[m])
             end = g + fuel_h
         covered = ok[:, None] & (T[None, :] >= a) & (T[None, :] < end[:, None])
         out[m] &= ~covered
-    return out
+    return apply_backhaul_dependencies(out, masts)
 
 
 def headline(vill, covers, down, down_plan, T) -> dict:

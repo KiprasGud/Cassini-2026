@@ -36,10 +36,10 @@ import config  # noqa: E402
 
 OUT = config.RAW / "s1"
 EXPORT = OUT / "export"                     # raw browser/API exports (gitignored, not committed)
-S1_EARLY = ("2026-08-15", "2026-08-15")     # WP05 constant; WP00 may move it to config.py
+S1_EARLY = config.S1_EARLY
 TAGS = {"early": ("pre_early.tif", S1_EARLY), "pre": ("pre.tif", config.S1_PRE),
         "post": ("post.tif", config.S1_POST)}
-REL_ORBIT = 153
+REL_ORBIT = config.S1_REL_ORBIT
 RES_M = 20
 MAX_PX = 2500          # Process API (and, we assume, Browser analytical download) limit per side
 MAX_MB = 25
@@ -107,11 +107,10 @@ Area: config.BBOX lon {bbox[0]}..{bbox[2]}, lat {bbox[1]}..{bbox[3]}  -> ~{W} x 
 AOI files written: {EXPORT / 'aoi_bbox.geojson'} and {len(tiles)} tile(s) aoi_tile_*.geojson
 (each <= {MAX_PX} px per side: {', '.join(f'{t[4]}x{t[5]}' for t in tiles)}).
 
-For EACH date in 2026-08-15 (early), 2026-08-21 (pre), 2026-08-27 (post):
+For EACH date in {S1_EARLY[0]} (early), {config.S1_PRE[0]} (pre), {config.S1_POST[0]} (post):
  1. Log in. Search tab: data source Sentinel-1 -> IW GRD; acquisition mode IW, polarisation VV+VH,
     orbit direction DESCENDING; time range = that single day. Open the ~04:42 UTC pass and confirm
-    relative orbit {REL_ORBIT} in the product info (if 15 Aug has no orbit-{REL_ORBIT} pass, use
-    2026-08-09 instead and say so in docs/S1_VALIDATION.md).
+    relative orbit {REL_ORBIT} in the product info; if no pass exists, choose and document another date.
  2. Visualise that pass. Draw/upload the area of interest: the AOI tool accepts a file upload in
     recent Browser versions - use aoi_bbox.geojson, or, if the download dialog refuses the size,
     one aoi_tile_*.geojson at a time. (No upload? Draw a rectangle covering those coordinates.)
@@ -302,7 +301,7 @@ def check(s1_dir=OUT) -> bool:
             errors.append(f"{d['file']}: geotransform differs from pre.tif (re-export with the same "
                           "AOI/resolution or run --pack)")
     if "early" not in info:
-        warns.append(f"no {TAGS['early'][0]} (optional 15 Aug image: enables the stability check)")
+        warns.append(f"no {TAGS['early'][0]} (optional {S1_EARLY[0]} image: enables the stability check)")
     for t, d in info.items():
         show = {k: v for k, v in d.items() if k not in ("transform", "crs_obj")}
         print(f"{t:5} " + "  ".join(f"{k}={v}" for k, v in show.items()))
@@ -312,7 +311,7 @@ def check(s1_dir=OUT) -> bool:
         print("ERROR", e_)
     print("OK - same grid, CRS and size; ready for blackout.s1_change" if not errors else
           f"FAILED ({len(errors)} error(s))")
-    print("Reminder: dates cannot be read from Browser exports - confirm 2026-08-15 / 08-21 / 08-27, "
+    print(f"Reminder: dates cannot be read from Browser exports - confirm {S1_EARLY[0]} / {config.S1_PRE[0]} / {config.S1_POST[0]}, "
           f"relative orbit {REL_ORBIT} descending, before committing.")
     return not errors
 

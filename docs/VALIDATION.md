@@ -1,5 +1,18 @@
 # Validation — how far to trust the headline numbers (WP06)
 
+## Village outage backtest status (#90)
+
+`python -m validation.backtest` reads explicit sourced village-level **mobile silence** observations from
+`validation/observed_mobile_outages.csv` and compares them with `web/data/villages.geojson`'s
+`p_silent_24h`. Required columns are `village_id,observed_silence,evidence_type,source_url`;
+`observed_silence` must be 0 or 1 and `evidence_type` must be `mobile_silence`. Optional `observed_rank`
+permits a Spearman comparison (smaller rank means more severe). Unreported villages are not negatives, and
+a power outage alone is not evidence of a mobile outage. A different source file, villages file or threshold
+can be selected with `--observations`, `--villages`, and `--threshold`.
+
+No suitable sourced observations are included yet. The command reports that fact and calculates no metrics;
+the 22 August event has **not** been backtested. Do not interpret the synthetic unit test as observed accuracy.
+
 Status: M1 (plan-effect audit + sanity tests). Reproduce everything with
 `python -m blackout.calibrate` (≈30 s; set `CASSINI_RAW=<path>/data/raw` when running from a worktree).
 Raw table: [`validation/plan_audit.csv`](../validation/plan_audit.csv). Contract output:
