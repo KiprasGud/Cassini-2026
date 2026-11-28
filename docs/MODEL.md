@@ -79,11 +79,14 @@ point (the rest of the municipality's people sit in surrounding villages); no ne
 the town's cells (only Girežeris lies within 3.6 km).
 
 ## 4. Dispatch
-- Value of a mast = people who depend on it, shared between the masts covering them.
+- When simulations are available, mast value estimates vulnerable people whose silence can be avoided,
+  accounting for previously assigned masts and overlapping coverage. Otherwise value is shared between
+  covering masts. This is a greedy approximation, not an optimal vehicle-routing solution.
 - Crews start at OSM fire stations at T+2 h (after the gust front, WP06); greedy assignment by value ÷
   arrival time, bonus for arriving before the mast's median battery deadline; only the 40 most valuable
   masts with value > 1 person are candidates; up to 3 jobs per crew; 30 min set-up; travel times ×1.5 for
-  debris on roads that are not fully blocked.
+  debris on roads that are not fully blocked. Known depot inventory and connector compatibility can
+  constrain assignments; absent inventory uses explicitly simulated assumptions. Return trips are recorded.
 - Routing on OSM drivable roads (osmnx travel times) minus blocked roads (Sentinel-1 change, or forest roads
   next to high-risk lines when no imagery).
   With Sentinel-1 a road is blocked when > 30 % of its sample points have a forest VV drop within 1 pixel
@@ -106,9 +109,10 @@ the town's cells (only Girežeris lies within 3.6 km).
 ## 4b. Plan effect
 The forecast is re-run with the dispatch plan applied (`calibrate.apply_plan_realistic`, WP06): a served
 mast is on air from the crew's arrival (`arrive_h`, 30 min set-up included) — generator until the grid
-returns, grid after — **unless its generator fails (20 % per mast and run)**. Crews are assumed to circle
-their masts and refuel them (`PLAN_REFUEL`); without refuelling a 12 h tank runs dry right at the T+13–14 h
-peak and most of the effect is lost (see `docs/VALIDATION.md`). Generators delivered by a crew whose OSNMA
+returns, grid after — **unless its generator fails (20 % per mast and run)**. Refuelling is off by default;
+when enabled (`PLAN_REFUEL`), scheduled visits include travel to a depot and back to the mast and use crew
+time after deliveries. Fuel availability is assumed. Tank runtime defaults to 12 h and can instead be
+calculated from supplied tank size and consumption. Generators delivered by a crew whose OSNMA
 check FAILED are not counted. An early crew prevents the outage; a late one shortens it. The village rule
 (silent only when *every* covering mast is off air) is unchanged, so the plan can only lower P(no 112); the
 pipeline checks this per village and hour and stops if it is violated. All plan parameters are

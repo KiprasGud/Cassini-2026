@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
 from scipy.special import ndtr, ndtri
 
 import config
-from blackout.sources import note, rng
+from blackout.sources import PROVENANCE, note, rng
 
 VOLTAGE_FACTOR = {"LV/MV": 1.0, "MV": 0.9, "MV?": 0.8, "proxy": 0.9, "HV": 0.25, "EHV": 0.1}
 
@@ -109,7 +109,7 @@ def apply_backhaul_dependencies(down, masts):
 
     for child in parents:
         visit(child)
-    note("backhaul", "INFERRED", "optional mast parent topology",
+    note("backhaul", "INFERRED", PROVENANCE.get("backhaul", {}).get("source", "optional mast parent topology"),
          f"{len(parents)} declared links; dependency assumptions are not independently validated")
     return result
 

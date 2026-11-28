@@ -16,6 +16,95 @@ C09_MAST_FIELDS = {"mast_id", "operator", "coverage_m", "battery_h", "p_grid_los
 STATUSES = {"REAL", "PARTIAL", "INFERRED", "SIMULATED"}
 
 
+def test_depot_inventory_validates_and_preserves_unknowns(tmp_path, monkeypatch):
+    from blackout import dispatch, sources
+    import pytest
+    monkeypatch.setattr(dispatch.config, "RAW", tmp_path)
+    depots = gpd.GeoDataFrame({"name": ["A", "B"]})
+    inventory = dispatch.depot_inventory(depots)
+    assert inventory["A"]["generators"] == dispatch.MAX_JOBS_PER_CREW * dispatch.config.CREWS_PER_DEPOT
+    assert sources.PROVENANCE["depot_inventory"]["status"] == "SIMULATED"
+    path = tmp_path / "inventory.json"
+    path.write_text(json.dumps({"source": "https://example.org/inventory", "depots": [
+        {"name": "A", "crews": 2, "generators": 3, "connectors": ["type-x"]}]}), encoding="utf-8")
+    inventory = dispatch.depot_inventory(depots, path)
+    assert inventory["A"]["generators"] == 3 and inventory["A"]["connectors"] == ["type-x"]
+    assert sources.PROVENANCE["depot_inventory"]["status"] == "INFERRED"
+    path.write_text(json.dumps({"source": "https://example.org", "depots": [
+        {"name": "A", "crews": -1, "generators": 1, "connectors": []}]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="nonnegative"):
+        dispatch.depot_inventory(depots, path)
+
+
+def test_marginal_value_avoids_double_counting_served_redundancy():
+    from blackout.dispatch import marginal_people_value
+    covers = np.array([[True, True], [True, False]])
+    down = np.ones((2, 4, 5), dtype=bool)
+    population, vulnerability = np.array([100, 20]), np.ones(2)
+    assert marginal_people_value(0, covers, down, population, vulnerability, {}, 1) == 120
+    assert marginal_people_value(1, covers, down, population, vulnerability, {0: 0}, 1) == 0
+    # A later delivery does not remove the value of earlier avoidable silence.
+    assert marginal_people_value(1, covers, down, population, vulnerability, {0: 3}, 1) == 100
+
+
+def test_marginal_dispatch_improves_on_static_greedy(tmp_path, monkeypatch):
+    import networkx as nx
+    from shapely.geometry import Point
+    from blackout import dispatch
+    monkeypatch.setattr(dispatch.config, "RAW", tmp_path)
+    monkeypatch.setattr(dispatch.config, "CREWS_PER_DEPOT", 1)
+    monkeypatch.setattr(dispatch, "MAX_JOBS_PER_CREW", 1)
+    G = nx.MultiDiGraph(crs=dispatch.config.METRIC_CRS)
+    G.add_node(1, x=500000.0, y=6000000.0)
+    pt = Point(500000, 6000000)
+    masts = gpd.GeoDataFrame({"mast_id": ["a", "b", "c"], "deadline_h": [4., 4., 4.],
+                              "operator": ["unknown"] * 3}, geometry=[pt] * 3, crs=dispatch.config.METRIC_CRS)
+    villages = gpd.GeoDataFrame({"population": [120, 100], "vulnerability": [1., 1.],
+                                 "p_silent_24h": [1., 1.]}, geometry=[pt, pt], crs=dispatch.config.METRIC_CRS)
+    depots = gpd.GeoDataFrame({"name": ["A"]}, geometry=[pt], crs=dispatch.config.METRIC_CRS)
+    covers = np.array([[True, True, False], [False, False, True]])
+    T = np.arange(6)
+    down = np.zeros((3, 3, 6), dtype=bool)
+    down[:, :, 3:] = True
+    greedy, _ = dispatch.dispatch(G, masts, villages, covers, depots, [])
+    marginal, crews = dispatch.dispatch(G, masts, villages, covers, depots, [], down=down, T=T)
+    assert greedy.iloc[0]["mast_id"] == "c"
+    assert marginal.iloc[0]["mast_id"] in ("a", "b")
+    assert marginal.iloc[0]["people_value"] == 120
+    assert crews[0]["return_h"] is not None
+
+
+def test_fuel_runtime_and_refuel_visits_consume_crew_time(monkeypatch):
+    import networkx as nx
+    import pandas as pd
+    from shapely.geometry import Point
+    from blackout import dispatch
+    from blackout.calibrate import apply_plan_realistic
+    monkeypatch.setattr(run_pipeline.config, "PLAN_TANK_L", 24.)
+    monkeypatch.setattr(run_pipeline.config, "PLAN_CONSUMPTION_LPH", 2.)
+    assert run_pipeline.fuel_runtime() == 12
+    monkeypatch.setattr(run_pipeline.config, "PLAN_CONSUMPTION_LPH", None)
+    import pytest
+    with pytest.raises(ValueError, match="both"):
+        run_pipeline.fuel_runtime()
+    G = nx.MultiDiGraph(crs=dispatch.config.METRIC_CRS)
+    G.add_node(1, x=500000., y=6000000.)
+    G.add_node(2, x=501000., y=6000000.)
+    G.add_edge(1, 2, travel_time=3600.)
+    G.add_edge(2, 1, travel_time=3600.)
+    masts = gpd.GeoDataFrame({"mast_id": ["a"], "battery_h": [1.]}, geometry=[Point(501000, 6000000)], crs=dispatch.config.METRIC_CRS)
+    routes = pd.DataFrame({"crew": ["C1"], "mast_id": ["a"], "arrive_h": [2.]})
+    crews = [{"crew": "C1", "t": 2., "node": 2, "home_node": 1}]
+    visits, events = dispatch.schedule_refuels(G, routes, crews, masts, fuel_h=4., horizon=15.)
+    assert visits["a"] == [6., 10., 14.]
+    assert events[0]["depart_h"] == 3.5 and crews[0]["return_h"] == 15.
+    T = np.arange(16)
+    baseline = np.ones((1, 1, 16), dtype=bool)
+    without = apply_plan_realistic(baseline, T, masts, routes, fuel_h=4.)
+    with_visits = apply_plan_realistic(baseline, T, masts, routes, fuel_h=4., refuel_visits=visits)
+    assert without[0, 0, 8] and not with_visits[0, 0, 8]
+
+
 def test_shared_storm_failure_factor_preserves_marginals_and_widens_tail():
     from blackout.model import _segment_failures
     p = np.full(80, 0.13)
@@ -78,6 +167,17 @@ def test_backhaul_rejects_invalid_topology():
     cyclic["backhaul_parent"] = [None, "missing"]
     with pytest.raises(ValueError, match="unknown backhaul"):
         apply_backhaul_dependencies(down, cyclic)
+
+
+def test_pipeline_loads_sourced_backhaul_links(tmp_path):
+    from blackout import sources
+    masts = gpd.GeoDataFrame({"mast_id": ["hub", "child"]})
+    path = tmp_path / "links.json"
+    path.write_text(json.dumps({"source": "https://example.org/network", "links": [{"child": "child", "parent": "hub"}]}), encoding="utf-8")
+    linked = run_pipeline.apply_backhaul_links(masts, path)
+    assert linked.loc[1, "backhaul_parent"] == "hub"
+    assert sources.PROVENANCE["backhaul"]["status"] == "INFERRED"
+    assert sources.PROVENANCE["backhaul"]["source"] == "https://example.org/network"
 
 
 def test_area_profile_isolates_all_output_paths(tmp_path):

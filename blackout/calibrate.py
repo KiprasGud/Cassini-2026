@@ -94,13 +94,13 @@ def silent_window(down_m: np.ndarray, T: np.ndarray):
     return t0, t1
 
 
-def apply_plan_realistic(down, T, masts, routes, fuel_h=float("inf"), gen_fail=0.0, seed=None):
+def apply_plan_realistic(down, T, masts, routes, fuel_h=float("inf"), gen_fail=0.0, seed=None, refuel_visits=None):
     """Like model.apply_plan, but the generator runs out of fuel and may fail.
 
     Generator connected at arrival a. It only burns fuel while the grid is down; the grid loss time
     is t_silent - battery_h. Fuel starts at g = max(a, t_silent - battery_h); the mast is on air from
-    a until g + fuel_h (conservative: the battery tail after the generator stops is ignored, and there
-    is no refuel round). A failed generator (prob gen_fail, per mast and simulation) changes nothing.
+    a until g + fuel_h; supplied refuel visits add further fuel windows. The battery tail after the
+    generator stops is ignored. A failed generator (prob gen_fail, per mast and simulation) changes nothing.
     With fuel_h = inf and gen_fail = 0 this is identical to model.apply_plan.
     """
     from blackout.model import apply_backhaul_dependencies
@@ -122,6 +122,8 @@ def apply_plan_realistic(down, T, masts, routes, fuel_h=float("inf"), gen_fail=0
             g = np.maximum(a, np.nan_to_num(t0, nan=np.inf) - batt[m])
             end = g + fuel_h
         covered = ok[:, None] & (T[None, :] >= a) & (T[None, :] < end[:, None])
+        for visit in (refuel_visits or {}).get(mid, []):
+            covered |= ok[:, None] & (T[None, :] >= visit) & (T[None, :] < visit + fuel_h)
         out[m] &= ~covered
     return apply_backhaul_dependencies(out, masts)
 

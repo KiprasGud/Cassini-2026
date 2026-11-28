@@ -25,6 +25,14 @@ or a fallback-generated output as evidence of generalisation.
 Everything lands in `data/raw/` (gitignored — each teammate downloads their own). Keys go in `.env`
 (copy `.env.example`), never in code or chat. Priority: 🔴 essential · 🟡 improves · ⚪ pilot only.
 
+Optional operational inputs belong in `data/raw/osm/` (or the corresponding profile's raw directory).
+`depot_inventory.json` contains `{"source":"https://...", "depots":[{"name":"station name",
+"crews":2, "generators":3, "connectors":["type-x"]}]}`. Names must match loaded depots; omitted
+depots use simulated fallback capacity. `backhaul_links.json` contains `{"source":"https://...",
+"links":[{"child":"mast-id", "parent":"hub-mast-id"}]}`; IDs must match loaded masts and links
+must be acyclic. These examples illustrate the schema, not actual inventories or topology. Supplied
+records are labelled INFERRED until independently verified; missing backhaul links are unknown.
+
 | | Data | How | Output |
 |---|---|---|---|
 | 🔴 | OSM power, masts, roads, villages, facilities, forest | `python download/get_osm.py` | `data/raw/osm/` |

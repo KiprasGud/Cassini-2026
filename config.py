@@ -63,8 +63,10 @@ OPERATORS = {"01": "Telia", "02": "Bitė", "03": "Tele2"}  # MCC 246 MNCs, ITU E
 MOBILISE_H = 2.0          # crews leave the depot once the gust front has passed
 PLAN_TRAVEL_MULT = 1.5    # storm debris slows roads that are not fully blocked
 PLAN_GEN_FAIL = 0.2       # share of generators that fail to start / wrong connector
-PLAN_REFUEL = True        # crews circle their masts and refuel them (fuel not binding)
-PLAN_FUEL_H = 12.0        # tank runtime at load, used only when PLAN_REFUEL is False
+PLAN_REFUEL = False       # default: finite tank runtime; refuel trips have not been verified/modelled
+PLAN_FUEL_H = 12.0        # assumed tank runtime at load unless measured values are supplied
+PLAN_TANK_L = None        # optional measured litres; together with consumption overrides PLAN_FUEL_H
+PLAN_CONSUMPTION_LPH = None  # optional measured litres per hour at operational load
 PLAN_EXCLUDE_UNVERIFIED_CREWS = True  # crews whose OSNMA check FAILED deliver nothing in the plan effect
 
 # Population fallbacks when neither OSM population tags nor GHSL are available

@@ -72,6 +72,41 @@ def apply_grid_topology(masts, seg, feeders):
     return feeders
 
 
+def apply_backhaul_links(masts, path=None):
+    """Load optional declared/inferred hub links; no missing link is assumed healthy."""
+    path = path or config.RAW / "osm" / "backhaul_links.json"
+    if not path.exists():
+        src.note("backhaul", "PARTIAL", "no backhaul topology supplied", "dependencies unknown; no links modelled")
+        return masts
+    data = json.loads(path.read_text(encoding="utf-8"))
+    source, links = data.get("source"), data.get("links")
+    if not isinstance(source, str) or not source.startswith(("https://", "http://")) or not isinstance(links, list):
+        raise ValueError("backhaul links require a source URL and links list")
+    ids = set(masts["mast_id"])
+    parents = {}
+    for row in links:
+        child, parent = row.get("child"), row.get("parent")
+        if child not in ids or parent not in ids or child in parents:
+            raise ValueError("backhaul links contain unknown or duplicate mast IDs")
+        parents[child] = parent
+    masts = masts.copy()
+    masts["backhaul_parent"] = masts["mast_id"].map(parents)
+    # Detect cycles before the Monte Carlo run.
+    model.apply_backhaul_dependencies(np.zeros((len(masts), 1, 1), dtype=bool), masts)
+    src.note("backhaul", "INFERRED", source, f"{len(parents)} supplied links; topology not independently validated")
+    return masts
+
+
+def fuel_runtime():
+    """Use measured tank/consumption when both are provided, otherwise the stated runtime assumption."""
+    tank, consumption = config.PLAN_TANK_L, config.PLAN_CONSUMPTION_LPH
+    if tank is None and consumption is None:
+        return float(config.PLAN_FUEL_H)
+    if tank is None or consumption is None or not np.isfinite(tank) or not np.isfinite(consumption) or tank <= 0 or consumption <= 0:
+        raise ValueError("fuel tank and consumption must both be positive finite values")
+    return float(tank / consumption)
+
+
 def to_web(gdf, name, cols):
     config.WEB_DATA.mkdir(parents=True, exist_ok=True)
     out = gdf[cols + ["geometry"]].to_crs("EPSG:4326")
@@ -104,7 +139,8 @@ def main():
 
     ch = s1_change.change_raster()
     if ch is None:
-        src.note("s1_change", "SIMULATED", "not used", "run download/get_s1.py for post-storm correction")
+        if not (config.RAW / "s1" / "pre.tif").exists() or not (config.RAW / "s1" / "post.tif").exists():
+            src.note("s1_change", "SIMULATED", "not used", "run download/get_s1.py for post-storm correction")
         s1_damage = None
     else:
         s1_damage = s1_change.fraction_changed(seg, ch)
@@ -113,6 +149,7 @@ def main():
     villages = src.villages()
     fac = src.facilities()
     nodes = apply_nodes(masts)
+    masts = apply_backhaul_links(masts)
 
     print("Modelling:")
     p_seg = model.line_risk(seg, forest, gust, soil, elev, s1_damage)
@@ -141,7 +178,7 @@ def main():
     from blackout import calibrate
     dispatch.MOBILISE_H = config.MOBILISE_H
     G_plan = calibrate.scale_travel_time(G, config.PLAN_TRAVEL_MULT)
-    routes, crews = dispatch.dispatch(G_plan, masts, vill, covers, depots, block)
+    routes, crews = dispatch.dispatch(G_plan, masts, vill, covers, depots, block, down=down, T=T)
 
     # Plan effect: re-run the village forecast with generators powering the served masts
     # (WP06 realism: generator failures, fuel unless crews refuel, OSNMA-failed crews excluded)
@@ -149,9 +186,14 @@ def main():
     if len(routes) and config.PLAN_EXCLUDE_UNVERIFIED_CREWS:
         bad = routes["osnma"].astype(str).str.startswith("FAILED")
         eff, n_excluded = routes[~bad], int(bad.sum())
-    fuel_h = float("inf") if config.PLAN_REFUEL else float(config.PLAN_FUEL_H)
+    fuel_h = fuel_runtime()
+    refuel_visits, refuel_events = ({}, [])
+    if config.PLAN_REFUEL:
+        H = G_plan.copy()
+        H.remove_edges_from(block)
+        refuel_visits, refuel_events = dispatch.schedule_refuels(H, eff, crews, masts, fuel_h, float(T[-1]))
     down_plan = calibrate.apply_plan_realistic(down, T, masts, eff, fuel_h=fuel_h,
-                                               gen_fail=config.PLAN_GEN_FAIL)
+                                               gen_fail=config.PLAN_GEN_FAIL, refuel_visits=refuel_visits)
     p_plan, p24_plan, any_np, any_p = model.plan_effect(vill, covers, down, down_plan, T)
     vill["p_series_plan"] = [list(np.round(x, 2)) for x in p_plan]
     vill["p_silent_24h_plan"] = p24_plan.round(3)
@@ -161,7 +203,7 @@ def main():
     src.note("dispatch_effect", "INFERRED",
              "model re-run with generators powering served masts from crew arrival",
              f"{len(routes)} masts served ({n_late} after battery deadline); "
-             + ("crews refuel their masts" if np.isinf(fuel_h) else f"fuel {fuel_h:.0f} h, no refuel")
+             + f"fuel {fuel_h:.0f} h; {len(refuel_events)} scheduled refuel visits"
              + f"; {config.PLAN_GEN_FAIL:.0%} of generators fail; crews leave at T+{config.MOBILISE_H:g} h; "
              f"travel x{config.PLAN_TRAVEL_MULT:g}; {n_excluded} masts of OSNMA-failed crews not counted")
     alert_list = alerts.build_alerts(vill, fac)
@@ -238,13 +280,15 @@ def main():
         # people in villages with no mapped mast within coverage: unknown, NOT counted in the series
         "people_without_mapped_coverage": int(pop[vill["baseline_no_coverage"].values].sum()),
         "plan_assumptions": {"refuel": bool(config.PLAN_REFUEL),
-                             "fuel_h": None if np.isinf(fuel_h) else fuel_h,
+                             "depot_inventory": src.PROVENANCE.get("depot_inventory"),
+                             "fuel_h": fuel_h, "tank_l": config.PLAN_TANK_L,
+                             "consumption_l_per_h": config.PLAN_CONSUMPTION_LPH, "refuel_visits": refuel_events,
                              "generator_failure": config.PLAN_GEN_FAIL, "mobilise_h": config.MOBILISE_H,
                              "travel_mult": config.PLAN_TRAVEL_MULT,
                              "osnma_failed_crews_excluded": bool(config.PLAN_EXCLUDE_UNVERIFIED_CREWS)},
         "plan_range": (cal or {}).get("metrics", {}).get("peak_people_plan_range"),
         "osnma": osnma,
-        "crews": [{k: c[k] for k in ("crew", "depot", "osnma")} for c in crews],
+        "crews": [{k: c[k] for k in ("crew", "depot", "osnma", "return_h")} for c in crews],
         "s1_images": s1_images,
         "provenance": src.PROVENANCE,
         "generated_utc": pd.Timestamp.now("UTC").isoformat(),
