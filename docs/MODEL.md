@@ -119,7 +119,7 @@ pipeline checks this per village and hour and stops if it is violated. All plan 
 assumptions (config.py, overridable by `data/processed/calibration.json`); `meta.plan_assumptions` records
 them and `meta.plan_range` the min–max peak over WP06's variants.
 - `expected_people_without_112_plan`: Σ population × P(no 112) per hour, with the plan.
-- `people_hours_avoided_0_36`: Σ over hours 0–36 of (no plan − plan), 1 h step.
+- `people_hours_avoided_0_36`: trapezoidal integral over hours 0–36 of (no plan − plan), 1 h step.
 - `people_kept_connected` (headline): Σ population × [P(silent at any time 0–36 h, no plan) −
   P(same, with plan)] — expected people whose village never loses 112 thanks to the plan.
 Modelled (INFERRED), not observed; it inherits every assumption above (simulated batteries and wind).

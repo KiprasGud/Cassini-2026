@@ -53,10 +53,13 @@ const villageSize = (pop) => Math.round(Math.max(10, Math.min(24, Math.sqrt(pop)
 
 export const map = L.map('map', { preferCanvas: true });
 state.map = map;
-const baseTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© OpenStreetMap contributors',
+// CARTO requires an application key. Supply window.CASSINI_CARTO_KEY before this module loads.
+const tileKey = window.CASSINI_CARTO_KEY;
+const baseTiles = tileKey ? L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${encodeURIComponent(tileKey)}`, {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> © <a href="https://carto.com/attribution/">CARTO</a>',
   maxZoom: 18,
-}).addTo(map);
+}).addTo(map) : null;
+if (!baseTiles) map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
 
 const offlineNote = L.control({ position: 'topright' });
 offlineNote.onAdd = () => {
@@ -66,15 +69,16 @@ offlineNote.onAdd = () => {
   return el;
 };
 offlineNote.addTo(map);
+if (!baseTiles) { offlineNote.getContainer().textContent = tr('basemapKeyMissing'); offlineNote.getContainer().hidden = false; }
 
-baseTiles.on('tileerror', () => {
+baseTiles?.on('tileerror', () => {
   const el = offlineNote.getContainer();
   if (el) {
     el.textContent = tr('basemapOffline');
     el.hidden = false;
   }
 });
-baseTiles.on('tileload', () => {
+baseTiles?.on('tileload', () => {
   const el = offlineNote.getContainer();
   if (el) el.hidden = true;
 });
@@ -87,7 +91,7 @@ export function renderLegend() {
   const hasOps = D.masts && D.masts.features.some((f) => f.properties.operator && f.properties.operator !== 'unknown');
   const row = (color, label) => { const dot = h('span', { className:'dot', 'aria-hidden':'true' }); dot.style.background = color; return h('div', {}, dot, label); };
   const rows = [h('b', {}, tr('legendTitle')), ...[[0, '<5%'], [0.1, '5–25%'], [0.3, '25–50%'], [0.6, '50–75%'], [0.8, '>75%']].map(([p, s]) => row(ramp(p), s)), h('div', {}, tr('lgMast')), h('div', {}, tr('lgDepot')), h('div', {}, tr('lgCrew'))];
-  if (hasOps) rows.push(h('b', {}, 'Operators'), ...['Telia', 'Bitė', 'Tele2'].map((op) => row(OP_COLOR[op], op)));
+  if (hasOps) rows.push(h('b', {}, tr('mapOperators')), ...['Telia', 'Bitė', 'Tele2'].map((op) => row(OP_COLOR[op], op)));
   rows.push(h('div', {}, `┅ ${tr('lgBlocked')}`)); el.replaceChildren(...rows);
 }
 
@@ -102,7 +106,7 @@ const OSNMA_COLOR = { AUTHENTICATED: '#2F5DA8', FAILED: '#A8352A' }; // own hue:
 const osnmaColor = (st) => OSNMA_COLOR[st] || '#8C8174';
 
 /** Draw the OSNMA fixes as one line (white casing + coloured core per status run) with markers only where they matter. */
-function buildOsnmaTrack(fc) {
+export function buildOsnmaTrack(fc) {
   const pts = fc.features
     .filter((f) => f.geometry && f.geometry.type === 'Point')
     .sort((a, b) => String(a.properties.t_utc || '').localeCompare(String(b.properties.t_utc || '')));
@@ -122,9 +126,9 @@ function buildOsnmaTrack(fc) {
     const ps = run.feats.map((f) => f.properties);
     const sats = ps.map((p) => p.n_auth_sats).filter((n) => Number.isFinite(n));
     const tag = demo ? '<span class="badge SIMULATED">SIMULATED</span>' : '<span class="badge REAL">REAL</span>';
-    return `<b>Galileo OSNMA</b> ${tag}<br>Status: <b>${run.status}</b>`
+    return `<b>Galileo OSNMA</b> ${tag}<br>${esc(tr('mapStatus'))}: <b>${esc(run.status)}</b>`
       + (sats.length ? ` (${Math.min(...sats)}–${Math.max(...sats)} sats)` : '')
-      + `<br>${ps[0].t_utc} → ${ps[ps.length - 1].t_utc}<br>${ps[0].source || ''}`;
+      + `<br>${esc(ps[0].t_utc || '')} → ${esc(ps[ps.length - 1].t_utc || '')}<br>${esc(ps[0].source || '')}`;
   };
   const op = demo ? 0.75 : 1; // demo replay reads slightly lighter; provenance badge stays in the popup
   runs.forEach((run) => {
@@ -257,40 +261,50 @@ export function buildLayers(m) {
     layers.osnmaTrack = buildOsnmaTrack(D.osnmaTrack).addTo(map);
   }
 
-  const overlays = {
-    'Power lines at risk': layers.lines,
-    'Phone masts': layers.masts,
-    Villages: layers.villages,
-  };
-  if (layers.routes) overlays['Crew routes'] = layers.routes;
-  if (layers.blocked) overlays['Blocked roads'] = layers.blocked;
-  if (layers.s1) overlays['Storm damage (satellite)'] = layers.s1;
-  if (layers.depots) overlays['Fire stations'] = layers.depots;
-  if (layers.osnmaTrack) {
-    // the C01 track is a replay of the sample recording on a demo route unless it came from a crew phone
-    const demo = D.osnmaTrack.features.some((f) => f.properties && f.properties.simulated);
-    overlays[tr('osnmaTitle') + (demo ? tr('osnmaDemo') : '')] = layers.osnmaTrack;
-  }
   if (m.s1_images) {
     const b = m.s1_images.bounds;
-    const [d0, d1] = m.s1_images.dates;
-    overlays[`Satellite before storm (${d0})`] = L.imageOverlay('data/' + m.s1_images.pre, b, { opacity: 0.8 });
-    overlays[`Satellite after storm (${d1})`] = L.imageOverlay('data/' + m.s1_images.post, b, { opacity: 0.8 });
+    layers.s1Pre = L.imageOverlay('data/' + m.s1_images.pre, b, { opacity: 0.8 });
+    layers.s1Post = L.imageOverlay('data/' + m.s1_images.post, b, { opacity: 0.8 });
   }
-  const icons = {
-    'Power lines at risk': { html: LG.lines },
-    'Phone masts': { cls: 'lg-mast', html: MAST_SVG },
-    Villages: { html: LG.villages },
-    'Crew routes': { html: CREW_SVG('#2B746E') },
-    'Blocked roads': { html: LG.blocked },
-    'Storm damage (satellite)': { html: LG.damage },
-    'Fire stations': { html: DEPOT_SVG },
+  rebuildLayerControl();
+}
+
+export function rebuildLayerControl() {
+  const { layers, D } = state;
+  if (!baseTiles && offlineNote.getContainer()) offlineNote.getContainer().textContent = tr('basemapKeyMissing');
+  if (!layers.villages) return;
+  if (state.layerControl) map.removeControl(state.layerControl);
+  const overlays = {}, icons = {};
+  const add = (key, layer, icon) => {
+    if (!layer) return;
+    const label = tr(key);
+    overlays[label] = layer;
+    if (icon) icons[label] = icon;
   };
-  if (layers.osnmaTrack) icons[Object.keys(overlays).find((k) => overlays[k] === layers.osnmaTrack)] = { html: LG.osnma };
-  if (m.s1_images) {
-    const [d0, d1] = m.s1_images.dates;
-    icons[`Satellite before storm (${d0})`] = { html: `<img class="lg-thumb" alt="" src="${esc('data/' + m.s1_images.pre)}">` };
-    icons[`Satellite after storm (${d1})`] = { html: `<img class="lg-thumb" alt="" src="${esc('data/' + m.s1_images.post)}">` };
+  add('layerLines', layers.lines, { html: LG.lines });
+  add('layerMasts', layers.masts, { cls: 'lg-mast', html: MAST_SVG });
+  add('layerVillages', layers.villages, { html: LG.villages });
+  add('layerRoutes', layers.routes, { html: CREW_SVG('#2B746E') });
+  add('layerBlocked', layers.blocked, { html: LG.blocked });
+  add('layerDamage', layers.s1, { html: LG.damage });
+  add('layerDepots', layers.depots, { html: DEPOT_SVG });
+  add('nodesTitle', layers.nodes, { html: NODE_SVG('#2B746E') });
+  if (layers.osnmaTrack) {
+    const demo = D.osnmaTrack.features.some((f) => f.properties && f.properties.simulated);
+    const label = tr('osnmaTitle') + (demo ? tr('osnmaDemo') : '');
+    overlays[label] = layers.osnmaTrack;
+    icons[label] = { html: LG.osnma };
+  }
+  if (D.meta?.s1_images) {
+    const images = D.meta.s1_images;
+    for (const [key, layer, file, date] of [
+      ['layerBefore', layers.s1Pre, images.pre, images.dates[0]],
+      ['layerAfter', layers.s1Post, images.post, images.dates[1]],
+    ]) {
+      const label = `${tr(key)} (${date})`;
+      overlays[label] = layer;
+      icons[label] = { html: `<img class="lg-thumb" alt="" src="${esc('data/' + file)}">` };
+    }
   }
   state.layerControl = L.control.layers(null, overlays, { collapsed: true }).addTo(map);
   decorateLayerControl(icons);

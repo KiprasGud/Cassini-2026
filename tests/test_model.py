@@ -56,6 +56,20 @@ def test_line_risk_monotone_in_gust():
     assert (np.diff(p) > 0).all()
 
 
+def test_full_window_silence_is_exact_duration():
+    T = np.arange(0, 48.5, 0.5)
+    down = np.ones((1, 2, len(T)), dtype=bool)
+    result = model._silence_stats(down, np.array([[True]]), T)
+    assert result[4][0] == 48.0
+
+
+def test_parameterized_forest_slope(monkeypatch):
+    monkeypatch.setattr(config, "B_FOREST", 0.0)
+    before = _risk(1, forest=1)[0]
+    monkeypatch.setattr(config, "B_FOREST", 3.0)
+    assert _risk(1, forest=1)[0] > before
+
+
 @given(st.floats(min_value=-20, max_value=80, allow_nan=False, allow_infinity=False),
        st.floats(min_value=0, max_value=40, allow_nan=False, allow_infinity=False))
 @settings(max_examples=40, deadline=None)

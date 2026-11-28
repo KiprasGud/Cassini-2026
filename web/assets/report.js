@@ -4,6 +4,7 @@ import { loadData } from './data.js';
 import { renderTimelineChart } from './chart.js';
 import { h } from './dom.js';
 import { compareVillages } from './export.js';
+import { dataCredits } from './credits.js';
 
 /** Village id from #v=… (set by the map's "printable briefing" link). */
 let briefId = null;
@@ -174,6 +175,7 @@ function render() {
   const { D } = state;
   const meta = D.meta;
   if (!meta) return;
+  document.getElementById('dataCredits').textContent = dataCredits(meta);
   document.documentElement.lang = state.lang;
   document.getElementById('repTitle').textContent = t('title');
   document.getElementById('backBtn').textContent = t('back');

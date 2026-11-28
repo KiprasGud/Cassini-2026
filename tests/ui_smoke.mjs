@@ -47,6 +47,23 @@ try {
 
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.waitForSelector('#rank .v-row', { timeout: 10000 });
+    const checks = await page.evaluate(async () => {
+      const { state } = await import('/assets/state.js');
+      const { dataCredits } = await import('/assets/credits.js');
+      const { buildOsnmaTrack } = await import('/assets/map.js');
+      const credits = dataCredits({provenance:{masts:{source:'OpenStreetMap; OpenCelliD file missing'}}});
+      const ocid = dataCredits({provenance:{masts:{source:'OpenCelliD'}}});
+      const track = buildOsnmaTrack({features:[{geometry:{type:'Point', coordinates:[24,54]}, properties:{osnma:'<b>bad</b>', t_utc:'<i>date</i>', source:'<img src=x>', simulated:true}}]});
+      const popupLayer = track.getLayers().find((layer) => layer.getPopup?.());
+      const markup = popupLayer.getPopup().getContent()();
+      const visibleBefore = state.map.hasLayer(state.layers.masts);
+      document.getElementById('langBtn').click();
+      const translated = document.querySelector('.leaflet-control-layers').textContent.includes('Ryšio bokštai');
+      const preserved = state.map.hasLayer(state.layers.masts) === visibleBefore;
+      document.getElementById('langBtn').click();
+      return { credits: !credits.includes('OpenCelliD') && ocid.includes('OpenCelliD'), safe: !markup.includes('<b>bad</b>') && !markup.includes('<img src=x>'), translated, preserved };
+    });
+    for (const [name, ok] of Object.entries(checks)) if (!ok) errors.push(`[${width}] ${name} regression`);
 
     for (const theme of ['light', 'dark']) {
       await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);

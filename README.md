@@ -1,5 +1,10 @@
 # 112 Blackout Forecaster
 
+The optional CARTO basemap requires an application key. Set `window.CASSINI_CARTO_KEY` before the
+map module loads (for example in a deployment-specific script); without it the map retains its data
+layers and shows an offline-basemap notice. Obtain a key and check usage limits at
+https://carto.com/basemaps/apikey/. The key is public in browser requests; restrict it with the provider.
+
 ## Data flow and adapting to another municipality
 
 ```mermaid

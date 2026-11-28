@@ -28,6 +28,10 @@
 :root[data-theme="dark"] { color-scheme: dark; --bg:#171b20; --card:#232a32; --sunken:#313a44; --line:#53606b; --text:#f2f4f5; --muted:#c6cdd2; --primary:#f08c75; --primary-soft:#5c302c; --good:#a2ded1; --good-soft:#204942; --warn:#ffdc8a; --warn-soft:#59451f; --bad:#ffb4a7; --bad-soft:#613630; }
 :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.8); }
 :root[data-theme="dark"] .empty-hint, :root[data-theme="dark"] button.active { color: var(--text); }
+:root[data-theme="dark"] .brand-mark, :root[data-theme="dark"] button.primary,
+:root[data-theme="dark"] .btn-link.primary, :root[data-theme="dark"] #play { color: #171b20; }
+:root[data-theme="light"] { --muted: #594e44; --warn: #7a4d00; }
+:root[data-theme="light"] .empty-hint { color: #8b2d1b; }
 .skip-link { position:absolute; left:-9999px; top:0; background:var(--primary); color:#fff; padding:10px 16px; z-index:3000; }
 .skip-link:focus { position:fixed; left:12px; top:12px; }
 .steps { list-style:none; margin:0; padding:0; }

@@ -112,6 +112,9 @@ def power_segments() -> gpd.GeoDataFrame:
         roads = load_roads_gdf()
         lines = roads[roads["highway"].astype(str).str.contains(
             "tertiary|unclassified|secondary")].copy()
+        if {"u", "v", "key"}.issubset(lines.columns):
+            undirected = lines.apply(lambda row: (frozenset((row.u, row.v)), row.key), axis=1)
+            lines = lines.loc[~undirected.duplicated()].copy()
         lines["vclass"] = "proxy"
         note("power_lines", "INFERRED", "road network used as proxy for MV feeders",
              "OSM power lines missing in this area")

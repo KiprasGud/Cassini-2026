@@ -216,6 +216,11 @@ export function ltPlural(n, one, few, many) {
   return many;
 }
 
+Object.assign(I18N.en, { mapOperators:'Operators', mapStatus:'Status', layerLines:'Power lines at risk', layerMasts:'Phone masts', layerVillages:'Villages', layerRoutes:'Crew routes', layerBlocked:'Blocked roads', layerDamage:'Storm damage (satellite)', layerDepots:'Fire stations', layerBefore:'Satellite before storm', layerAfter:'Satellite after storm', keyboardHint:'Keys: Space play · ←/→ step · P plan · S story' });
+Object.assign(I18N.lt, { mapOperators:'Operatoriai', mapStatus:'Būsena', layerLines:'Rizikingos elektros linijos', layerMasts:'Ryšio bokštai', layerVillages:'Gyvenvietės', layerRoutes:'Ekipažų maršrutai', layerBlocked:'Užblokuoti keliai', layerDamage:'Audros pažeidimai (palydovas)', layerDepots:'Gaisrinės', layerBefore:'Palydovas prieš audrą', layerAfter:'Palydovas po audros', keyboardHint:'Klavišai: tarpas – paleisti · ←/→ žingsnis · P planas · S istorija' });
+I18N.en.basemapKeyMissing = 'Basemap unavailable: CARTO key not configured.';
+I18N.lt.basemapKeyMissing = 'Žemėlapio pagrindas nepasiekiamas: nenustatytas CARTO raktas.';
+
 export function tr(key) {
   return (I18N[state.lang] || I18N.en)[key] || I18N.en[key] || key;
 }

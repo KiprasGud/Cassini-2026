@@ -41,6 +41,10 @@ SEED = 42
 # ERA5 gusts (sweep: -5.0 -> 11.0 %, -4.5 -> 15.1 %); was -4.1 on LHMT station gusts, -5.5 on a simulated
 # uniform 28 m/s. Refit after any input change: python -m blackout.calibrate.
 RISK_INTERCEPT = -4.75
+B_FOREST = 3.0
+B_GUST = 0.20
+B_SOIL = 0.6
+B_ELEV = 0.25
 N_SIMULATIONS = 300
 # Latent-normal shared storm correlation. Kept at zero until calibrated against
 # observed joint failures; set e.g. 0.15 only for explicitly labelled sensitivity runs.

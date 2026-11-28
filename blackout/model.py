@@ -45,7 +45,7 @@ def line_risk(seg, forest, gust, soil, elev_z, s1_damage=None) -> np.ndarray:
     satellite 'confirms' damage - this is the post-event correction step).
     """
     underground = seg["vclass"].eq("UG").values
-    z = config.RISK_INTERCEPT + np.where(underground, 0.0, 3.0 * forest) + 0.20 * (gust - 20.0) + 0.6 * soil + 0.25 * elev_z
+    z = config.RISK_INTERCEPT + np.where(underground, 0.0, config.B_FOREST * forest) + config.B_GUST * (gust - 20.0) + config.B_SOIL * soil + config.B_ELEV * elev_z
     p = 1 / (1 + np.exp(-z))
     p *= seg["vclass"].map(VOLTAGE_FACTOR).fillna(0.8).values
     if s1_damage is not None:
@@ -206,7 +206,7 @@ def _silence_stats(down, covers, T):
         p24[v] = (any_silent & (np.where(first >= 0, T[first], np.inf) <= 24)).mean()
         if len(starts):
             med_start[v] = np.median(starts)
-        exp_hours[v] = silent.sum(1).mean() * config.STEP_H
+        exp_hours[v] = np.trapezoid(silent.astype(float), x=T, axis=1).mean()
         p_any36[v] = silent[:, T <= 36].any(1).mean()
     return p_series, p12, p24, med_start, exp_hours, p_any36
 
@@ -265,7 +265,7 @@ def headline_intervals(villages, covers, down, down_plan, T):
             "note": "Conditional on fixed model parameters; per-run peaks are not the peak of the mean series.",
             "peak_no_plan": quantiles(baseline.max(axis=1)),
             "peak_plan": quantiles(planned.max(axis=1)),
-            "people_hours_avoided_0_36": quantiles((baseline - planned).sum(axis=1)),
+            "people_hours_avoided_0_36": quantiles(np.trapezoid(baseline - planned, dx=1, axis=1)),
             "people_kept_connected": quantiles(kept)}
 
 

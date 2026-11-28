@@ -26,6 +26,39 @@ def test_calibration_baseline_matches_pipeline(tiny_area):
     assert round(result["peak_plan"]) == meta["peak_people_without_112"]["plan"]
 
 
+def test_calibration_applies_and_reports_all_c06_parameters(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run_pipeline.config, "PROCESSED", tmp_path)
+    for key in ("B_FOREST", "B_GUST", "B_SOIL", "B_ELEV", "RESTORE_MEDIAN_H"):
+        monkeypatch.setattr(run_pipeline.config, key, 1.0)
+    params = {key: 2.0 for key in ("B_FOREST", "B_GUST", "B_SOIL", "B_ELEV", "RESTORE_MEDIAN_H")}
+    (tmp_path / "calibration.json").write_text(json.dumps({"params": params}), encoding="utf-8")
+    run_pipeline.apply_calibration()
+    assert all(getattr(run_pipeline.config, key) == 2.0 for key in params)
+    output = capsys.readouterr().out
+    assert all(key in output for key in params)
+    from blackout.sources import PROVENANCE
+    assert all(key in PROVENANCE["calibration"]["detail"] for key in params)
+
+
+def test_road_proxy_ignores_reverse_direction(monkeypatch):
+    from shapely.geometry import LineString
+    from blackout import sources
+    roads = gpd.GeoDataFrame({"u": [1, 2], "v": [2, 1], "key": [0, 0], "highway": ["tertiary", "tertiary"]},
+        geometry=[LineString([(0, 0), (1000, 0)]), LineString([(1000, 0), (0, 0)])], crs=run_pipeline.config.METRIC_CRS)
+    monkeypatch.setattr(sources, "_osm", lambda name: None)
+    monkeypatch.setattr(sources, "load_roads_gdf", lambda: roads)
+    seg = sources.power_segments()
+    assert len(seg) == 1 and seg.vclass.tolist() == ["proxy"]
+
+
+def test_onset_provenance_reports_model_time(tiny_area, monkeypatch, capsys):
+    from blackout import environment, sources
+    monkeypatch.setattr(environment, "storm_onset_utc", lambda: "2026-08-22T01:00:00")
+    run_pipeline.build_model_state()
+    assert "WARNING: model T+0" in capsys.readouterr().out
+    assert run_pipeline.config.STORM_START_UTC in sources.PROVENANCE["storm_time_used"]["detail"]
+
+
 def test_node_battery_applies_only_to_nearest_mast(monkeypatch):
     import node
     from shapely.geometry import Point

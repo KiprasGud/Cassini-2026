@@ -144,7 +144,7 @@ def headline(vill, covers, down, down_plan, T) -> dict:
     with_plan = (p_plan * pop[:, None]).sum(0)
     return {"peak_no_plan": float(no_plan.max()), "peak_plan": float(with_plan.max()),
             "peak_hour_no_plan": int(no_plan.argmax()), "peak_hour_plan": int(with_plan.argmax()),
-            "people_hours_avoided_0_36": float((no_plan - with_plan).sum()),
+            "people_hours_avoided_0_36": float(np.trapezoid(no_plan - with_plan, dx=1)),
             "people_kept_connected": float((pop * (any_np - any_p)).sum()),
             "series_no_plan": no_plan.round(1).tolist(), "series_plan": with_plan.round(1).tolist()}
 

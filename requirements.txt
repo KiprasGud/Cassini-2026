@@ -9,6 +9,16 @@ osmnx==2.2.0
 scipy==1.18.1
 requests==2.34.2
 python-dotenv==1.2.4
+# OSNMAlib runtime (the upstream checkout is pinned in osnma/run_osnma.py)
+bitstring==4.3.1
+ecdsa==0.19.1
+reedsolo==1.7.0
+wrapt==1.17.3
+six==1.17.0
+pycryptodome==3.23.0
+protobuf==6.31.1
+pyserial==3.5
+ntplib==0.4.0
 # satellite downloads
 sentinelhub==3.12.1
 cdsapi==0.7.7

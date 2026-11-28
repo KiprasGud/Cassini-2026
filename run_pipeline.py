@@ -19,6 +19,8 @@ from blackout import sources as src
 from blackout import model, dispatch, alerts, s1_change
 
 PLAN_PARAM_KEYS = {"RISK_INTERCEPT": "RISK_INTERCEPT", "MOBILISE_H": "MOBILISE_H",
+                   "B_FOREST": "B_FOREST", "B_GUST": "B_GUST", "B_SOIL": "B_SOIL",
+                   "B_ELEV": "B_ELEV", "RESTORE_MEDIAN_H": "RESTORE_MEDIAN_H",
                    "TRAVEL_MULT": "PLAN_TRAVEL_MULT", "GEN_FAIL": "PLAN_GEN_FAIL",
                    "REFUEL": "PLAN_REFUEL", "FUEL_H": "PLAN_FUEL_H"}
 
@@ -30,12 +32,14 @@ def apply_calibration():
         return None
     cal = json.loads(f.read_text(encoding="utf-8"))
     params = cal.get("params", {})
+    overrides = []
     for k, attr in PLAN_PARAM_KEYS.items():
         if k in params:
+            overrides.append(f"{k}: {getattr(config, attr)} -> {params[k]}")
             setattr(config, attr, params[k])
     dispatch.MOBILISE_H = config.MOBILISE_H
     src.note("calibration", "INFERRED", "WP06 calibration.json applied",
-             ", ".join(f"{k}={params[k]}" for k in PLAN_PARAM_KEYS if k in params))
+             "; ".join(overrides))
     return cal
 
 
@@ -137,7 +141,12 @@ def build_model_state():
     else:
         gust, onset = src.wind(seg)
         soil = src.soil_wetness(seg)
-    environment.storm_onset_utc()  # registers the storm_onset provenance row (LHMT / ERA5)
+    observed_onset = environment.storm_onset_utc()
+    if observed_onset is not None:
+        difference = abs((pd.to_datetime(observed_onset, utc=True) - pd.to_datetime(config.STORM_START_UTC, utc=True)).total_seconds()) / 3600
+        if difference >= 1:
+            print(f"WARNING: model T+0 {config.STORM_START_UTC} differs from observed onset {observed_onset} by {difference:g} h")
+    src.note("storm_time_used", "INFERRED", "configured model T+0", f"{config.STORM_START_UTC} UTC; observed onset: {observed_onset or 'unavailable'}")
     elev = src.elevation_z(seg)
 
     ch = s1_change.change_raster()
@@ -298,7 +307,7 @@ def main():
         "expected_people_without_112_plan": [int(round(x)) for x in with_plan],
         "peak_people_without_112": {"no_plan": int(round(no_plan.max())),
                                     "plan": int(round(with_plan.max()))},
-        "people_hours_avoided_0_36": int(round((no_plan - with_plan).sum())),
+        "people_hours_avoided_0_36": int(round(np.trapezoid(no_plan - with_plan, dx=1))),
         "people_kept_connected": int(round((pop * (any_np - any_p)).sum())),
         "headline_intervals": model.headline_intervals(vill, covers, down, down_plan, T),
         "villages": int(len(vill)), "masts": int(len(masts)), "line_segments": int(len(seg)),

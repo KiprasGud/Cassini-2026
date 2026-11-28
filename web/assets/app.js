@@ -2,7 +2,8 @@
 import { state, maxHour } from './state.js';
 import { status, getData, renderStatus, finishLoading, REQUIRED } from './status.js';
 import { tr, setText } from './i18n.js';
-import { map, buildLayers, addLegend, renderLegend } from './map.js';
+import { map, buildLayers, addLegend, renderLegend, rebuildLayerControl } from './map.js';
+import { dataCredits } from './credits.js';
 import { renderTimelineChart } from './chart.js';
 import { renderDispatch, renderCrewStat } from './dispatch.js';
 import { renderNodesLayer, renderSpaceChips, toggleLiveNodes } from './nodes.js';
@@ -47,6 +48,8 @@ function applyLang() {
   updateFooter();
   renderSpaceChips();
   renderLegend();
+  rebuildLayerControl();
+  document.querySelector('.kbd-hint').textContent = tr('keyboardHint');
   if (D.meta) {
     renderPlanBox(D.meta);
     renderTimelineChart();
@@ -59,12 +62,7 @@ function applyLang() {
 }
 
 function updateFooter() {
-  const { D } = state;
-  const hasOcid = D.masts && D.masts.features.some(
-    (f) => ['opencellid', 'merged'].includes(String(f.properties.source || '').toLowerCase()),
-  );
-  document.getElementById('footerText').textContent =
-    tr('footerBase') + (hasOcid ? ' ' + tr('footerOcid') : '');
+  document.getElementById('footerText').textContent = dataCredits(state.D.meta);
 }
 
 function wireControls() {
