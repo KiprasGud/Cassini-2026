@@ -365,3 +365,17 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); height:
 .leaflet-control-layers-list label span span { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .leaflet-control-layers-selector, .leaflet-control-layers-selector::after { transition: none; } }
 .leaflet-control-layers-list { max-height: min(340px, 55vh); overflow-y: auto; }
+
+/* loading / error / empty states (issue #60) */
+.map-loading { position: absolute; inset: 0; z-index: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(250, 246, 240, .85); color: var(--text); font-weight: 500; }
+.map-loading[hidden] { display: none; }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--primary); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+.status-banner { margin: 12px 0 0; width: 100%; box-sizing: border-box; align-self: stretch; padding: 12px 16px; border-radius: var(--r-md); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; border: 1px solid var(--line); }
+.status-banner[hidden] { display: none; }
+.status-banner p { margin: 0; flex-basis: 100%; }
+.status-banner.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.status-banner.fatal { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+.status-actions { display: flex; gap: 8px; margin-left: auto; }
+.rank-empty { padding: 16px; text-align: center; color: var(--muted, #6E645A); font-size: 14px; }

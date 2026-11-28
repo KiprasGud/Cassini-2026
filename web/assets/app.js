@@ -25,6 +25,14 @@ const I18N = {
     mapSub: 'Each dot is a village. Colour shows the chance it has no 112 at the chosen hour.',
     playBtn: '▶ Play storm', pauseBtn: '⏸ Pause',
     emptyHint: 'Press play to simulate the storm.',
+    loadingMsg: 'Loading forecast…',
+    fatalTitle: 'Forecast data could not be loaded',
+    fatalHint: 'Run python run_pipeline.py, then reload this page.',
+    optTitle: 'Some optional layers are not shown',
+    retry: 'Retry', dismiss: 'Dismiss',
+    reasonMissing: 'file missing', reasonInvalid: 'not valid JSON', reasonNet: 'network error',
+    rankEmpty: 'No village is likely to lose 112 in this scenario.',
+    rankNoMatch: 'No village matches your search.',
     chartTitle: 'How many people lose 112 over time',
     tabVillages: 'Villages', tabCrews: 'Crews', tabData: 'Data', navMap: 'Map',
     rankSub: 'Sorted by how soon they are likely to lose 112. Tap one to zoom in and see its warning.',
@@ -90,6 +98,14 @@ const I18N = {
     mapSub: 'Kiekvienas taškas – gyvenvietė. Spalva rodo tikimybę likti be 112 pasirinktu metu.',
     playBtn: '▶ Paleisti audrą', pauseBtn: '⏸ Pauzė',
     emptyHint: 'Paspauskite „Paleisti“, kad pamatytumėte audros eigą.',
+    loadingMsg: 'Kraunama prognozė…',
+    fatalTitle: 'Nepavyko įkelti prognozės duomenų',
+    fatalHint: 'Paleiskite python run_pipeline.py ir iš naujo įkelkite puslapį.',
+    optTitle: 'Kai kurie papildomi sluoksniai nerodomi',
+    retry: 'Bandyti dar kartą', dismiss: 'Uždaryti',
+    reasonMissing: 'failo nėra', reasonInvalid: 'netinkamas JSON', reasonNet: 'tinklo klaida',
+    rankEmpty: 'Šiame scenarijuje nė viena gyvenvietė greičiausiai neprarastų 112.',
+    rankNoMatch: 'Nėra gyvenvietės pagal paieškos žodį.',
     chartTitle: 'Kiek žmonių praranda 112 laikui bėgant',
     tabVillages: 'Gyvenvietės', tabCrews: 'Ekipažai', tabData: 'Duomenys', navMap: 'Žemėlapis',
     rankSub: 'Rikiuota pagal tai, kaip greitai prarasite 112. Paspauskite, kad priartintumėte.',
@@ -153,6 +169,62 @@ const getJson = async (url) => {
     return null;
   }
 };
+
+/* Data files that are normally absent (written only when a live node ran): a 404 is not worth a banner. */
+const QUIET_WHEN_MISSING = new Set(['nodes.json']);
+const REQUIRED_FILES = ['meta.json', 'villages.geojson', 'masts.geojson'];
+let loadIssues = [];
+const getData = async (file) => {
+  const issue = (reason) => { loadIssues.push({ file, reason }); return null; };
+  try {
+    const r = await fetch('data/' + file, { cache: 'no-store' });
+    if (r.status === 404) return QUIET_WHEN_MISSING.has(file) ? null : issue('Missing');
+    if (!r.ok) return issue('Net');
+    try { return await r.json(); } catch { return issue('Invalid'); }
+  } catch {
+    return issue('Net');
+  }
+};
+
+let statusDismissed = false;
+let fatalError = false;
+function renderStatus() {
+  const box = document.getElementById('statusBanner');
+  if (!box) return;
+  const loading = document.getElementById('mapLoading');
+  if (loading) loading.querySelector('span').textContent = tr('loadingMsg');
+  const mk = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const failed = loadIssues.map((i) => `${i.file} (${tr('reason' + i.reason)})`).join(', ');
+  box.replaceChildren();
+  if (fatalError) {
+    box.className = 'status-banner fatal';
+    box.append(mk('b', '', tr('fatalTitle')), mk('p', 'sub', failed || ''), mk('p', 'sub', tr('fatalHint')));
+  } else if (loadIssues.length && !statusDismissed) {
+    box.className = 'status-banner warn';
+    box.append(mk('b', '', tr('optTitle')), mk('p', 'sub', failed));
+  } else {
+    box.hidden = true;
+    return;
+  }
+  const actions = mk('div', 'status-actions');
+  const retry = mk('button', '', tr('retry'));
+  retry.type = 'button';
+  retry.addEventListener('click', () => window.location.reload());
+  actions.append(retry);
+  if (!fatalError) {
+    const dis = mk('button', '', tr('dismiss'));
+    dis.type = 'button';
+    dis.addEventListener('click', () => { statusDismissed = true; renderStatus(); });
+    actions.append(dis);
+  }
+  box.append(actions);
+  box.hidden = false;
+}
 
 /* ---------- map icons (see Figma "Map icons & Report") ---------- */
 const MAST_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect class="ring" x="2" y="2" width="36" height="36" rx="11"/>'
@@ -229,6 +301,7 @@ function applyLang() {
   [['villages', 'tabVillages'], ['crews', 'tabCrews'], ['data', 'tabData']].forEach(([k, kk]) => {
     document.querySelector(`#bottomnav [data-nav="${k}"]`).textContent = tr(kk);
   });
+  renderStatus();
   updateFooter();
   renderSpaceChips();
   renderLegend();
@@ -406,7 +479,13 @@ function setT(nt) {
   const q = normText(villageQuery.trim());
   const pool = q ? vs.filter((p) => normText(p.name).includes(q)) : vs.filter((p) => p.p_silent_24h > 0.05);
   const rank = pool.sort((a, b) => b.priority - a.priority || b.population - a.population).slice(0, 12);
-  document.getElementById('rank').innerHTML = rank.map((p) => (
+  const rankEl = document.getElementById('rank');
+  if (!rank.length) {
+    const empty = document.createElement('div');
+    empty.className = 'rank-empty';
+    empty.textContent = tr(q ? 'rankNoMatch' : 'rankEmpty');
+    rankEl.replaceChildren(empty);
+  } else rankEl.innerHTML = rank.map((p) => (
     `<button type="button" class="v-row" data-id="${p.village_id}">
       <span class="risk-bar" style="background:${ramp(p.p_silent_24h)}"></span>
       <span class="v-main"><b>${p.name}${p.vulnerability > 1 ? `<span class="care">${tr('careTag')}</span>` : ''}</b>
@@ -590,7 +669,7 @@ function toggleLiveNodes() {
   liveTimer = setInterval(poll, 2500);
 }
 
-(async () => {
+async function init() {
   [D.meta, D.villages, D.masts, D.lines, D.routes, D.depots, D.blocked, D.s1, D.alerts, D.osnmaTrack, D.nodes] = await Promise.all([
     'meta.json',
     'villages.geojson',
@@ -603,10 +682,15 @@ function toggleLiveNodes() {
     'alerts.json',
     'osnma_track.geojson',
     'nodes.json',
-  ].map((f) => getJson('data/' + f)));
+  ].map(getData));
 
   if (!D.meta || !D.villages || !D.masts) {
-    document.getElementById('scenario').textContent = 'No data yet - run python run_pipeline.py';
+    fatalError = true;
+    // a required file that was empty (not missing) still needs a line in the list
+    for (const f of REQUIRED_FILES) {
+      if (!loadIssues.some((i) => i.file === f) && !D[{ 'meta.json': 'meta', 'villages.geojson': 'villages', 'masts.geojson': 'masts' }[f]]) loadIssues.push({ file: f, reason: 'Invalid' });
+    }
+    document.getElementById('scenario').textContent = '–';
     return;
   }
 
@@ -858,4 +942,14 @@ function toggleLiveNodes() {
   applyLang();
   setT(0);
   requestAnimationFrame(() => map.invalidateSize());
-})();
+}
+
+init().catch((err) => {
+  console.error(err);
+  fatalError = true;
+  if (!loadIssues.length) loadIssues.push({ file: 'data/*', reason: 'Invalid' });
+}).finally(() => {
+  const loading = document.getElementById('mapLoading');
+  if (loading) loading.hidden = true;
+  renderStatus();
+});
