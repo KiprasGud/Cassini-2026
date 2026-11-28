@@ -2,15 +2,16 @@
 
 ## 1. Line failure risk (per ~1 km segment)
 ```
-z = RISK_INTERCEPT (−5.5) + 3.0·forest + 0.20·(gust − 20 m/s) + 0.6·soil_wetness + 0.25·elevation_z
+z = RISK_INTERCEPT (−4.1) + 3.0·forest + 0.20·(gust − 20 m/s) + 0.6·soil_wetness + 0.25·elevation_z
 p_fail = sigmoid(z) × voltage_factor × length_factor
 ```
 - `forest`: share of the 30 m corridor that is forest (CLMS Tree Cover Density; OSM forest as fallback).
 - `gust`: ERA5 peak 10 m gust at the segment; the hour of the peak is the failure onset.
 - `voltage_factor`: LV/MV 1.0, MV 0.9, HV 0.25, EHV 0.1 — transmission corridors are wide and cleared.
 - Slopes are set by judgement; the intercept is calibrated so the peak expected share of masts off air is
-  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations, [LRT](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)). Intercept −6 → 9 %,
-  −5 → 17 %, −4.5 → 23 %. **Next: backtest per municipality on ESO outage records.**
+  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations, [LRT](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)). On the LHMT station-gust field
+  (below): intercept −4.5 → 9.8 %, **−4.1 → ≈13 %**, −4.0 → 14.0 %, −3.5 → 19.4 % (`python -m blackout.calibrate`).
+  It was −5.5 while the wind was a simulated uniform 28 m/s. **Next: backtest per municipality on ESO outage records.**
 - Post-storm correction: if Sentinel-1 shows > 3 dB change along > 30 % of a segment, p_fail ≥ 0.8.
   Change is **forest-masked VV drops only**: log-ratio(post/pre, 3×3 mean) < −3 dB on a rasterized OSM
   forest pixel. Windthrow removes canopy volume scattering, so VV falls; in late August harvested fields
@@ -44,9 +45,11 @@ A **village is without 112** when *every* mast covering it — any operator — 
 Outputs per village: P(no 112) per hour, P(within 12 h / 24 h), median start hour, expected hours without
 112 (over the whole 0–48 h horizon). Priority = population × vulnerability (×2 near care homes/hospitals) ×
 P(24 h) ÷ start hour. Storm onset T+0 = 22 Aug 2026 10:00 UTC, the first hour the Varėna AMS station gust
-reached 15 m/s (LHMT, WP02). Until ERA5 is downloaded the gust is a **uniform simulated 28 m/s** — well
-above the 18.3 m/s maximum observed at Varėna AMS — so the line-risk intercept (calibrated against the
-national ~13 % of masts off air) must be re-fitted on ERA5 gusts.
+reached 15 m/s (LHMT, WP02). Until ERA5 is downloaded, the gust per segment is **interpolated from the
+LHMT stations that reported gusts** (inverse-distance weighting of each station's peak: Kaunas 25.9, Lazdijai
+24.3, Vilnius 21.2, Varėna 18.3 m/s → 18–24 m/s across the district) and the onset hour from each station's
+peak hour. These are real measurements but only four point stations, so the layer is PARTIAL; the uniform
+28 m/s fallback is used only if the station file is missing. Re-fit the intercept when ERA5 lands.
 
 Population per village: every Copernicus GHSL 2025 cell inside the municipality is assigned to its single
 nearest village point (≤ 3 km; farther cells are not counted, ~30 people), so neighbours never share people.
