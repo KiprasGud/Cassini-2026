@@ -92,15 +92,9 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
     return T, down, masts
 
 
-def village_silence(villages, masts, down, T, facilities=None):
-    """A village loses 112 when every mast (any operator) covering it is off air.
-    (In the EU a 112 call can use any operator's network, so redundancy across operators counts.)"""
-    vxy = np.c_[villages.geometry.x, villages.geometry.y]
-    mxy = np.c_[masts.geometry.x, masts.geometry.y]
-    dist = np.sqrt(((vxy[:, None, :] - mxy[None, :, :]) ** 2).sum(-1))
-    covers = dist <= masts["coverage_m"].values[None, :]
-
-    V = len(villages)
+def _silence_stats(down, covers, T):
+    """Per-village silence statistics from a mast_down array (n_masts, n_sims, n_steps)."""
+    V = covers.shape[0]
     hours = np.arange(0, 37)  # hourly series for the web slider
     hour_idx = np.searchsorted(T, hours)
     p_series = np.zeros((V, len(hours)))
@@ -108,7 +102,7 @@ def village_silence(villages, masts, down, T, facilities=None):
     p24 = np.zeros(V)
     med_start = np.full(V, np.nan)
     exp_hours = np.zeros(V)
-    n_cov = covers.sum(1)
+    p_any36 = np.zeros(V)  # P(silent at any step within 0..36 h) - basis of the plan headline
     for v in range(V):
         ms = np.where(covers[v])[0]
         if len(ms) == 0:
@@ -123,6 +117,47 @@ def village_silence(villages, masts, down, T, facilities=None):
         if len(starts):
             med_start[v] = np.median(starts)
         exp_hours[v] = silent.sum(1).mean() * config.STEP_H
+        p_any36[v] = silent[:, T <= 36].any(1).mean()
+    return p_series, p12, p24, med_start, exp_hours, p_any36
+
+
+def apply_plan(down, T, masts, routes):
+    """Mast-down array with the dispatch plan applied.
+
+    A served mast stays on air from the crew's arrival (arrive_h, set-up included) to the end of the
+    horizon: generator until grid restoration, grid after it. Assumption: fuel lasts the horizon.
+    Arriving before the battery runs out prevents the outage; arriving late shortens it.
+    """
+    down_plan = down.copy()
+    if routes is None or not len(routes):
+        return down_plan
+    pos = {mid: i for i, mid in enumerate(masts["mast_id"])}
+    for mid, arrive in zip(routes["mast_id"], routes["arrive_h"]):
+        down_plan[pos[mid]][:, T >= arrive] = False
+    return down_plan
+
+
+def plan_effect(villages, covers, down, down_plan, T):
+    """Village silence with vs without the plan; the plan can only remove silence."""
+    ps, _, _, _, _, any0 = _silence_stats(down, covers, T)
+    pp, _, p24p, _, _, any1 = _silence_stats(down_plan, covers, T)
+    pop = villages["population"].values
+    assert (pp <= ps + 1e-9).all() and (any1 <= any0 + 1e-9).all()
+    assert ((pp * pop[:, None]).sum(0) <= (ps * pop[:, None]).sum(0) + 1e-6).all()
+    return pp, p24p, any0, any1
+
+
+def village_silence(villages, masts, down, T, facilities=None):
+    """A village loses 112 when every mast (any operator) covering it is off air.
+    (In the EU a 112 call can use any operator's network, so redundancy across operators counts.)"""
+    vxy = np.c_[villages.geometry.x, villages.geometry.y]
+    mxy = np.c_[masts.geometry.x, masts.geometry.y]
+    dist = np.sqrt(((vxy[:, None, :] - mxy[None, :, :]) ** 2).sum(-1))
+    covers = dist <= masts["coverage_m"].values[None, :]
+
+    V = len(villages)
+    n_cov = covers.sum(1)
+    p_series, p12, p24, med_start, exp_hours, _ = _silence_stats(down, covers, T)
 
     vul = np.ones(V)
     if facilities is not None and len(facilities):

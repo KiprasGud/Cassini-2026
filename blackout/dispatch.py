@@ -25,17 +25,20 @@ BLOCK_CLASSES = ("unclassified", "track", "service", "residential", "tertiary")
 
 def blocked_edges(G, seg, p_seg, forest_gdf, s1_change=None):
     """Edges assumed impassable. With Sentinel-1: roads whose pixels changed > 3 dB.
-    Without: forest roads running next to high-risk line segments (model inference)."""
+    Without: forest roads running next to high-risk line segments (model inference).
+    The S1 rule is forest-masked: > 30 % of the road's samples have a forest VV drop > 3 dB within
+    1 pixel (3x3), and >= 50 % of its samples are within 1 pixel of forest (it is a forest road)."""
     import osmnx as ox
     edges = ox.graph_to_gdfs(G, nodes=False)
     hw = edges["highway"].astype(str)
     cand = edges[hw.str.contains("|".join(BLOCK_CLASSES))].copy()
     if s1_change is not None:
-        from blackout.s1_change import fraction_changed
-        frac = fraction_changed(cand, s1_change)
-        blocked = cand[frac > 0.3]
+        from blackout.s1_change import road_fractions
+        adj, forest_adj = road_fractions(cand, s1_change)
+        blocked = cand[(adj > 0.3) & (forest_adj >= 0.5)]
         note("road_blockage", "INFERRED", "Sentinel-1 change along forest roads",
-             f"{len(blocked)} road segments blocked")
+             f"forest-masked S1 VV drop > 3 dB next to forest roads: {len(blocked)} road segments "
+             "blocked (~70 m pixels; not field-validated)")
     else:
         risky = seg[p_seg > 0.15]
         if len(risky) == 0 or forest_gdf is None:

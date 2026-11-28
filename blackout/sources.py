@@ -317,39 +317,59 @@ def villages() -> gpd.GeoDataFrame:
     pop = pd.to_numeric(p.get("population"), errors="coerce") if "population" in p else None
     ghsl = sorted((config.RAW / "ghsl").glob("*.tif")) if (config.RAW / "ghsl").exists() else []
     if ghsl:
-        est = _ghsl_population(ghsl, p.geometry)
-        note("population", "REAL", "Copernicus GHSL population grid (sum within 800 m)")
+        est, info = _ghsl_population(ghsl, p.geometry, area.union_all() if area is not None else None)
+        note("population", "REAL",
+             f"Copernicus GHSL population grid (each cell to nearest village within {info['max_d']:.0f} m)",
+             f"{info['assigned']:.0f} people assigned, {info['outside']:.0f} in cells farther than "
+             f"{info['max_d']:.0f} m from any village not counted; OSM population tag only where GHSL gives 0")
     else:
         est = p["place"].map(config.PLACE_POP_DEFAULT).astype(float).values
         note("population", "PARTIAL", "OSM population tag, else typical size per place type",
              "add GHSL raster to data/raw/ghsl/")
     if pop is not None:
-        est = np.where(pop.notna(), pop, est)
+        if ghsl:
+            # GHSL is the primary source (one consistent, recent grid, no double counting); OSM population
+            # tags (older census, e.g. Varena town 9240) only fill villages that got no GHSL cells.
+            est = np.where((est <= 0) & pop.notna(), pop, est)
+        else:
+            est = np.where(pop.notna(), pop, est)
     p["population"] = np.maximum(np.nan_to_num(est, nan=10), 1).round().astype(int)
     p["village_id"] = [f"V{i:03d}" for i in range(len(p))]
     return p[["village_id", "name", "place", "population", "geometry"]]
 
 
-def _ghsl_population(paths, pts: gpd.GeoSeries, radius=800.0) -> np.ndarray:
+def _ghsl_population(paths, pts: gpd.GeoSeries, area=None, max_d=3000.0) -> tuple[np.ndarray, dict]:
+    """Assign every GHSL cell to its single nearest village (no double counting between neighbours).
+
+    Cells are only counted if their centre lies inside the study area (when known) and within max_d
+    of a village point; the rest is reported as unassigned.
+    """
     import rasterio
-    from rasterio.windows import from_bounds
-    out = np.full(len(pts), np.nan)
+    from scipy.spatial import cKDTree
+    out = np.zeros(len(pts))
+    tree = cKDTree(np.c_[pts.x.values, pts.y.values])
+    assigned = outside = 0.0
     for path in paths:
         with rasterio.open(path) as src:
-            local = pts.to_crs(src.crs)
-            geographic = src.crs.is_geographic
-            for i, pt in enumerate(local):
-                if not np.isnan(out[i]):
-                    continue
-                r = radius / 111_000 if geographic else radius
-                l, b, rr, t = src.bounds
-                if not (l <= pt.x <= rr and b <= pt.y <= t):
-                    continue
-                win = from_bounds(pt.x - r, pt.y - r, pt.x + r, pt.y + r, src.transform)
-                arr = src.read(1, window=win, boundless=True, fill_value=0).astype(float)
-                arr[arr < 0] = 0
-                out[i] = arr.sum()
-    return out
+            arr = src.read(1).astype(float)
+            if src.nodata is not None:
+                arr[arr == src.nodata] = 0
+            arr[~np.isfinite(arr) | (arr < 0)] = 0
+            rows, cols = np.nonzero(arr)
+            if not len(rows):
+                continue
+            xs, ys = rasterio.transform.xy(src.transform, rows, cols)
+            cells = gpd.GeoSeries(gpd.points_from_xy(xs, ys), crs=src.crs).to_crs(config.METRIC_CRS)
+        vals = arr[rows, cols]
+        if area is not None:
+            keep = cells.within(area).values
+            cells, vals = cells[keep], vals[keep]
+        d, idx = tree.query(np.c_[cells.x.values, cells.y.values])
+        ok = d <= max_d
+        np.add.at(out, idx[ok], vals[ok])
+        assigned += vals[ok].sum()
+        outside += vals[~ok].sum()
+    return out, {"assigned": assigned, "outside": outside, "max_d": max_d}
 
 
 def facilities() -> gpd.GeoDataFrame | None:

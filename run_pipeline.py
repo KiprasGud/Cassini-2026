@@ -74,6 +74,18 @@ def main():
     else:
         src.note("depots", "REAL", "OpenStreetMap fire stations as crew depots")
     routes, crews = dispatch.dispatch(G, masts, vill, covers, depots, block)
+
+    # Plan effect: re-run the village forecast with generators powering the served masts
+    down_plan = model.apply_plan(down, T, masts, routes)
+    p_plan, p24_plan, any_np, any_p = model.plan_effect(vill, covers, down, down_plan, T)
+    vill["p_series_plan"] = [list(np.round(x, 2)) for x in p_plan]
+    vill["p_silent_24h_plan"] = p24_plan.round(3)
+    masts["p_down_series_plan"] = [list(np.round(down_plan[m][:, np.searchsorted(T, hours)].mean(0), 2))
+                                   for m in range(len(masts))]
+    n_late = int((~routes["on_time"].astype(bool)).sum()) if len(routes) else 0
+    src.note("dispatch_effect", "INFERRED",
+             "model re-run with generators powering served masts from crew arrival",
+             f"{len(routes)} masts served ({n_late} after battery deadline); fuel assumed to last 36 h")
     alert_list = alerts.build_alerts(vill, fac)
     src.note("ewss_alerts", "SIMULATED", "CAMF-like JSON (EWSS not operational)",
              f"{len(alert_list)} village alerts")
@@ -81,11 +93,12 @@ def main():
     print("Export:")
     to_web(seg[seg.p_fail >= 0.02], "lines", ["seg_id", "vclass", "p_fail", "forest", "gust", "onset_h"])
     to_web(masts, "masts", ["mast_id", "operator", "coverage_m", "battery_h", "p_grid_loss",
-                            "p_silent_any", "deadline_h", "feeder_mapped", "p_down_series"])
+                            "p_silent_any", "deadline_h", "feeder_mapped", "p_down_series",
+                            "p_down_series_plan"])
     to_web(vill, "villages", ["village_id", "name", "place", "population", "n_masts_covering",
                               "baseline_no_coverage", "p_silent_12h", "p_silent_24h",
                               "median_silent_start_h", "expected_silent_h", "vulnerability",
-                              "priority", "p_series"])
+                              "priority", "p_series", "p_series_plan", "p_silent_24h_plan"])
     if len(routes):
         to_web(routes, "routes", ["crew", "depot", "seq", "mast_id", "operator", "depart_h",
                                   "arrive_h", "deadline_h", "on_time", "people_value", "osnma"])
@@ -94,22 +107,33 @@ def main():
         import osmnx as ox
         e = ox.graph_to_gdfs(G, nodes=False).loc[block].reset_index()[["geometry"]]
         to_web(e.assign(blocked=True), "blocked_roads", ["blocked"])
+    s1_images = None
     if ch is not None:
         to_web(s1_change.changed_points(ch).to_crs(config.METRIC_CRS).assign(c=1), "s1_change", ["c"])
+        s1_images = s1_change.render_pngs(config.WEB_DATA, config.BBOX)
     (config.WEB_DATA / "alerts.json").write_text(json.dumps(alert_list, ensure_ascii=False, indent=1),
                                                  encoding="utf-8")
 
     pop = vill["population"].values
     series = np.array(vill["p_series"].tolist())
+    no_plan = (series * pop[:, None]).sum(0)
+    with_plan = (p_plan * pop[:, None]).sum(0)
     meta = {
         "area": config.AREA_NAME, "bbox": config.BBOX, "storm": config.STORM_NAME,
         "storm_start_utc": config.STORM_START_UTC, "simulations": config.N_SIMULATIONS,
         "hours": list(range(37)),
-        "expected_people_without_112": [int(round(x)) for x in (series * pop[:, None]).sum(0)],
+        "expected_people_without_112": [int(round(x)) for x in no_plan],
+        # with the dispatch plan applied (model output, see docs/MODEL.md "4b. Plan effect")
+        "expected_people_without_112_plan": [int(round(x)) for x in with_plan],
+        "peak_people_without_112": {"no_plan": int(round(no_plan.max())),
+                                    "plan": int(round(with_plan.max()))},
+        "people_hours_avoided_0_36": int(round((no_plan - with_plan).sum())),
+        "people_kept_connected": int(round((pop * (any_np - any_p)).sum())),
         "villages": int(len(vill)), "masts": int(len(masts)), "line_segments": int(len(seg)),
         "people_in_area_model": int(pop.sum()),
         "baseline_no_coverage_villages": int(vill["baseline_no_coverage"].sum()),
         "crews": [{k: c[k] for k in ("crew", "depot", "osnma")} for c in crews],
+        "s1_images": s1_images,
         "provenance": src.PROVENANCE,
         "generated_utc": pd.Timestamp.utcnow().isoformat(),
     }
@@ -117,6 +141,9 @@ def main():
                                                encoding="utf-8")
     print(f"Done in {time.time() - t0:.0f} s. Peak expected people without 112: "
           f"{max(meta['expected_people_without_112'])}")
+    print(f"With the dispatch plan: peak {meta['peak_people_without_112']['plan']}, "
+          f"{meta['people_hours_avoided_0_36']} people-hours without 112 avoided (0-36 h), "
+          f"{meta['people_kept_connected']} people kept connected")
     print("Open the map:  python -m http.server 8000 --directory web   ->  http://localhost:8000")
 
 

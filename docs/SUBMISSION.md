@@ -34,7 +34,7 @@ batteries die, a ranked list of who goes silent first, and a crew dispatch plan.
 | Copernicus | Copernicus DEM GLO-30 | terrain exposure |
 | Copernicus | GHSL population grid (Copernicus EMS) | people per village |
 | Copernicus | ERA5 / ERA5-Land; CLMS Tree Cover Density | storm gusts, soil wetness; forest along lines (where downloaded) |
-| Galileo | OSNMA (operational since 24 July 2025) | authenticated crew positions — real, via OSNMAlib on recorded data |
+| Galileo | OSNMA (operational since 24 July 2025) | authenticated crew positions — integration via OSNMAlib built; trust flags in the demo are simulated until a recorded Galileo log is processed |
 | Galileo | EWSS + CAMF message format | satellite warning when masts are down — simulated (service not yet operational) |
 
 APIs/tools: Copernicus Data Space Ecosystem (Copernicus Browser, catalogue OData API, Sentinel Hub), CDS API,
@@ -53,7 +53,8 @@ OSNMAlib, OpenStreetMap/osmnx, GeoPandas, Leaflet. _Hardware (if lent): Teltonik
 - **Scale:** the same storm → grid → telecom failure chain exists in Latvia, Estonia, Finland, Poland and Sweden.
 
 ## What is real and what is simulated (we label every layer in the app)
-Real: Sentinel-1 change, DEM, population, OSM grid/roads/settlements, OSNMA verification on recorded data.
+Real: Sentinel-1 change, DEM, population, OSM grid/roads/settlements.
 Partial: power lines and mast sites (OSM / crowdsourced) — exact data belongs to operators and ESO.
-Simulated: battery autonomy (from the published 2–12 h range) and EWSS delivery.
+Simulated: battery autonomy (from the published 2–12 h range), OSNMA crew trust flags (until a recorded
+Galileo log is processed with OSNMAlib) and EWSS delivery.
 **Pilot ask:** one storm-exposed municipality + RRT-facilitated access to operator mast data.

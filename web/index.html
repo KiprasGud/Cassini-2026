@@ -61,6 +61,8 @@
     <div class="stat"><div class="v" id="sMasts">–</div><div class="l">masts expected off air</div></div>
     <div class="stat"><div class="v" id="sCrews">–</div><div class="l">crew jobs on time</div></div>
   </div>
+  <label class="sub" style="display:block;margin-top:10px"><input type="checkbox" id="planToggle"> apply dispatch plan (generators arrive)</label>
+  <div class="stat" id="planBox" style="display:none;margin-top:8px"></div>
 
   <h2>Villages going silent first</h2>
   <table id="rank"><thead><tr><th>Village</th><th class="num">People</th><th class="num">Silent in</th><th class="num">P(24h)</th></tr></thead><tbody></tbody></table>
@@ -85,7 +87,9 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 const get = async (f) => { try { const r = await fetch('data/' + f); return r.ok ? r.json() : null; } catch { return null; } };
 const ramp = (p) => p >= 0.75 ? '#e5484d' : p >= 0.5 ? '#f2703b' : p >= 0.25 ? '#f2a93b' : p >= 0.05 ? '#c9d46b' : '#2fbf71';
 const fmtH = (h) => (h === null || h === undefined || Number.isNaN(h)) ? '–' : `${(+h).toFixed(1)} h`;
-let D = {}, layers = {}, t = 0, timer = null;
+let D = {}, layers = {}, t = 0, timer = null, usePlan = false;
+// with the plan toggle on, read the *_plan field when it exists (falls back to the no-plan field)
+const pick = (o, k) => (usePlan && o[k + '_plan'] !== undefined) ? o[k + '_plan'] : o[k];
 
 (async () => {
   [D.meta, D.villages, D.masts, D.lines, D.routes, D.depots, D.blocked, D.s1, D.alerts] = await Promise.all(
@@ -93,7 +97,7 @@ let D = {}, layers = {}, t = 0, timer = null;
      'blocked_roads.geojson','s1_change.geojson','alerts.json'].map(get));
   if (!D.meta) { document.getElementById('scenario').textContent = 'No data yet - run python run_pipeline.py'; return; }
   // GeoJSON writers store list properties as strings - parse them back into arrays
-  for (const fc of [D.villages, D.masts]) for (const f of fc.features) for (const k of ['p_series', 'p_down_series'])
+  for (const fc of [D.villages, D.masts]) for (const f of fc.features) for (const k of ['p_series', 'p_down_series', 'p_series_plan', 'p_down_series_plan'])
     if (typeof f.properties[k] === 'string') f.properties[k] = JSON.parse(f.properties[k]);
   const m = D.meta;
   document.getElementById('scenario').textContent =
@@ -109,13 +113,13 @@ let D = {}, layers = {}, t = 0, timer = null;
   layers.masts = L.geoJSON(D.masts, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 4, weight: 1, color: '#000', fillOpacity: .95 }),
     onEachFeature: (f, l) => l.bindPopup(() => { const p = f.properties; return `<b>Mast ${p.mast_id}</b> (${p.operator})<br>
       P(grid loss) ${(p.p_grid_loss*100).toFixed(0)}% · battery ${p.battery_h} h (simulated)<br>
-      Median off-air at ${fmtH(p.deadline_h)} · P(off air now) ${(p.p_down_series[t]*100).toFixed(0)}%`; }) }).addTo(map);
+      Median off-air at ${fmtH(p.deadline_h)} · P(off air now) ${(pick(p, 'p_down_series')[t]*100).toFixed(0)}%`; }) }).addTo(map);
   layers.villages = L.geoJSON(D.villages, { pointToLayer: (f, ll) => L.circleMarker(ll, {
       radius: Math.max(3, Math.min(16, Math.sqrt(f.properties.population) / 2.2)), weight: 1, color: '#0b0f14', fillOpacity: .9 }),
     onEachFeature: (f, l) => { l.on('click', () => showAlert(f.properties.village_id));
       l.bindPopup(() => { const p = f.properties; return `<b>${p.name}</b> (${p.place})<br>${p.population} people · ${p.n_masts_covering} masts cover it<br>
         ${p.baseline_no_coverage ? '<b>No coverage even in normal times</b><br>' : ''}
-        P(no 112 now) ${(p.p_series[t]*100).toFixed(0)}% · within 24 h ${(p.p_silent_24h*100).toFixed(0)}%<br>
+        P(no 112 now) ${(pick(p, 'p_series')[t]*100).toFixed(0)}% · within 24 h ${(pick(p, 'p_silent_24h')*100).toFixed(0)}%${usePlan ? ' (with plan)' : ''}<br>
         Median silent from ${fmtH(p.median_silent_start_h)} · expected ${p.expected_silent_h} h without 112`; }); } }).addTo(map);
   if (D.routes) layers.routes = L.geoJSON(D.routes, { style: f => ({ color: f.properties.osnma.startsWith('FAILED') ? '#f2a93b' : '#4ea1ff',
       weight: 3, opacity: .9, dashArray: f.properties.on_time ? null : '6 6' }),
@@ -130,6 +134,11 @@ let D = {}, layers = {}, t = 0, timer = null;
   if (layers.blocked) overlays['Blocked roads'] = layers.blocked;
   if (layers.s1) overlays['Sentinel-1 change'] = layers.s1;
   if (layers.depots) overlays['Depots'] = layers.depots;
+  if (m.s1_images) {  // before/after Sentinel-1 VV imagery, off by default
+    const b = m.s1_images.bounds, [d0, d1] = m.s1_images.dates;
+    overlays[`Sentinel-1 pre (${d0})`] = L.imageOverlay('data/' + m.s1_images.pre, b, { opacity: .8 });
+    overlays[`Sentinel-1 post (${d1})`] = L.imageOverlay('data/' + m.s1_images.post, b, { opacity: .8 });
+  }
   L.control.layers(null, overlays, { collapsed: false }).addTo(map);
   const lg = L.control({ position: 'bottomleft' });
   lg.onAdd = () => { const d = L.DomUtil.create('div', 'legend'); d.innerHTML =
@@ -150,6 +159,13 @@ let D = {}, layers = {}, t = 0, timer = null;
     '<tr><td colspan="5" class="sub">No dispatch (no depots or no at-risk masts)</td></tr>';
   document.getElementById('sCrews').textContent = legs.length ? `${legs.filter(p => p.on_time).length}/${legs.length}` : '–';
 
+  if (m.expected_people_without_112_plan && m.peak_people_without_112) {
+    const pb = document.getElementById('planBox'); pb.style.display = 'block';
+    pb.innerHTML = `<div class="l">Plan effect (model, 0–36 h) <span class="badge INFERRED">INFERRED</span></div>
+      <div>Peak without 112: <b>${m.peak_people_without_112.no_plan.toLocaleString()}</b> without plan → <b>${m.peak_people_without_112.plan.toLocaleString()}</b> with plan</div>
+      <div>Plan keeps <b>${(m.people_kept_connected ?? 0).toLocaleString()}</b> people connected to 112 · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} people-hours without 112 avoided</div>`;
+  } else document.getElementById('planToggle').disabled = true;
+  document.getElementById('planToggle').addEventListener('change', e => { usePlan = e.target.checked; setT(t); });
   document.getElementById('slider').addEventListener('input', e => setT(+e.target.value));
   document.getElementById('play').addEventListener('click', () => {
     if (timer) { clearInterval(timer); timer = null; document.getElementById('play').textContent = '▶'; return; }
@@ -162,14 +178,14 @@ let D = {}, layers = {}, t = 0, timer = null;
 function setT(nt) {
   t = nt;
   document.getElementById('tlabel').textContent = `T+${t} h`;
-  layers.villages.eachLayer(l => l.setStyle({ fillColor: ramp(l.feature.properties.p_series[t]) }));
-  layers.masts.eachLayer(l => { const p = l.feature.properties.p_down_series[t];
+  layers.villages.eachLayer(l => l.setStyle({ fillColor: ramp(pick(l.feature.properties, 'p_series')[t]) }));
+  layers.masts.eachLayer(l => { const p = pick(l.feature.properties, 'p_down_series')[t];
     l.setStyle({ fillColor: p > .5 ? '#e5484d' : p > .1 ? '#f2a93b' : '#c7d2de' }); });
-  document.getElementById('sPeople').textContent = D.meta.expected_people_without_112[t].toLocaleString();
+  document.getElementById('sPeople').textContent = pick(D.meta, 'expected_people_without_112')[t].toLocaleString();
   const vs = D.villages.features.map(f => f.properties);
-  document.getElementById('sVill').textContent = vs.filter(p => p.p_series[t] > .5).length;
+  document.getElementById('sVill').textContent = vs.filter(p => pick(p, 'p_series')[t] > .5).length;
   document.getElementById('sMasts').textContent =
-    `${Math.round(D.masts.features.reduce((a, f) => a + f.properties.p_down_series[t], 0))} / ${D.masts.features.length}`;
+    `${Math.round(D.masts.features.reduce((a, f) => a + pick(f.properties, 'p_down_series')[t], 0))} / ${D.masts.features.length}`;
   const rank = vs.filter(p => p.p_silent_24h > 0.05).sort((a, b) => b.priority - a.priority).slice(0, 12);
   document.querySelector('#rank tbody').innerHTML = rank.map(p => `<tr class="click" data-id="${p.village_id}">
     <td>${p.name}${p.vulnerability > 1 ? ' <span class="badge PARTIAL">care</span>' : ''}</td><td class="num">${p.population}</td>

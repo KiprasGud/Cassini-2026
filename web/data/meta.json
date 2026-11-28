@@ -54,43 +54,88 @@
   0,
   0,
   8,
-  41,
-  68,
-  72,
-  68,
-  68,
-  199,
-  388,
-  884,
-  1318,
-  1484,
-  1449,
-  1370,
-  1296,
-  1234,
-  1172,
-  1128,
-  1085,
-  1007,
-  960,
-  887,
-  842,
-  787,
-  751,
-  712,
-  686,
+  36,
+  71,
+  80,
+  79,
+  78,
+  192,
+  376,
+  732,
+  1151,
+  1235,
+  1189,
+  1129,
+  1073,
+  1020,
+  967,
+  925,
+  890,
+  831,
+  796,
+  742,
+  704,
+  667,
   634,
-  622,
-  567,
-  537,
-  502,
-  486,
-  447
+  598,
+  577,
+  534,
+  523,
+  485,
+  455,
+  429,
+  415,
+  388
  ],
+ "expected_people_without_112_plan": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  2,
+  6,
+  7,
+  8,
+  9,
+  9,
+  9,
+  10,
+  15,
+  15,
+  15,
+  13,
+  13,
+  12,
+  11,
+  10,
+  10,
+  7,
+  7,
+  6,
+  6,
+  6,
+  5,
+  4,
+  4,
+  4,
+  4,
+  2,
+  2,
+  2,
+  2,
+  2
+ ],
+ "peak_people_without_112": {
+  "no_plan": 1235,
+  "plan": 15
+ },
+ "people_hours_avoided_0_36": 19770,
+ "people_kept_connected": 1354,
  "villages": 324,
  "masts": 126,
  "line_segments": 1242,
- "people_in_area_model": 25432,
+ "people_in_area_model": 19824,
  "baseline_no_coverage_villages": 93,
  "crews": [
   {
@@ -134,6 +179,24 @@
    "osnma": "AUTHENTICATED (simulated)"
   }
  ],
+ "s1_images": {
+  "pre": "s1_pre.png",
+  "post": "s1_post.png",
+  "dates": [
+   "2026-08-21",
+   "2026-08-27"
+  ],
+  "bounds": [
+   [
+    53.9,
+    23.95
+   ],
+   [
+    54.5,
+    25.2
+   ]
+  ]
+ },
  "provenance": {
   "power_lines": {
    "status": "PARTIAL",
@@ -162,8 +225,8 @@
   },
   "s1_change": {
    "status": "REAL",
-   "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio",
-   "detail": "0.8% of pixels changed > 3.0 dB"
+   "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked",
+   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.12% of forest pixels, 0.013% of all pixels (unmasked |change| > 3.0 dB: 0.8%)"
   },
   "masts": {
    "status": "PARTIAL",
@@ -182,8 +245,8 @@
   },
   "population": {
    "status": "REAL",
-   "source": "Copernicus GHSL population grid (sum within 800 m)",
-   "detail": ""
+   "source": "Copernicus GHSL population grid (each cell to nearest village within 3000 m)",
+   "detail": "19812 people assigned, 33 in cells farther than 3000 m from any village not counted; OSM population tag only where GHSL gives 0"
   },
   "facilities": {
    "status": "REAL",
@@ -193,7 +256,7 @@
   "road_blockage": {
    "status": "INFERRED",
    "source": "Sentinel-1 change along forest roads",
-   "detail": "193 road segments blocked"
+   "detail": "forest-masked S1 VV drop > 3 dB next to forest roads: 86 road segments blocked (~70 m pixels; not field-validated)"
   },
   "depots": {
    "status": "REAL",
@@ -205,11 +268,16 @@
    "source": "no OSNMA run yet",
    "detail": "run osnma/run_osnma.py"
   },
+  "dispatch_effect": {
+   "status": "INFERRED",
+   "source": "model re-run with generators powering served masts from crew arrival",
+   "detail": "24 masts served (0 after battery deadline); fuel assumed to last 36 h"
+  },
   "ewss_alerts": {
    "status": "SIMULATED",
    "source": "CAMF-like JSON (EWSS not operational)",
-   "detail": "4 village alerts"
+   "detail": "3 village alerts"
   }
  },
- "generated_utc": "2026-11-27T23:19:22.917006+00:00"
+ "generated_utc": "2026-11-27T23:58:04.095339+00:00"
 }
