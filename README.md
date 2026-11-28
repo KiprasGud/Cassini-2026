@@ -13,9 +13,8 @@ all operators (a 112 call works on *any* operator's network) and the power grid 
 
 The 112 Blackout Forecaster:
 
-1. **Forecasts power-line failures** from forest cover, Copernicus terrain and storm gusts (built for
-   Copernicus CLMS tree cover, ERA5 gusts and ERA5-Land soil moisture; the demo still uses OSM forest and a
-   simulated uniform gust until those downloads are set up — see the table below).
+1. **Forecasts power-line failures** from Copernicus ERA5 storm gusts, ERA5-Land soil moisture, Copernicus
+   terrain and forest cover (OSM forest until the Copernicus CLMS tree-cover raster is downloaded).
 2. **Counts down mast batteries** and computes, for every village, the probability and time at which *all*
    masts covering it are off air (Monte Carlo, 300 runs).
 3. **Dispatches generator / comms-kit crews** on roads that are still open (Sentinel-1 change detection),
@@ -49,7 +48,7 @@ This project is built by ~10 parallel work packages that do not coordinate direc
 | Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (orbit 153) | windthrow, blocked roads | **real** (forest-masked, ~70 m) |
 | Copernicus | Copernicus DEM GLO-30 | terrain exposure | **real** |
 | Copernicus | GHSL population grid 2025 | people per village | **real** |
-| Copernicus | ERA5 gusts, ERA5-Land soil moisture | storm forcing, uprooting risk | not yet: gusts are **partial** (interpolated from 4 LHMT stations, 18–24 m/s), soil moisture not used, until a CDS account is set up; loaders built and tested (WP02). Storm onset is **real** from LHMT station gusts |
+| Copernicus | ERA5 gusts, ERA5-Land soil moisture | storm forcing, uprooting risk, storm onset | **real** (0.25° grid, via the Open-Meteo archive API; `get_era5.py --openmeteo`); storm onset 22 Aug 09:00 UTC (first hour district-max gust ≥ 20 m/s), cross-checked with LHMT stations |
 | Copernicus | CLMS Tree Cover Density | forest exposure of power lines | OSM forest (**partial**) until the CLMS raster is downloaded; loader built (WP02) |
 | Galileo | OSNMA (Open Service Navigation Message Authentication) | trust flag on crew positions | **partial**: real OSNMAlib verification of a real recorded Galileo signal (OSNMAlib's bundled sample, 11 satellites, TTFAF 90 s), not yet of a crew phone; crew C2's spoofing alarm is a simulated demo scenario |
 | Galileo | EWSS (Emergency Warning Satellite Service) | last-mile warning | **simulated** (service not operational) |
