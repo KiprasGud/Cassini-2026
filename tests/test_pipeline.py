@@ -53,6 +53,22 @@ def test_plan_never_worse_than_no_plan(tiny_area, monkeypatch):
     assert meta["people_kept_connected"] >= 0
 
 
+def test_web_page_references_only_committed_files():
+    """Every local src/href in web/index.html (and web/report.html) must exist in the repo."""
+    import re
+    from pathlib import Path
+    web = Path(run_pipeline.__file__).resolve().parent / "web"
+    missing = []
+    for page in ("index.html", "report.html"):
+        p = web / page
+        if not p.exists():
+            continue
+        for ref in re.findall(r'(?:src|href)="([^"#?]+)', p.read_text(encoding="utf-8")):
+            if not re.match(r"[a-z]+:|//", ref) and not (web / ref).exists():
+                missing.append(f"{page} -> {ref}")
+    assert not missing, f"missing files (not committed?): {missing}"
+
+
 def test_missing_inputs_are_never_labelled_real(tiny_area):
     """The fixture has no DEM, Sentinel-1, ERA5, OpenCelliD or OSNMA file: none may claim REAL."""
     run_pipeline.main()
