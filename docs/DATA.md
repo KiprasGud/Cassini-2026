@@ -35,7 +35,10 @@ Everything lands in `data/raw/` (gitignored — each teammate downloads their ow
 | 🟡 | ERA5 gusts + soil | `.cdsapirc` + `python download/get_era5.py` | `data/raw/era5/*.nc` |
 | 🟡 | Tree Cover Density | manual, CLMS (below) | `data/raw/clms/*.tif` |
 | 🟡 | GHSL population | manual (below) | `data/raw/ghsl/*.tif` |
-| ⚪ | Operator mast/battery data, ESO feeders, RRT coverage | ask RRT mentors | — |
+| 🟡 | ESO 10 kV lines, feeders, old lines, forest danger spots | `python download/get_grid.py --bbox` (public ArcGIS, no account) | `data/raw/grid/eso_*.gpkg` |
+| 🟡 | ESO outages per municipality, 22 Aug 2026 | file supplied by ESO to the team | `data/raw/eso_outages/` |
+| 🟡 | National fire stations (OSM + PAGD names) | `python download/get_fire_stations.py` | `data/raw/fire/fire_stations.gpkg` |
+| ⚪ | Operator mast/battery data, RRT coverage | ask RRT mentors | — |
 
 ## Step by step
 
@@ -79,3 +82,11 @@ Network codes assumed: 01 Telia, 02 Bitė, 03 Tele2 (verify).
 
 Then re-run `python run_pipeline.py`. The provenance table on the map turns from SIMULATED to REAL as data
 arrives.
+
+## ESO data (permission granted 28 Nov 2026)
+ESO (AB Energijos skirstymo operatorius) allowed the team to use and publish data derived from its public
+ArcGIS services and the outage figures it supplied. Credit it as "Elektros tinklas: ESO" wherever ESO-derived
+data is shown. Raw files stay in gitignored `data/raw/grid/` and `data/raw/eso_outages/` because of size; the
+public demo shows segment-level lines for Varėna only (security, PLAN_V2 §6). Credentials for non-public
+layers go in `.env` (`ESO_USERNAME`, `ESO_PASSWORD`, `ESO_TOKEN`). Never use `TIVIS_laikinas` or
+`Sutrikimai_test`.
