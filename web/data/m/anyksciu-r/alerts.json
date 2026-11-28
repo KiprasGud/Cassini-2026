@@ -119,6 +119,44 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Sarickai",
+   "village_id": "V076",
+   "radius_km": 3
+  },
+  "probability": 0.737,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Molėtų rajono Alantos gimnazija (8.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Molėtų rajono Alantos gimnazija (8.4 km).",
+  "lon": 25.20485,
+  "lat": 55.409905,
+  "camf_hex": "4fc06ea1a30122cecd91ec25300d2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Gabrėlai",
+   "village_id": "V107",
+   "radius_km": 3
+  },
+  "probability": 0.737,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Anykščių kultūros centro Burbiškio skyrius (7.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Anykščių kultūros centro Burbiškio skyrius (7.3 km).",
+  "lon": 25.176739,
+  "lat": 55.445677,
+  "camf_hex": "4fc06ea1a30122ceda91e725300c2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
   "onset_utc": "2026-08-23T02:30:00",
   "area": {
    "village": "Vikonys",
@@ -150,6 +188,25 @@
   "lon": 24.949814,
   "lat": 55.676537,
   "camf_hex": "4fc06ea1f10122cf2e91bda5300da400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Miškiniškiai I",
+   "village_id": "V083",
+   "radius_km": 3
+  },
+  "probability": 0.737,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Molėtų rajono Alantos gimnazija (9.1 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Molėtų rajono Alantos gimnazija (9.1 km).",
+  "lon": 25.222024,
+  "lat": 55.423768,
+  "camf_hex": "4fc06ea1a30122ced291ef25300e2400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -233,6 +290,25 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Želtiškiai",
+   "village_id": "V060",
+   "radius_km": 3
+  },
+  "probability": 0.737,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Molėtų rajono Alantos gimnazija (6.0 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Molėtų rajono Alantos gimnazija (6.0 km).",
+  "lon": 25.250799,
+  "lat": 55.400827,
+  "camf_hex": "4fc06ea1a30122ceca91f4a530002400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
   "onset_utc": "2026-08-23T00:48:00",
   "area": {
    "village": "Didžiuliškiai",
@@ -302,6 +378,44 @@
   "lon": 25.385296,
   "lat": 55.71648,
   "camf_hex": "4fc06ea2570122cf3d920ca53003a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Geležinėlė",
+   "village_id": "V084",
+   "radius_km": 3
+  },
+  "probability": 0.737,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Anykščių kultūros centro Burbiškio skyrius (8.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Anykščių kultūros centro Burbiškio skyrius (8.6 km).",
+  "lon": 25.236275,
+  "lat": 55.429044,
+  "camf_hex": "4fc06ea1a30122ced491f1a5300aa400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Gyvatynė",
+   "village_id": "V081",
+   "radius_km": 3
+  },
+  "probability": 0.737,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kurklių Stepono Kairio pagrindinė mokykla (8.0 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Kurklių Stepono Kairio pagrindinė mokykla (8.0 km).",
+  "lon": 25.185622,
+  "lat": 55.417796,
+  "camf_hex": "4fc06ea1a30122ced091e8a530092400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -473,6 +587,44 @@
   "lon": 24.920691,
   "lat": 55.69982,
   "camf_hex": "4fc06ea1f10122cf3691b825301f2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Geležinė",
+   "village_id": "V103",
+   "radius_km": 3
+  },
+  "probability": 0.737,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Anykščių kultūros centro Burbiškio skyrius (7.7 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Anykščių kultūros centro Burbiškio skyrius (7.7 km).",
+  "lon": 25.222024,
+  "lat": 55.436932,
+  "camf_hex": "4fc06ea1a30122ced791ef2530062400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Ustronė I",
+   "village_id": "V073",
+   "radius_km": 3
+  },
+  "probability": 0.737,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Molėtų rajono Alantos gimnazija (6.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Molėtų rajono Alantos gimnazija (6.4 km).",
+  "lon": 25.290234,
+  "lat": 55.410432,
+  "camf_hex": "4fc06ea1a30122cecd91fba53011a400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",

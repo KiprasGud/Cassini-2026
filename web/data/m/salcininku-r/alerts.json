@@ -1,1 +1,40 @@
-[]
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "severe",
+  "onset_utc": "2026-08-22T18:30:00",
+  "area": {
+   "village": "Majakas",
+   "village_id": "V080",
+   "radius_km": 3
+  },
+  "probability": 0.77,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Butrimonių Anos Krepštul gimnazija (2.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Butrimonių Anos Krepštul gimnazija (2.3 km).",
+  "lon": 25.151397,
+  "lat": 54.237794,
+  "camf_hex": "4fc06f20770122cd2291e22530172400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "severe",
+  "onset_utc": "2026-08-22T18:30:00",
+  "area": {
+   "village": "Mankevičiai",
+   "village_id": "V113",
+   "radius_km": 3
+  },
+  "probability": 0.77,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Pabarės pagrindinė mokykla (4.1 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Pabarės pagrindinė mokykla (4.1 km).",
+  "lon": 25.081701,
+  "lat": 54.264671,
+  "camf_hex": "4fc06f20770122cd2c91d5a5300da400"
+ }
+]

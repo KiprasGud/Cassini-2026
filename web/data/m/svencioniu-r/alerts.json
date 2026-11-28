@@ -43,6 +43,25 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "moderate",
+  "onset_utc": "2026-08-22T22:30:00",
+  "area": {
+   "village": "Šulikiškiai",
+   "village_id": "V139",
+   "radius_km": 3
+  },
+  "probability": 0.74,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: fire_station (5.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: fire_station (5.9 km).",
+  "lon": 25.827866,
+  "lat": 55.026733,
+  "camf_hex": "4fc06ea1670122ce41925da5301ca400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
   "onset_utc": "2026-08-22T23:00:00",
   "area": {
    "village": "Labanoras",
@@ -150,6 +169,25 @@
   "lon": 25.976021,
   "lat": 55.236644,
   "camf_hex": "4fc06ea1670122ce8e9278a530082400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T22:00:00",
+  "area": {
+   "village": "Burbliškė II",
+   "village_id": "V112",
+   "radius_km": 3
+  },
+  "probability": 0.743,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 13 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: fire_station (2.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 13 h. Nearest help point: fire_station (2.9 km).",
+  "lon": 25.813798,
+  "lat": 54.996381,
+  "camf_hex": "4fc06ea1490122ce36925b2530182400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",

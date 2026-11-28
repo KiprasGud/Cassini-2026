@@ -7,7 +7,9 @@ Reads (all of Lithuania):
   data/raw/fire/             national fire stations (`download/get_fire_stations.py`)
   <AREAS_ROOT>/lt/raw/       ERA5/ERA5-Land, DEM tiles and the GHSL tile fetched with the "lt" profile
   data/raw/grid/             ESO lines, when present (WP04 `download/get_grid.py`)
-  data/raw/s1/               Sentinel-1 scenes; copied only into the area they were fetched for (Varėna)
+  data/raw/s1/               Sentinel-1 20 m scenes for Varėna (the detailed area)
+  data/raw/s1_lt/            Sentinel-1 national 50 m mosaic (`download/get_s1_national.py`), cropped into
+                             every other area
 Writes <AREAS_ROOT>/lt-<slug>/{profile.json, raw/..., processed/...}; AREAS_ROOT = $CASSINI_AREAS_ROOT
 or data/areas. Every area gets its municipality polygon as area.gpkg plus a buffer of the other layers,
 so masts, lines and roads just across the border still count. run_national.py then runs the pipeline
@@ -23,6 +25,7 @@ import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 import geopandas as gpd
@@ -137,10 +140,7 @@ def prepare(row, roads: RoadNet, national: Path, buffer_m: float, layers: dict, 
     for gname, g in grid.items():  # ESO layers cropped to the buffered area
         (raw / "grid").mkdir(parents=True, exist_ok=True)
         g.iloc[g.sindex.query(zone, predicate="intersects")].to_file(raw / "grid" / gname, driver="GPKG")
-    if slug == DETAIL_SLUG and (config.ROOT / "data" / "raw" / "s1").exists():
-        (raw / "s1").mkdir(parents=True, exist_ok=True)
-        for f in (config.ROOT / "data" / "raw" / "s1").glob("*.tif"):
-            shutil.copy2(f, raw / "s1" / f.name)
+    prepare_s1(slug, base, (w, s, e, n))
     proc.mkdir(parents=True, exist_ok=True)
     for f in ("calibration.json", "osnma_status.json", "osnma_track.geojson"):
         p = config.ROOT / "data" / "processed" / f
@@ -149,17 +149,47 @@ def prepare(row, roads: RoadNet, national: Path, buffer_m: float, layers: dict, 
     print(f"  lt-{slug}: {name}; roads {nn} nodes / {ne} edges", flush=True)
 
 
+def prepare_s1(slug, base: Path, bounds):
+    """Varėna: its 20 m orbit-153 scenes. Elsewhere: the national mosaic cropped to the area, and the
+    profile's S1 dates/orbit set to the orbit used for most of the area."""
+    raw_s1 = base / "raw" / "s1"
+    if slug == DETAIL_SLUG and (config.ROOT / "data" / "raw" / "s1").exists():
+        raw_s1.mkdir(parents=True, exist_ok=True)
+        for f in (config.ROOT / "data" / "raw" / "s1").glob("*.tif"):
+            shutil.copy2(f, raw_s1 / f.name)
+        return
+    import get_s1_national as s1n
+    if not s1n.crop_area(bounds, raw_s1):
+        return
+    (raw_s1 / "pre_early.tif").unlink(missing_ok=True)
+    dom = s1n.dominant_orbit(bounds)
+    pf = base / "profile.json"
+    if dom and pf.exists():
+        prof = json.loads(pf.read_text(encoding="utf-8"))
+        o, d0, d1 = dom
+        prof.update(s1_relative_orbit=o, s1_pre=[d0, d0], s1_post=[d1, d1], s1_early=[d0, d0])
+        pf.write_text(json.dumps(prof, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--only", help="comma-separated slugs")
     ap.add_argument("--buffer-km", type=float, default=15.0)
     ap.add_argument("--layers", help="re-crop only these OSM layers (e.g. places) in existing areas")
+    ap.add_argument("--s1", action="store_true", help="only (re)crop Sentinel-1 into existing areas")
     a = ap.parse_args(argv)
     national = config.AREAS_ROOT / "lt" / "raw"
     mun = municipalities()
     if a.only:
         mun = mun[mun["slug"].isin(a.only.split(","))]
     print(f"Preparing {len(mun)} municipalities into {config.AREAS_ROOT}")
+    if a.s1:
+        for _, row in mun.iterrows():
+            base = config.AREAS_ROOT / f"lt-{row['slug']}"
+            prof = json.loads((base / "profile.json").read_text(encoding="utf-8"))
+            prepare_s1(row["slug"], base, prof["bbox"])
+        print(f"Sentinel-1 cropped into {len(mun)} areas")
+        return
     layers = {n: gpd.read_file(LT_OSM / f"{n}.gpkg").to_crs(config.METRIC_CRS)
               for n in (a.layers.split(",") if a.layers else LAYERS)}
     if a.layers:

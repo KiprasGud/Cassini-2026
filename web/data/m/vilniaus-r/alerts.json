@@ -7,6 +7,63 @@
   "severity": "moderate",
   "onset_utc": "2026-08-22T20:00:00",
   "area": {
+   "village": "Vėliučionys",
+   "village_id": "V463",
+   "radius_km": 3
+  },
+  "probability": 0.71,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kyviškių pagrindinė mokykla (3.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Kyviškių pagrindinė mokykla (3.4 km).",
+  "lon": 25.446025,
+  "lat": 54.657943,
+  "camf_hex": "4fc06ea0d10122cdbb92182530102400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T20:00:00",
+  "area": {
+   "village": "Šiaudinė",
+   "village_id": "V461",
+   "radius_km": 3
+  },
+  "probability": 0.71,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kyviškių pagrindinė mokykla (3.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Kyviškių pagrindinė mokykla (3.4 km).",
+  "lon": 25.448604,
+  "lat": 54.646926,
+  "camf_hex": "4fc06ea0d10122cdb79218a530102400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T20:00:00",
+  "area": {
+   "village": "Papelėnai",
+   "village_id": "V462",
+   "radius_km": 3
+  },
+  "probability": 0.71,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Vilniaus Žaliakalnio darželis-mokykla (3.5 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Vilniaus Žaliakalnio darželis-mokykla (3.5 km).",
+  "lon": 25.419829,
+  "lat": 54.65557,
+  "camf_hex": "4fc06ea0d10122cdba92132530162400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T20:00:00",
+  "area": {
    "village": "Joneikiškės",
    "village_id": "V128",
    "radius_km": 3
@@ -17,6 +74,25 @@
   "lon": 25.3521,
   "lat": 54.830589,
   "camf_hex": "4fc06ea0d10122cdfa9206a5300fa400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T20:00:00",
+  "area": {
+   "village": "Akmenytė",
+   "village_id": "V459",
+   "radius_km": 3
+  },
+  "probability": 0.71,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: fire_station (3.7 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: fire_station (3.7 km).",
+  "lon": 25.431109,
+  "lat": 54.643964,
+  "camf_hex": "4fc06ea0d10122cdb69215253012a400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",

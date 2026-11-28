@@ -6,6 +6,7 @@ Uses whatever is in data/raw/; every missing input falls back to a labelled simu
 web/data/meta.json records which layers are REAL / PARTIAL / INFERRED / SIMULATED.
 """
 import json
+import os
 import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 import time
@@ -205,7 +206,7 @@ def main():
     line_cols = ["seg_id", "vclass", "class_inferred", "voltage", "p_fail", "p_fail_p10", "p_fail_p90",
                  "forest", "gust", "onset_h", "c_forest", "c_gust", "c_soil", "c_elev", "c_age", "c_eso",
                  "feeder_id", "age_old", "eso_flag"]
-    to_web(seg[(seg.p_fail >= 0.02).values & in_area(seg)], "lines", [c for c in line_cols if c in seg])
+    to_web(seg[(seg.p_fail >= config.LINES_EXPORT_MIN_P).values & in_area(seg)], "lines", [c for c in line_cols if c in seg])
     masts_in = in_area(masts)
     to_web(masts[masts_in], "masts", ["mast_id", "operator", "source", "n_cells", "coverage_m", "battery_h",
                             "p_grid_loss",
@@ -241,7 +242,10 @@ def main():
     empty_fc = '{"type": "FeatureCollection", "features": []}'
     if ch is not None:
         to_web(s1_change.changed_points(ch).to_crs(config.METRIC_CRS).assign(c=1), "s1_change", ["c"])
-        s1_images = s1_change.render_pngs(config.WEB_DATA, config.BBOX)
+        # national runs: only the detailed area gets its own images; the others use the national
+        # Sentinel-1 overview (web/data/s1_lt/, download/get_s1_national.py) to keep web/data small
+        if os.environ.get("CASSINI_S1_PNG", "1") != "0":
+            s1_images = s1_change.render_pngs(config.WEB_DATA, config.BBOX)
     else:  # no Sentinel-1 scenes for this area: an empty layer, so the page gets no 404
         (config.WEB_DATA / "s1_change.geojson").write_text(empty_fc, encoding="utf-8")
     (config.WEB_DATA / "alerts.json").write_text(json.dumps(alert_list, ensure_ascii=False, indent=1),

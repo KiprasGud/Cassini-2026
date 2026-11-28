@@ -66,6 +66,7 @@ CREWS_BY_KIND = {"PGT": 2, "UK": 1, "other": 1}
 OPERATORS = {"01": "Telia", "02": "Bitė", "03": "Tele2"}  # MCC 246 MNCs, ITU E.212 (see blackout/masts.py)
 
 # EWSS early warning when P(village without 112 within 24 h) reaches this (severe if >= 0.5 within 12 h)
+LINES_EXPORT_MIN_P = 0.005  # segments below this p_fail are modelled but not drawn on the map
 ALERT_P_24H = 0.25
 
 # --- Dispatch plan realism (WP06 audit, docs/VALIDATION.md). All are assumptions without a source yet;

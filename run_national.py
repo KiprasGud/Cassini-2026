@@ -11,6 +11,8 @@ Outputs:
   web/data/national.json         per-municipality headline numbers and series, national totals
   web/data/municipalities.geojson  simplified polygons for the choropleth
   web/data/fire_stations.geojson   every fire station in Lithuania
+  web/data/lt/*.geojson          every municipality's villages, masts, crew routes, lines at risk and
+                                 blocked roads in one slim layer each (the map shows all of Lithuania)
 web/data/ itself stays the district run of config.py (Varėna), the default view.
 """
 from __future__ import annotations
@@ -47,6 +49,7 @@ def areas(only=None) -> list[Path]:
 
 def run_one(base: Path):
     env = dict(os.environ, CASSINI_PROFILE=str(base / "profile.json"), CASSINI_AREAS_ROOT=str(config.AREAS_ROOT),
+               CASSINI_S1_PNG="1" if base.name == f"lt-{DETAIL_SLUG}" else "0",
                PYTHONIOENCODING="utf-8")
     for f in ("calibration.json", "osnma_status.json", "osnma_track.geojson"):  # one calibration for all areas
         p = ROOT / "data" / "processed" / f
@@ -63,6 +66,70 @@ def run_one(base: Path):
 def _series(m, key):
     v = m.get(key)
     return np.asarray(v, float) if v else np.zeros(37)
+
+
+def _pct_series(v):
+    """JSON list of probabilities -> compact text, one character per hour: chr(48 + round(p * 50)),
+    i.e. 2 % steps ('0' = 0, 'b' = 100 %); None when the series is all zero (national layers stay small)."""
+    try:
+        s = json.loads(v) if isinstance(v, str) else v
+        q = [int(round(float(x) * 50)) for x in s]
+    except (TypeError, ValueError):
+        return None
+    return "".join(chr(48 + x) for x in q) if any(q) else None
+
+
+# national layer: source file, kept properties, list columns turned into whole-percent series, row filter
+NATIONAL_LAYERS = {
+    "villages": ("villages.geojson", ["name", "place", "population", "p_silent_24h"],
+                 {"p_series": "p", "p_series_plan": "pp"}, None),
+    "masts": ("masts.geojson", ["mast_id", "operator", "source", "p_silent_any", "deadline_h", "battery_h"],
+              {"p_down_series": "p", "p_down_series_plan": "pp"}, None),
+    "routes": ("routes.geojson", ["crew", "depot", "seq", "mast_id", "arrive_h", "deadline_h", "on_time",
+                                  "people_value"], {}, None),
+    "lines": ("lines.geojson", ["vclass", "p_fail", "p_fail_p10", "p_fail_p90", "gust", "forest"], {},
+              lambda g: g[g["p_fail"] >= 0.02]),
+    "blocked": ("blocked_roads.geojson", ["kind", "p_block", "cleared_by_h"], {},
+                lambda g: g[(g["kind"] != "forecast") | (g["p_block"] >= 0.2)]),
+}
+
+
+def national_layers(mun):
+    """web/data/lt/<layer>.geojson: one layer per kind for all of Lithuania, each feature tagged with
+    its municipality slug (the page hides the open municipality's copy and draws its detailed layer)."""
+    import pandas as pd
+    out = WEB / "lt"
+    out.mkdir(parents=True, exist_ok=True)
+    counts = {}
+    for key, (fname, cols, series, keep) in NATIONAL_LAYERS.items():
+        parts = []
+        for _, r in mun.iterrows():
+            base = config.AREAS_ROOT / f"lt-{r['slug']}" / "web" / "data"
+            if r["slug"] == DETAIL_SLUG and (WEB / fname).exists():
+                base = WEB  # Varėna: the detailed district run in web/data
+            f = base / fname
+            if not f.exists() or f.stat().st_size < 60:
+                continue
+            g = gpd.read_file(f)
+            if not len(g):
+                continue
+            if keep is not None:
+                g = keep(g)
+            g = g[[c for c in cols if c in g] + [c for c in series if c in g] + ["geometry"]].copy()
+            for c, short in series.items():
+                if c in g:
+                    g[short] = g.pop(c).map(_pct_series)
+            g.insert(0, "slug", r["slug"])
+            parts.append(g)
+        if not parts:
+            continue
+        g = gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), crs=parts[0].crs)
+        if key in ("routes", "lines", "blocked"):
+            g["geometry"] = g.geometry.simplify(0.0001)
+        g.to_file(out / f"{key}.geojson", driver="GeoJSON", COORDINATE_PRECISION=4)
+        counts[key] = len(g)
+        print(f"  lt/{key}.geojson: {len(g)} features ({(out / f'{key}.geojson').stat().st_size / 1e6:.1f} MB)")
+    return counts
 
 
 def aggregate():
@@ -126,10 +193,15 @@ def aggregate():
         "expected_masts_down": [round(float(x), 1) for x in totals["masts_down"]],
         "peak_mast_share": round(float(totals["masts_down"].max() / max(n_masts, 1)), 3),
         "provenance_by_layer": status_by_layer,
+        "layers": {},
         "municipalities": rows,
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     WEB.mkdir(parents=True, exist_ok=True)
+    national["layers"] = {k: f"lt/{k}.geojson" for k in national_layers(mun)}
+    s1j = WEB / "s1_lt" / "s1_lt.json"
+    if s1j.exists():  # national Sentinel-1 overview images (download/get_s1_national.py)
+        national["s1_images"] = json.loads(s1j.read_text(encoding="utf-8"))
     (WEB / "national.json").write_text(json.dumps(national, ensure_ascii=False, indent=1), encoding="utf-8")
     by = {r["slug"]: r for r in rows}
     g = mun.copy()

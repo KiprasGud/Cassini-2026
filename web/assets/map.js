@@ -24,10 +24,13 @@ export const NODE_SVG = (c) => `<svg viewBox="0 0 40 40" aria-hidden="true"><pat
 export const svgIcon = (html, cls, w, h, anchorY) => L.divIcon({
   className: cls, html, iconSize: [w, h], iconAnchor: [w / 2, anchorY === undefined ? h / 2 : anchorY], popupAnchor: [0, -h / 2],
 });
+/** Power-line colour by p_fail (fitted model: most segments are below 0.05, the worst ~0.3). */
+export const lineColor = (p) => (p >= 0.1 ? '#8E2A20' : p >= 0.05 ? '#C2412F' : p >= 0.02 ? '#D9824F' : p >= 0.01 ? '#C9A227' : '#A89D8F');
 const villageSize = (pop) => Math.round(Math.max(10, Math.min(24, Math.sqrt(pop) * 0.6 + 6)));
 
 export const map = L.map('map', { preferCanvas: true });
 state.map = map;
+window.cassiniMap = map; // for screenshots and the browser console
 const baseTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '© OpenStreetMap contributors',
   maxZoom: 18,
@@ -72,7 +75,22 @@ export function renderLegend() {
       borderTop: `3px ${BLOCK_STYLE[k].dashArray ? 'dashed' : 'solid'} ${BLOCK_STYLE[k].color}` });
     rows.push(h('div', {}, sw, ' ', tr('bk_' + k)));
   }
-  if (state.layers.municipalities) rows.push(h('div', {}, tr('lgMunis')));
+  if (state.layers.municipalities) {
+    const ring = (fill, stroke) => { const d = h('span', { className: 'dot', 'aria-hidden': 'true' }); Object.assign(d.style, { background: fill, border: `2px solid ${stroke}`, boxSizing: 'border-box' }); return d; };
+    rows.push(h('b', {}, tr('lgLithuania')), h('div', {}, tr('lgMunis')));
+    if (state.layers.lt_villages) rows.push(h('div', {}, tr('lgLtVillages')));
+    if (state.layers.lt_masts) rows.push(h('div', {}, ring('#FFFFFF', '#2F5E8C'), ' ', tr('lgLtMastOn')), h('div', {}, ring('#8E2A20', '#8E2A20'), ' ', tr('lgLtMastOff')));
+    if (state.layers.fireStations) rows.push(h('div', {}, ring('#B8472F', '#FFFFFF'), ' ', tr('natStations')));
+    if (state.layers.lt_routes) {
+      const sw = h('span', { 'aria-hidden': 'true' });
+      Object.assign(sw.style, { display: 'inline-block', width: '18px', verticalAlign: 'middle', borderTop: '3px solid #2B746E' });
+      rows.push(h('div', {}, sw, ' ', tr('lgLtRoutes')));
+    }
+    if (state.layers.ltS1) {
+      const sw = h('span', { className: 'dot', 'aria-hidden': 'true' }); sw.style.background = '#D62828';
+      rows.push(h('div', {}, sw, ' ', tr('lgLtS1')));
+    }
+  }
   el.replaceChildren(...rows);
 }
 
@@ -180,8 +198,8 @@ export function buildLayers(m) {
   if (D.lines) {
     layers.lines = L.geoJSON(D.lines, {
       style: (f) => ({
-        color: f.properties.p_fail > 0.3 ? '#A8352A' : f.properties.p_fail > 0.1 ? '#D9824F' : '#A89D8F',
-        weight: f.properties.p_fail > 0.1 ? 2.5 : 1.2,
+        color: lineColor(f.properties.p_fail),
+        weight: f.properties.p_fail >= 0.05 ? 2.8 : f.properties.p_fail >= 0.02 ? 2 : 1.2,
         opacity: 0.85,
       }),
       onEachFeature: (f, l) => l.bindPopup(() => linePopup(f.properties)),

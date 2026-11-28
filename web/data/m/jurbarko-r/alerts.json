@@ -24,6 +24,25 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "moderate",
+  "onset_utc": "2026-08-22T22:00:00",
+  "area": {
+   "village": "Pagulbiniai",
+   "village_id": "V140",
+   "radius_km": 3
+  },
+  "probability": 0.733,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 13 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: community_centre (3.7 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 13 h. Nearest help point: community_centre (3.7 km).",
+  "lon": 22.326339,
+  "lat": 55.072655,
+  "camf_hex": "4fc06ea1490122ce528fe02530112400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
   "onset_utc": "2026-08-22T20:12:00",
   "area": {
    "village": "Petkaičiai",
@@ -74,25 +93,6 @@
   "lon": 22.717301,
   "lat": 55.321375,
   "camf_hex": "4fc06ea0dd0122cead90272530062400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Pagulbiniai",
-   "village_id": "V140",
-   "radius_km": 3
-  },
-  "probability": 0.257,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: community_centre (3.7 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: community_centre (3.7 km).",
-  "lon": 22.326339,
-  "lat": 55.072655,
-  "camf_hex": "4fc06ea1670122ce528fe02530112400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",

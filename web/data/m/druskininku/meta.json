@@ -305,9 +305,11 @@
   }
  ],
  "blocked_roads_by_kind": {
-  "forecast": 118
+  "forecast": 118,
+  "s1_candidate": 4
  },
  "s1_images": null,
+ "national": null,
  "provenance": {
   "calibration": {
    "status": "INFERRED",
@@ -350,9 +352,9 @@
    "detail": "1 tile(s)"
   },
   "s1_change": {
-   "status": "SIMULATED",
-   "source": "not used",
-   "detail": "run download/get_s1.py for post-storm correction"
+   "status": "REAL",
+   "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 2026-08-27)",
+   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.28% of forest pixels, 0.130% of all pixels (unmasked |change| > 3.0 dB: 0.6%; ~51 m pixels)"
   },
   "masts": {
    "status": "PARTIAL",
@@ -399,6 +401,11 @@
    "source": "trees within reach of forest roads x ERA5 gust (blackout/roads.py)",
    "detail": "118 roads with p_block >= 0.05, 34 with p_block >= 0.2; stand height 20 m assumed; slopes by judgement, not validated against observed closures"
   },
+  "road_blockage_s1": {
+   "status": "INFERRED",
+   "source": "Sentinel-1 change along forest roads (candidates)",
+   "detail": "4 roads with a forest-masked S1 VV drop > 3 dB (~51 m pixels), 2 rural roads inside the area; post-event image of 27 Aug, not field-validated: shown as 'needs field check', not used to block"
+  },
   "depots": {
    "status": "REAL",
    "source": "national fire-station list (OSM amenity=fire_station + PAGD municipality units)",
@@ -430,5 +437,5 @@
    "detail": "0 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T15:27:49.914001+00:00"
+ "generated_utc": "2026-11-28T16:48:17.090607+00:00"
 }

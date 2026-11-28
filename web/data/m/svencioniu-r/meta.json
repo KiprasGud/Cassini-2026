@@ -58,34 +58,34 @@
   1,
   5,
   12,
-  46,
-  114,
-  179,
-  261,
-  381,
-  513,
-  718,
-  928,
-  1171,
-  1472,
-  1619,
-  1477,
-  1416,
-  1375,
-  1334,
-  1280,
-  1238,
+  48,
+  119,
+  187,
+  274,
+  398,
+  535,
+  745,
+  957,
+  1202,
+  1506,
+  1652,
+  1508,
+  1445,
+  1404,
+  1361,
+  1306,
+  1262,
+  1239,
   1216,
-  1194,
-  1157,
-  1086,
-  1048,
-  1015,
-  970,
-  925,
-  903,
-  887,
-  843
+  1178,
+  1105,
+  1065,
+  1030,
+  985,
+  939,
+  916,
+  900,
+  856
  ],
  "expected_people_without_112_plan": [
   0,
@@ -97,63 +97,63 @@
   0,
   0,
   2,
-  11,
-  28,
-  39,
-  49,
-  61,
-  85,
-  102,
-  116,
-  129,
+  13,
+  29,
+  40,
+  53,
+  66,
+  90,
+  106,
+  122,
+  136,
+  146,
+  153,
+  146,
+  143,
   138,
-  144,
-  138,
-  135,
+  134,
   130,
-  126,
-  123,
-  118,
+  124,
+  121,
+  116,
   115,
-  111,
-  110,
+  108,
   103,
-  99,
-  97,
+  100,
+  98,
   95,
-  92,
-  89,
-  87,
-  85
+  93,
+  91,
+  89
  ],
  "peak_people_without_112": {
-  "no_plan": 1619,
-  "plan": 144
+  "no_plan": 1652,
+  "plan": 153
  },
- "people_hours_avoided_0_36": 24026,
- "people_kept_connected": 1555,
+ "people_hours_avoided_0_36": 24458,
+ "people_kept_connected": 1584,
  "headline_intervals": {
   "kind": "conditional_monte_carlo_percentiles",
   "note": "Conditional on fixed model parameters; per-run peaks are not the peak of the mean series.",
   "peak_no_plan": {
    "p10": 0.0,
-   "p50": 397.0,
-   "p90": 6379.3
+   "p50": 431.0,
+   "p90": 6391.0
   },
   "peak_plan": {
    "p10": 0.0,
-   "p50": 0.5,
-   "p90": 606.0
+   "p50": 19.5,
+   "p90": 608.2
   },
   "people_hours_avoided_0_36": {
    "p10": 0.0,
-   "p50": 4597.0,
-   "p90": 72983.5
+   "p50": 4719.5,
+   "p90": 72798.3
   },
   "people_kept_connected": {
    "p10": 0.0,
-   "p50": 292.5,
-   "p90": 6250.9
+   "p50": 340.0,
+   "p90": 6270.1
   }
  },
  "villages": 565,
@@ -170,36 +170,36 @@
   0.03,
   0.07,
   0.12,
-  0.44,
-  0.95,
-  1.44,
-  1.97,
-  2.55,
+  0.47,
+  1.12,
+  1.7,
+  2.38,
   3.08,
-  3.61,
-  4.1,
-  4.61,
-  5.02,
-  5.11,
-  4.88,
-  4.68,
-  4.55,
-  4.41,
-  4.23,
-  4.07,
-  3.94,
-  3.83,
-  3.67,
-  3.52,
-  3.4,
-  3.29,
-  3.15,
-  3.05,
-  2.92,
-  2.82,
-  2.71
+  3.73,
+  4.38,
+  4.94,
+  5.52,
+  5.99,
+  6.09,
+  5.81,
+  5.54,
+  5.41,
+  5.2,
+  4.99,
+  4.8,
+  4.62,
+  4.48,
+  4.28,
+  4.08,
+  3.91,
+  3.72,
+  3.59,
+  3.47,
+  3.32,
+  3.22,
+  3.09
  ],
- "masts_at_risk": 14,
+ "masts_at_risk": 16,
  "people_in_area_model": 25497,
  "baseline_no_coverage_villages": 369,
  "people_without_mapped_coverage": 7504,
@@ -330,9 +330,11 @@
   }
  ],
  "blocked_roads_by_kind": {
-  "forecast": 368
+  "forecast": 368,
+  "s1_candidate": 5
  },
  "s1_images": null,
+ "national": null,
  "provenance": {
   "calibration": {
    "status": "INFERRED",
@@ -375,9 +377,9 @@
    "detail": "1 tile(s)"
   },
   "s1_change": {
-   "status": "SIMULATED",
-   "source": "not used",
-   "detail": "run download/get_s1.py for post-storm correction"
+   "status": "REAL",
+   "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 2026-08-28)",
+   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.09% of forest pixels, 0.024% of all pixels (unmasked |change| > 3.0 dB: 3.3%; ~50 m pixels)"
   },
   "masts": {
    "status": "PARTIAL",
@@ -424,6 +426,11 @@
    "source": "trees within reach of forest roads x ERA5 gust (blackout/roads.py)",
    "detail": "368 roads with p_block >= 0.05, 77 with p_block >= 0.2; stand height 20 m assumed; slopes by judgement, not validated against observed closures"
   },
+  "road_blockage_s1": {
+   "status": "INFERRED",
+   "source": "Sentinel-1 change along forest roads (candidates)",
+   "detail": "5 roads with a forest-masked S1 VV drop > 3 dB (~50 m pixels), 0 rural roads inside the area; post-event image of 27 Aug, not field-validated: shown as 'needs field check', not used to block"
+  },
   "depots": {
    "status": "REAL",
    "source": "national fire-station list (OSM amenity=fire_station + PAGD municipality units)",
@@ -447,13 +454,13 @@
   "ewss_alerts": {
    "status": "SIMULATED",
    "source": "village alerts with CAMF fields (EWSS not operational)",
-   "detail": "20 village alerts"
+   "detail": "22 village alerts"
   },
   "ewss_camf": {
    "status": "SIMULATED",
    "source": "EWSS Common Alert Message Format (CAMF) Issue 1.2, March 2026 (https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf)",
-   "detail": "20 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
+   "detail": "22 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T15:30:14.265548+00:00"
+ "generated_utc": "2026-11-28T17:03:54.207511+00:00"
 }

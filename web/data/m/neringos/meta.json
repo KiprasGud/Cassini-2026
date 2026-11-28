@@ -167,39 +167,39 @@
   0.0,
   0.0,
   0.02,
-  0.09,
-  0.19,
-  0.26,
-  0.36,
-  0.42,
-  0.51,
-  0.6,
-  0.69,
-  0.77,
-  0.78,
-  0.76,
-  0.75,
+  0.2,
+  0.5,
   0.72,
-  0.7,
-  0.67,
-  0.64,
-  0.63,
-  0.62,
-  0.6,
-  0.59,
-  0.56,
-  0.51,
-  0.48,
-  0.45,
-  0.44,
-  0.43,
-  0.41,
-  0.4,
-  0.38,
-  0.35,
-  0.35
+  0.99,
+  1.21,
+  1.48,
+  1.69,
+  1.95,
+  2.19,
+  2.33,
+  2.32,
+  2.26,
+  2.22,
+  2.16,
+  2.07,
+  2.03,
+  1.96,
+  1.9,
+  1.87,
+  1.81,
+  1.74,
+  1.63,
+  1.54,
+  1.47,
+  1.39,
+  1.37,
+  1.32,
+  1.28,
+  1.22,
+  1.15,
+  1.09
  ],
- "masts_at_risk": 2,
+ "masts_at_risk": 4,
  "people_in_area_model": 862,
  "baseline_no_coverage_villages": 0,
  "people_without_mapped_coverage": 0,
@@ -310,9 +310,11 @@
   }
  ],
  "blocked_roads_by_kind": {
-  "forecast": 50
+  "forecast": 50,
+  "s1_candidate": 5
  },
  "s1_images": null,
+ "national": null,
  "provenance": {
   "calibration": {
    "status": "INFERRED",
@@ -355,9 +357,9 @@
    "detail": "1 tile(s)"
   },
   "s1_change": {
-   "status": "SIMULATED",
-   "source": "not used",
-   "detail": "run download/get_s1.py for post-storm correction"
+   "status": "REAL",
+   "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 2026-08-26)",
+   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.07% of forest pixels, 0.004% of all pixels (unmasked |change| > 3.0 dB: 6.8%; ~50 m pixels)"
   },
   "masts": {
    "status": "PARTIAL",
@@ -404,6 +406,11 @@
    "source": "trees within reach of forest roads x ERA5 gust (blackout/roads.py)",
    "detail": "50 roads with p_block >= 0.05, 8 with p_block >= 0.2; stand height 20 m assumed; slopes by judgement, not validated against observed closures"
   },
+  "road_blockage_s1": {
+   "status": "INFERRED",
+   "source": "Sentinel-1 change along forest roads (candidates)",
+   "detail": "5 roads with a forest-masked S1 VV drop > 3 dB (~50 m pixels), 0 rural roads inside the area; post-event image of 27 Aug, not field-validated: shown as 'needs field check', not used to block"
+  },
   "depots": {
    "status": "REAL",
    "source": "national fire-station list (OSM amenity=fire_station + PAGD municipality units)",
@@ -435,5 +442,5 @@
    "detail": "1 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T15:28:57.423225+00:00"
+ "generated_utc": "2026-11-28T16:56:09.870558+00:00"
 }

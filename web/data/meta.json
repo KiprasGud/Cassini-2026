@@ -386,6 +386,7 @@
    ]
   ]
  },
+ "national": "national.json",
  "provenance": {
   "calibration": {
    "status": "INFERRED",
@@ -513,6 +514,5 @@
    "detail": "4 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T15:31:56.696871+00:00",
- "national": "national.json"
+ "generated_utc": "2026-11-28T15:54:32.667267+00:00"
 }

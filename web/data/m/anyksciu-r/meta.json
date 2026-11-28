@@ -59,33 +59,33 @@
   0,
   0,
   21,
-  65,
-  134,
-  244,
-  343,
-  478,
-  629,
-  880,
-  1126,
-  1452,
-  1564,
-  1601,
+  68,
+  142,
+  258,
+  359,
+  502,
+  666,
+  917,
+  1172,
+  1502,
+  1617,
+  1652,
+  1662,
   1611,
-  1563,
-  1454,
-  1398,
-  1360,
-  1287,
-  1262,
-  1225,
-  1168,
-  1107,
-  1048,
-  948,
-  897,
-  865,
-  833,
-  810
+  1500,
+  1441,
+  1402,
+  1324,
+  1296,
+  1256,
+  1199,
+  1136,
+  1076,
+  972,
+  920,
+  887,
+  854,
+  830
  ],
  "expected_people_without_112_plan": [
   0,
@@ -97,63 +97,63 @@
   0,
   0,
   0,
-  9,
-  17,
-  34,
-  48,
-  64,
-  92,
-  102,
-  119,
-  135,
-  153,
-  156,
-  158,
-  158,
-  153,
-  146,
-  142,
-  140,
-  133,
-  132,
-  131,
+  10,
+  23,
+  36,
+  47,
+  66,
+  87,
+  101,
+  115,
   125,
-  117,
-  112,
-  105,
-  103,
-  102,
-  99,
-  95
+  136,
+  147,
+  150,
+  150,
+  145,
+  139,
+  137,
+  134,
+  126,
+  125,
+  123,
+  119,
+  109,
+  106,
+  95,
+  91,
+  91,
+  86,
+  84
  ],
  "peak_people_without_112": {
-  "no_plan": 1611,
-  "plan": 158
+  "no_plan": 1662,
+  "plan": 150
  },
- "people_hours_avoided_0_36": 24291,
- "people_kept_connected": 1647,
+ "people_hours_avoided_0_36": 25338,
+ "people_kept_connected": 1724,
  "headline_intervals": {
   "kind": "conditional_monte_carlo_percentiles",
   "note": "Conditional on fixed model parameters; per-run peaks are not the peak of the mean series.",
   "peak_no_plan": {
    "p10": 0.0,
-   "p50": 759.0,
-   "p90": 4516.2
+   "p50": 837.0,
+   "p90": 4764.9
   },
   "peak_plan": {
    "p10": 0.0,
    "p50": 1.0,
-   "p90": 562.0
+   "p90": 575.2
   },
   "people_hours_avoided_0_36": {
    "p10": 0.0,
-   "p50": 8303.0,
-   "p90": 65832.3
+   "p50": 8874.0,
+   "p90": 67925.5
   },
   "people_kept_connected": {
    "p10": 0.0,
    "p50": 759.0,
-   "p90": 4511.4
+   "p90": 4569.6
   }
  },
  "villages": 751,
@@ -171,35 +171,35 @@
   0.0,
   0.01,
   0.13,
-  0.38,
-  0.79,
-  1.22,
-  1.65,
-  2.11,
-  2.51,
-  2.86,
-  3.23,
-  3.59,
-  3.84,
-  3.96,
-  3.91,
-  3.82,
-  3.71,
-  3.59,
-  3.51,
-  3.42,
-  3.33,
-  3.23,
-  3.12,
-  3.0,
-  2.85,
-  2.72,
-  2.67,
-  2.57,
-  2.49,
-  2.41
+  0.41,
+  0.86,
+  1.35,
+  1.84,
+  2.36,
+  2.82,
+  3.2,
+  3.64,
+  4.02,
+  4.3,
+  4.43,
+  4.37,
+  4.25,
+  4.12,
+  3.99,
+  3.9,
+  3.76,
+  3.66,
+  3.53,
+  3.41,
+  3.28,
+  3.11,
+  2.97,
+  2.9,
+  2.8,
+  2.71,
+  2.62
  ],
- "masts_at_risk": 9,
+ "masts_at_risk": 10,
  "people_in_area_model": 22085,
  "baseline_no_coverage_villages": 475,
  "people_without_mapped_coverage": 8158,
@@ -405,9 +405,11 @@
   }
  ],
  "blocked_roads_by_kind": {
-  "forecast": 487
+  "forecast": 487,
+  "s1_candidate": 1
  },
  "s1_images": null,
+ "national": null,
  "provenance": {
   "calibration": {
    "status": "INFERRED",
@@ -450,9 +452,9 @@
    "detail": "1 tile(s)"
   },
   "s1_change": {
-   "status": "SIMULATED",
-   "source": "not used",
-   "detail": "run download/get_s1.py for post-storm correction"
+   "status": "REAL",
+   "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 2026-08-27)",
+   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.01% of forest pixels, 0.003% of all pixels (unmasked |change| > 3.0 dB: 1.3%; ~50 m pixels)"
   },
   "masts": {
    "status": "PARTIAL",
@@ -499,6 +501,11 @@
    "source": "trees within reach of forest roads x ERA5 gust (blackout/roads.py)",
    "detail": "487 roads with p_block >= 0.05, 145 with p_block >= 0.2; stand height 20 m assumed; slopes by judgement, not validated against observed closures"
   },
+  "road_blockage_s1": {
+   "status": "INFERRED",
+   "source": "Sentinel-1 change along forest roads (candidates)",
+   "detail": "1 roads with a forest-masked S1 VV drop > 3 dB (~50 m pixels), 0 rural roads inside the area; post-event image of 27 Aug, not field-validated: shown as 'needs field check', not used to block"
+  },
   "depots": {
    "status": "REAL",
    "source": "national fire-station list (OSM amenity=fire_station + PAGD municipality units)",
@@ -517,18 +524,18 @@
   "dispatch_effect": {
    "status": "INFERRED",
    "source": "model re-run with generators powering served masts from crew arrival",
-   "detail": "28 masts served (0 after battery deadline); crews refuel their masts; 20% of generators fail; crews leave at T+2 h; travel x1.5; 2 masts of OSNMA-failed crews not counted"
+   "detail": "28 masts served (0 after battery deadline); crews refuel their masts; 20% of generators fail; crews leave at T+2 h; travel x1.5; 1 masts of OSNMA-failed crews not counted"
   },
   "ewss_alerts": {
    "status": "SIMULATED",
    "source": "village alerts with CAMF fields (EWSS not operational)",
-   "detail": "31 village alerts"
+   "detail": "39 village alerts"
   },
   "ewss_camf": {
    "status": "SIMULATED",
    "source": "EWSS Common Alert Message Format (CAMF) Issue 1.2, March 2026 (https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf)",
-   "detail": "31 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
+   "detail": "39 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T15:28:04.957124+00:00"
+ "generated_utc": "2026-11-28T16:50:38.554269+00:00"
 }
