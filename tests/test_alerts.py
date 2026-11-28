@@ -54,9 +54,7 @@ def test_build_alerts_without_safe_points(fac):
     assert all("nearest community hall / fire station." in x["instruction_en"] for x in a)
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: blackout/alerts.py:218,222 format the hour with f'{h:.0f}' "
-                   "even when median_silent_start_h is NaN (handled for onset_utc), so the warning text "
-                   "reads 'in about nan h'")
+# regression test (bug fixed on wp/00-integrator)
 def test_build_alerts_unknown_start_hour_text():
     v = _villages().assign(median_silent_start_h=[np.nan, 14.0, 20.0])
     a = alerts.build_alerts(v, _facilities())

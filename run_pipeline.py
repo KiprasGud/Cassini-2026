@@ -197,6 +197,9 @@ def main():
         # one feature per road: a two-way road is two directed graph edges (u->v, v->u)
         e = e[~e[["u", "v"]].apply(lambda r: frozenset(r), axis=1).duplicated()][["geometry"]]
         to_web(e.assign(blocked=True), "blocked_roads", ["blocked"])
+    else:  # never leave a previous run's blocked roads on the map
+        (config.WEB_DATA / "blocked_roads.geojson").write_text(
+            '{"type": "FeatureCollection", "features": []}', encoding="utf-8")
     s1_images = None
     if ch is not None:
         to_web(s1_change.changed_points(ch).to_crs(config.METRIC_CRS).assign(c=1), "s1_change", ["c"])

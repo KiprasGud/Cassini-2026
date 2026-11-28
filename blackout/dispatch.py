@@ -40,9 +40,19 @@ def blocked_edges(G, seg, p_seg, forest_gdf, s1_change=None):
     if s1_change is not None:
         from blackout.s1_change import road_fractions
         adj, forest_adj = road_fractions(cand, s1_change)
-        blocked = cand[(adj > 0.3) & (forest_adj >= 0.5)]
+        # Only inside the study area and not residential streets: at ~70 m a town-street pixel mixes
+        # buildings, gardens and trees, and WP05 found 40 of 45 unfiltered hits were town streets in
+        # Alytus/Druskininkai (docs/S1_VALIDATION.md).
+        from blackout.sources import _osm
+        area = _osm("area")
+        mid = cand.geometry.interpolate(0.5, normalized=True)
+        inside = mid.within(area.union_all()).values if area is not None else np.ones(len(cand), bool)
+        rural = ~cand["highway"].astype(str).str.contains("residential").values
+        raw = (adj > 0.3) & (forest_adj >= 0.5)
+        blocked = cand[raw & inside & rural]
         note("road_blockage", "INFERRED", "Sentinel-1 change along forest roads",
-             f"forest-masked S1 VV drop > 3 dB next to forest roads: {n_roads(blocked.index)} roads "
+             f"forest-masked S1 VV drop > 3 dB next to non-residential roads in the study area: "
+             f"{n_roads(blocked.index)} roads (of {n_roads(cand[raw].index)} before the area/street filter) "
              "blocked (~70 m pixels; not field-validated; post-event image of 27 Aug used as if known "
              "at dispatch time)")
     else:
@@ -144,7 +154,7 @@ def dispatch(G, masts, villages, covers, depots, block):
             if c["jobs"] >= MAX_JOBS_PER_CREW:
                 continue
             dist, paths = times_from(c["node"])
-            for mid in remaining:
+            for mid in sorted(remaining):  # deterministic tie-breaking across processes
                 tt = dist.get(tnode[mid])
                 if tt is None:
                     continue

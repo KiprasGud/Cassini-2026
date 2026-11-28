@@ -41,9 +41,7 @@ def test_pipeline_twice_gives_identical_outputs(tiny, monkeypatch, gust):
         assert max(a["expected_people_without_112"]) > 0
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: run_pipeline.py:173 exports a 'source' mast column that the "
-                   "sources.masts() fallbacks (OSM tower layer sources.py:233-238, synthetic layout "
-                   "sources.py:294) never set -> KeyError whenever WP03 load_masts() returns None")
+# regression test (bug fixed on wp/00-integrator)
 def test_pipeline_runs_when_wp03_masts_unavailable(tiny, monkeypatch):
     monkeypatch.setattr(wp03, "load_masts", lambda *a, **k: None)
     run_pipeline.main()

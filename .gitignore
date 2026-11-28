@@ -37,3 +37,4 @@ data/raw/ghsl/*
 !data/raw/era5/
 data/raw/era5/*
 !data/raw/era5/lhmt_obs.json
+!data/raw/s1/pre_early.tif

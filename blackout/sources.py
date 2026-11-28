@@ -300,6 +300,10 @@ def _synthetic_masts() -> gpd.GeoDataFrame:
 
 def _finish_masts(m: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     m = m.reset_index(drop=True)
+    if "source" not in m:  # every loader path exports the same columns (WP03 sets its own)
+        m["source"] = "osm" if (m["operator"] == "unknown").all() else "opencellid"
+    if "n_cells" not in m:
+        m["n_cells"] = 0
     m["mast_id"] = [f"M{i:03d}" for i in range(len(m))]
     m["battery_h"] = rng(2).uniform(*config.BATTERY_H, len(m)).round(1)
     note("battery", "SIMULATED", f"uniform {config.BATTERY_H[0]}-{config.BATTERY_H[1]} h per mast",

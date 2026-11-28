@@ -38,11 +38,12 @@ def map_masts_to_feeders(masts: gpd.GeoDataFrame, seg: gpd.GeoDataFrame, k: int 
     Masts with no mapped line nearby get a synthetic feeder with the district-median risk."""
     # Masts are fed from the distribution network, not from 110-330 kV transmission lines.
     dist_idx = np.where(seg["vclass"].isin(["LV/MV", "MV", "MV?", "proxy"]).values)[0]
-    pool = dist_idx if len(dist_idx) >= k else np.arange(len(seg))
+    pool = dist_idx if len(dist_idx) else np.arange(len(seg))  # HV only if no distribution line at all
     mids = seg.geometry.iloc[pool].interpolate(0.5, normalized=True)
     tree = cKDTree(np.c_[mids.x, mids.y])
     d, idx = tree.query(np.c_[masts.geometry.x, masts.geometry.y], k=min(k, len(pool)))
-    d, idx = np.atleast_2d(d), np.atleast_2d(idx)
+    # k=1 returns 1-D arrays; force (n_masts, k)
+    d, idx = np.asarray(d).reshape(len(masts), -1), np.asarray(idx).reshape(len(masts), -1)
     feeders = [list(pool[i[dd <= config.MAST_FEED_MAX_M]]) for dd, i in zip(d, idx)]
     masts = masts.copy()
     masts["feeder_mapped"] = [len(f) > 0 for f in feeders]
@@ -172,8 +173,8 @@ def village_silence(villages, masts, down, T, facilities=None):
     p_series, p12, p24, med_start, exp_hours, _ = _silence_stats(down, covers, T)
 
     vul = np.ones(V)
-    if facilities is not None and len(facilities):
-        care = facilities[facilities.get("amenity", pd.Series(dtype=str)).isin(
+    if facilities is not None and len(facilities) and "amenity" in facilities:
+        care = facilities[facilities["amenity"].isin(
             ["nursing_home", "social_facility", "hospital", "clinic"])]
         if len(care):
             d, _ = cKDTree(np.c_[care.geometry.x, care.geometry.y]).query(vxy)

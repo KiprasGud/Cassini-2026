@@ -218,9 +218,7 @@ def test_village_silence_zero_villages():
     assert len(out) == 0 and covers.shape == (0, 1)
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: model.village_silence (blackout/model.py:176) crashes with "
-                   "IndexingError when facilities has no 'amenity' column: the empty default Series "
-                   "cannot align as a boolean mask")
+# regression test (bug fixed on wp/00-integrator)
 def test_village_silence_facilities_without_amenity():
     T = _T()
     masts = _masts([(0, 0)])
@@ -241,9 +239,7 @@ def test_map_masts_to_feeders_prefers_distribution():
     assert out["feeder_mapped"].tolist() == [True, False]
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: model.map_masts_to_feeders (blackout/model.py:44-45) with a "
-                   "1-segment pool: cKDTree.query(k=1) returns 1-D arrays and np.atleast_2d turns them "
-                   "into shape (1, n_masts), so only one feeder list is built -> length mismatch ValueError")
+# regression test (bug fixed on wp/00-integrator)
 def test_map_masts_to_feeders_single_segment():
     seg = _segs(["MV"])
     masts = _masts([(500, 100), (1500, 100)])
@@ -252,9 +248,7 @@ def test_map_masts_to_feeders_single_segment():
     assert out["feeder_mapped"].tolist() == [True, True]
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: model.map_masts_to_feeders (blackout/model.py:41) falls back "
-                   "to ALL segments when fewer than k distribution segments exist, so masts get fed from "
-                   "HV transmission lines (contradicts docstring and docs/MODEL.md section 2)")
+# regression test (bug fixed on wp/00-integrator)
 def test_map_masts_to_feeders_one_distribution_segment_ignores_hv():
     seg = _segs(["MV", "HV", "HV"])
     masts = _masts([(500, 100), (1500, 100)])

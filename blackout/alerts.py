@@ -29,11 +29,12 @@ def build_alerts(villages, facilities, threshold=0.5):
     tree = cKDTree(np.c_[safe.geometry.x, safe.geometry.y]) if safe is not None and len(safe) else None
     for _, v in hot.sort_values("priority", ascending=False).iterrows():
         h = v["median_silent_start_h"]
+        h = 6.0 if np.isnan(h) else float(h)  # no silent run: warn for ~6 h after onset
         point, dist = "nearest community hall / fire station", None
         if tree is not None:
             d, i = tree.query([v.geometry.x, v.geometry.y])
             point, dist = str(safe.iloc[i]["name"]), round(float(d) / 1000, 1)
-        onset = (start + pd.Timedelta(hours=float(h) if not np.isnan(h) else 6)).isoformat()
+        onset = (start + pd.Timedelta(hours=h)).isoformat()
         alerts.append({
             "status": "SIMULATED - Galileo EWSS not yet operational",
             "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",

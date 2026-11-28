@@ -71,6 +71,10 @@ the town's cells (only Girežeris lies within 3.6 km).
   "post-event update" mode of the tool, not as a forecast input. Without imagery, a random 50 % of forest
   roads next to high-risk lines is blocked and labelled SIMULATED. Counts are distinct roads (a two-way road
   is two graph edges).
+  Only non-residential roads inside the municipality count: WP05's validation (docs/S1_VALIDATION.md) found
+  that 40 of the 45 unfiltered hits were town streets in Alytus/Druskininkai, where a ~70 m pixel mixes
+  buildings, gardens and trees. **With that filter the current 70 m imagery blocks 0 roads** — so routing
+  in this demo is on the open network, and Sentinel-1 confirms no road closure until a 20 m export exists.
 - Galileo OSNMA (WP01): `osnma/run_osnma.py --sample` runs a real OSNMAlib cryptographic verification of
   OSNMAlib's bundled Septentrio recording (12 Dec 2025, 11 satellites authenticated, TTFAF 90 s). That is a
   real Galileo signal but **not a crew device**, so the crew flags are PARTIAL; they become REAL only with a

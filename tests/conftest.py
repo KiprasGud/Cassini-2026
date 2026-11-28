@@ -34,6 +34,9 @@ def tiny_area(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "WEB_DATA", tmp_path / "web_data")
     monkeypatch.setattr(config, "BBOX", _fixture_bbox())
     monkeypatch.setattr(config, "N_SIMULATIONS", 40)
+    from blackout import masts as wp03  # WP03 resolves its default paths at import time
+    monkeypatch.setattr(wp03, "CELLS_PATH", FIXTURE_WP00 / "cells" / "246.csv.gz")
+    monkeypatch.setattr(wp03, "OSM_MASTS_PATH", FIXTURE_WP00 / "osm" / "masts.gpkg")
     sources.PROVENANCE.clear()
     yield tmp_path
     sources.PROVENANCE.clear()
