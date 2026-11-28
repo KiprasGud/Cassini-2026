@@ -2,6 +2,7 @@
 import { state, getJson } from './state.js';
 import { tr } from './i18n.js';
 import { map, svgIcon, NODE_SVG } from './map.js';
+import { nodePopup } from './popup.js';
 
 export function renderSpaceChips(nodesOverride = null) {
   const { D } = state;
@@ -44,14 +45,8 @@ export function renderNodesLayer(nodesList) {
     if (typeof n.lat !== 'number' || typeof n.lon !== 'number') continue;
     const color = n.mains ? '#2B746E' : (n.battery_pct <= 25 ? '#A8352A' : '#D9824F');
     const icon = svgIcon(`<span title="${n.node_id}">${NODE_SVG(color)}</span>`, 'node-icon', 28, 28);
-    const badge = n.simulated ? '<span class="badge SIMULATED">SIMULATED</span>' : '<span class="badge REAL">LIVE</span>';
     const marker = L.marker([n.lat, n.lon], { icon });
-    marker.bindPopup(
-      `<b>Node ${n.node_id}</b> ${badge}<br>`
-      + (n.village_name ? `${n.village_name} (${n.village_id || ''})<br>` : '')
-      + `Mains: <b>${n.mains ? 'ON' : 'OFF (on battery)'}</b><br>`
-      + `Battery: <b>${n.battery_pct}%</b> · ${n.ts_utc}`,
-    );
+    marker.bindPopup(() => nodePopup(n));
     marker.addTo(grp);
   }
   layers.nodes = grp.addTo(map);
