@@ -87,6 +87,7 @@ def dispatch(G, masts, villages, covers, depots, block):
     targets = targets[(targets.value > 1) & targets.deadline_h.notna()].sort_values(
         "value", ascending=False).head(40)
     if not len(targets) or not len(depots):
+        osnma_crew_status(0)  # still record where crew trust would come from
         return gpd.GeoDataFrame(columns=["geometry"], crs=config.METRIC_CRS), []
 
     tnode = dict(zip(targets.mast_id, ox.distance.nearest_nodes(

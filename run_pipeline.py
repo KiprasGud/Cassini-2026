@@ -135,7 +135,7 @@ def main():
         "crews": [{k: c[k] for k in ("crew", "depot", "osnma")} for c in crews],
         "s1_images": s1_images,
         "provenance": src.PROVENANCE,
-        "generated_utc": pd.Timestamp.utcnow().isoformat(),
+        "generated_utc": pd.Timestamp.now("UTC").isoformat(),
     }
     (config.WEB_DATA / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1),
                                                encoding="utf-8")
