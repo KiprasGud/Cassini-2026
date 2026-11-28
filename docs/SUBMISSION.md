@@ -1,42 +1,95 @@
 # 112 Blackout Forecaster — Submission Summary (max 2 pages)
 
 **Challenge:** 2 — Space-enabled crisis response and civil resilience · **Location:** Kaunas, Lithuania
-**Team coordinator:** _name_ · **Team & roles:** _name – geospatial/backend · name – frontend · name – GNSS/Galileo · name – business & pitch_
+**Team coordinator:** **TODO (team): name** · **Team & roles:** **TODO (team): name – geospatial/backend · name – frontend · name – GNSS/Galileo · name – business & pitch** (placeholders — do not submit as is)
 **Repository:** https://github.com/KiprasGud/Cassini-2026
 
+Sources: every external fact is listed with its URL in `docs/RESEARCH.md` (IDs F01–F16). Model numbers come
+from `web/data/meta.json` (key named in brackets) and are **model output (INFERRED)**, not observations.
+
 ## Problem
-On 22 August 2026 Cyclone Priska cut power to more than 268,000 electricity customers in Lithuania (https://www.alfa.lt/) and took roughly 800 of ~6,000 mobile base stations off the grid (LRT reporting, https://www.lrt.lt/). Backup batteries last 2–12 hours. Once they drain, residents in affected rural parishes lose mobile connectivity and **112 emergency calling**. Each mobile operator sees only its own towers, and ESO sees only its power lines. **Nobody can tell municipal crisis teams which communities will lose 112 next, or which generator deployment saves the most people.**
+The 22 August 2026 storm (named Priska in Baltic insurer reporting [F07]) left about 268,000 electricity
+customers in Lithuania without power at its peak [F01]. Around 800 of Lithuania's ~6,000 mobile base
+stations were temporarily out of service, and their backup batteries last between 2 and 12 hours [F03, F04].
+When those batteries drain, rural villages lose mobile service and with it **112 emergency calling**. Each
+operator sees only its own towers and ESO sees only its power lines. **Nobody can tell a municipal crisis team
+which villages will lose 112 next, or where a generator saves the most people.**
 
 ## Solution
-A forecasting, dispatch, and last-mile warning platform for civil protection (PAGD, municipalities), the regulator (RRT), and operators:
-1. **Grid failure forecast:** ~1 km power line segments (`1,242` segments in Varėna) are scored from forest corridor exposure, terrain (Copernicus DEM), soil wetness, and storm wind gusts.
-2. **Cross-operator time-to-silence:** `300` Monte Carlo runs (`0–48 h`) simulate mast battery countdowns across `126` masts and `324` settlements (`19,824` residents in model). Under EU 112 rules, a village loses 112 only when *every* covering mast of *any* operator goes off air.
-3. **Resilience dispatch & Village Nodes:** Mobile generators are routed from `8` OSM fire stations around Sentinel-1 road blocks, paired with **Teltonika-ready Village Resilience Nodes** (`node/server.py`, `node/device.py`) that stream live mains-loss and battery telemetry. Crew positions carry **Galileo OSNMA** verification (`osnma/run_osnma.py` verified via OSNMAlib on Septentrio SBF: `155` subframes, `11` authenticated satellites, `90 s` TTFAF).
-4. **Last-mile satellite warning:** At-risk settlements receive **Galileo EWSS** alerts encoded into 122-bit **CAMF** hex payloads (`blackout/ewss.py`) with pre-indexed Lithuanian/English guidance pointing to the nearest safe hub.
+A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, municipalities), the regulator
+(RRT) and operators, demonstrated on Varėna district:
+1. **Grid failure forecast.** `1,242` ~1 km power-line segments [`line_segments`] are scored from
+   forest-corridor exposure, terrain (Copernicus DEM) and storm timing. Storm onset is **real**: LHMT station
+   observations put it at 22 Aug 10:00 UTC at Varėna AMS (max station gust 18.3 m/s) [`provenance.storm_onset`].
+   The model wind field is still a **simulated uniform 28 m/s** gust and soil wetness is **not used**; ERA5 /
+   ERA5-Land loaders are built, download pending [`provenance.wind`, `provenance.soil`].
+2. **Time-to-silence for every village.** `300` Monte Carlo runs [`simulations`] simulate mast battery
+   countdowns for `91` mobile masts [`masts`; 35 non-mobile, broadcast or foreign OSM towers removed] and `324`
+   settlements (`19,824` people) [`villages`, `people_in_area_model`]. Because a phone can place an emergency
+   call on another operator's network [F12], a village loses 112 only when *every* covering mast is off air.
+   The model is built to be cross-operator, but **all 91 masts have operator "unknown"** (OSM; OpenCelliD import
+   pending). **`2,651` people in `98` villages have no mapped mast within 5 km**: their coverage is unknown and
+   they are **not counted** in the figures below [`people_without_mapped_coverage`, `baseline_no_coverage_villages`].
+3. **Resilience dispatch.** Generator crews from `8` OSM fire stations are routed on the OSM road graph.
+   Sentinel-1 is a **post-event update** (27 Aug image), not a forecast input. At ~70 m, Sentinel-1 shows forest damage signals (forest VV drops 17:1 over rises; about 6:1 after removing a calibration bias) but confirms no road closure inside the district; a 20 m export is the next step
+   [`provenance.road_blockage`, `docs/S1_VALIDATION.md`].
+   **Galileo OSNMA:** we ran OSNMAlib on its bundled Septentrio recording from 2025-12-12 — a real Galileo
+   signal, **not a crew device** — and authenticated `11` satellites from `155` subframes, first authenticated
+   fix after `90 s` [`osnma`, `docs/OSNMA.md`]. In the demo this sample result is applied to every crew
+   [`provenance.osnma`, PARTIAL]; real crew trust flags need a phone GnssLogger log. Crew C2's spoofing failure
+   is **simulated** [`provenance.osnma_spoof_demo`].
+4. **Village Resilience Node.** Node server + simulator built (`node/`); Teltonika integration documented
+   (`docs/NODE.md`), **hardware test pending**. The pipeline can let a live (non-simulated) node on battery set
+   the battery time of nearby masts; no live node fed this run.
+5. **Last-mile warning.** `5` at-risk villages get a Lithuanian/English alert pointing to the nearest help point,
+   [`provenance.ewss_alerts`]. Each alert is also encoded as a 122-bit message following the field layout of the
+   published Galileo EWSS Common Alert Message Format (CAMF Issue 1.2, March 2026,
+   https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf). This is a structured
+   draft: the provider ID and library version are placeholders, and there is no official test message to check
+   it against. EWSS is not operational [F10], so the broadcast is simulated [`provenance.ewss_camf`]. Free
+   Lithuanian text cannot be encoded, only CAMF instruction codes.
 
-**Demo highlights (`web/data/meta.json`):** Unmitigated peak reaches **1,235** people without 112 at `T+14 h`. Audited dispatch scenarios (WP06) show peak outage dropping across an operational range of **111–1,794** (`~851` under realistic 24 h fuel / 85% reliability vs `15` under ideal 36 h / 100% assumptions).
+**Headline (model output, INFERRED, not validated against observed outages).** Without action, the model
+expects **1,217** people without 112 at the peak, `T+14 h` after onset [`peak_people_without_112.no_plan`].
+Eight crews delivering generators to 24 masts cut that peak to **155** [`peak_people_without_112.plan`] under
+realistic assumptions: generators refuelled, 20 % generator failure, crews leave at T+2 h, travel time ×1.5,
+OSNMA-failed crew not counted [`plan_assumptions`]. Across WP06's alternative assumptions the plan peak ranges
+from **1 to 1,170** [`plan_range`]; without refuelling most of the benefit is lost (`docs/VALIDATION.md`).
+The plan avoids **17,491 people-hours** without 112 in the first 36 h [`people_hours_avoided_0_36`].
 
 ## EU Space Data and Services Used
-| Programme | Asset | Use |
-|---|---|---|
-| Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (orbit 153) | Forest-masked VV drop (>3 dB) damage & blocked forest roads (`86` segments) |
-| Copernicus | Copernicus DEM GLO-30 | Terrain exposure along power lines |
-| Copernicus | GHSL population grid (2025) | Settlement-level population (`19,812` assigned) |
-| Copernicus | ERA5 / ERA5-Land & CLMS (adapters ready) | Storm gusts, soil wetness, Tree Cover Density (fallback simulated where not yet downloaded) |
-| Galileo | OSNMA (operational since 24 Jul 2025) | Real OSNMAlib authentication (`155` subframes, `11` sats, TTFAF `90 s`); scripted C2 spoof alert in demo |
-| Galileo | EWSS / CAMF v1.2 format | 122-bit binary CAMF hex encoding (`blackout/ewss.py`, labelled simulated — service under development) |
+| Programme | Asset | Use | Status |
+|---|---|---|---|
+| Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (relative orbit 153, `config.py`) | Post-event update (27 Aug): forest-masked VV drop > 3 dB → forest damage signal; road check finds 0 closures inside the district at ~70 m | imagery REAL, road blockage INFERRED (none) |
+| Copernicus | DEM GLO-30 | Terrain exposure along lines | REAL |
+| Copernicus | GHSL population grid (2025) | Settlement population | REAL |
+| Copernicus | ERA5 / ERA5-Land, CLMS Tree Cover Density | Gusts, soil wetness, forest | loaders built, **not yet used** (wind SIMULATED) |
+| Galileo | OSNMA (Initial Service declared 24 Jul 2025 [F09]) | Crew-position trust | real verification of OSNMAlib's sample recording (PARTIAL); applied to crews for the demo; C2 spoof SIMULATED |
+| Galileo | EWSS, CAMF Issue 1.2 (Mar 2026) [F11] | 122-bit CAMF-structured draft per alert (`camf_hex`) | service under development [F10]; encoding draft, broadcast SIMULATED |
 
-APIs/tools: Copernicus Data Space Ecosystem (CDSE / Copernicus Browser), CDS API, OSNMAlib, OpenStreetMap/`osmnx`, GeoPandas, Leaflet, Teltonika RutOS (`Data to Server` / `Event Juggler`).
+APIs/tools: Copernicus Data Space Ecosystem (Copernicus Browser), CDS API, LHMT open API (api.meteo.lt),
+OSNMAlib, OpenStreetMap / `osmnx`, GeoPandas, Leaflet, Teltonika RutOS `Data to Server` (documented).
 
-## Users, Market and Business Model
-- **Buyers & operators:** Mobile operators (resilience audits toward RRT mid-2028 targets), ESO (reducing >72 h automatic compensation), PAGD & municipalities (storm-ops SaaS + Teltonika resilience kits).
-- **Revenue model (hypotheses):** (1) District/operator resilience audits; (2) Storm-Ops municipal/national SaaS licence; (3) Village Resilience Kits (Teltonika RUT956 + 12 V LiFePO4 DC-UPS + monitoring). Year 1 targets grant-funded pilots (EEA/Norway Civil Protection Programme, ESA BIC Lithuania).
-- **Scale:** Same storm → grid → 112 failure chain affects Latvia, Estonia, Finland, Poland, and Sweden.
+## Users, Market and Business Model (details: `docs/BUSINESS.md`)
+- **Users / buyers:** PAGD and municipalities (60 in Lithuania [F15]); operators facing RRT's requirement to
+  have resources to maintain and restore communications by mid-2028 [F06]; ESO, which pays compensation
+  automatically for outages not restored within 72 h [F08].
+- **Revenue (hypotheses, not validated):** resilience audits per district/operator; Storm-Ops licence for
+  municipalities/PAGD; Village Resilience Kits. Year 1: grant-funded pilot (EEA civil protection programme
+  [F14], ESA BIC Lithuania [F13]).
+- **Scale:** the same storm hit Latvia and Estonia [F16]; Finland and Poland are target markets.
 
-## What Is Real and What Is Simulated (Full Transparency)
-- **Real:** Sentinel-1 change, DEM, GHSL population, OSM study boundary/facilities/depots, OSNMAlib `--sample` run (`155` subframes, `11` sats).
-- **Partial:** Power lines (`1,007 km` OSM), OSM forest polygons, OSM masts (operators unknown until OpenCelliD/RRT added).
-- **Inferred:** Sentinel-1 forest road blockage (`86` segments), generator dispatch effect (audited range reported).
-- **Simulated:** Uniform fallback `28 m/s` wind (`ERA5` adapter ready), `2–12 h` mast batteries (replaceable live by Teltonika/local `node/` telemetry), crew C2 spoof replay, and Galileo EWSS broadcast delivery.
+## What Is Real and What Is Simulated (from `meta.json.provenance`)
+- **Real:** Sentinel-1 imagery, Copernicus DEM, GHSL population, OSM study area, facilities and fire-station
+  depots, storm onset from LHMT stations.
+- **Partial:** OSM power lines (`1,007 km`), OSM forest, OSM masts (91, operator unknown), OSNMA (real
+  verification of OSNMAlib's sample recording, not a crew device).
+- **Inferred:** feeders (41 of 91 masts on a mapped grid path, rest nearest-line fallback), Sentinel-1 road
+  check (0 roads blocked inside the district at ~70 m; post-event image), calibration, dispatch effect.
+- **Simulated:** uniform `28 m/s` wind, soil wetness not used, `2–12 h` batteries, C2 spoofing alert, crew
+  track on the map (OSNMAlib sample status replayed on a demo route), EWSS alerts, CAMF encoding (draft) and broadcast, node telemetry.
+- **Not counted:** 2,651 people in 98 villages with no mapped mast within 5 km.
+- **Data security:** the demo uses only public OSM data; in the pilot, operator and ESO asset data stays
+  inside the authority's environment; public outputs are village-level.
 
-**Pilot ask:** One storm-exposed Lithuanian municipality + RRT-facilitated operator mast/battery data exchange.
+**Pilot ask:** one storm-exposed Lithuanian municipality + RRT-facilitated operator mast/battery data.

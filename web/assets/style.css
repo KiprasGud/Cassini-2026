@@ -214,6 +214,7 @@ button:disabled {
   font-size: 26px;
   font-variant-numeric: tabular-nums;
   min-width: 82px;
+  white-space: nowrap; /* keep "T+14 h" on one line */
 }
 
 input[type=range] {

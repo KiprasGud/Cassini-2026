@@ -27,10 +27,11 @@ const I18N = {
     alertPrompt: 'Click a village to preview its Galileo EWSS warning.',
     noAlert: 'No warning needed for this village (P(24 h) below 50%).',
     noDispatch: 'No dispatch (no depots or no at-risk masts)',
-    footerBase: 'Map data © OpenStreetMap contributors. Contains modified Copernicus data.',
+    footerBase: 'Map data © OpenStreetMap contributors (ODbL). Contains modified Copernicus Sentinel data (2026) and Copernicus DEM; GHSL population © European Commission, JRC. Weather observations: LHMT (meteo.lt, CC BY-SA 4.0). Galileo OSNMA verification with OSNMAlib (EUPL-1.2).',
     footerOcid: 'Cell tower locations derived from OpenCelliD (CC BY-SA).',
     nodesTitle: 'Village resilience nodes',
     osnmaTitle: 'Galileo OSNMA track',
+    osnmaDemo: ' (simulated demo route)',
     legendTitle: 'P(village has no 112)',
     searchPlaceholder: 'Filter villages (e.g. Merkine, Marcinkonys)…',
   },
@@ -61,10 +62,11 @@ const I18N = {
     alertPrompt: 'Paspauskite gyvenvietę, kad peržiūrėtumėte EWSS įspėjimą.',
     noAlert: 'Šiai gyvenvietei įspėjimas nereikalingas (P(24 val.) < 50 %).',
     noDispatch: 'Ekipažų maršrutų nėra',
-    footerBase: 'Žemėlapis © OpenStreetMap bendruomenė. Naudojami modifikuoti Copernicus duomenys.',
+    footerBase: 'Žemėlapis © OpenStreetMap bendruomenė (ODbL). Naudojami modifikuoti Copernicus Sentinel (2026) ir Copernicus DEM duomenys; GHSL gyventojai © Europos Komisija, JRC. Orų stebėjimai: LHMT (meteo.lt, CC BY-SA 4.0). Galileo OSNMA tikrinimas su OSNMAlib (EUPL-1.2).',
     footerOcid: 'Bokštų duomenys iš OpenCelliD (CC BY-SA).',
     nodesTitle: 'Kaimų atsparumo mazgai',
     osnmaTitle: 'Galileo OSNMA trasa',
+    osnmaDemo: ' (imituotas demonstracinis maršrutas)',
     legendTitle: 'P(kaimas be 112)',
     searchPlaceholder: 'Ieškoti gyvenvietės (pvz. Merkinė, Žiūrai)…',
   },
@@ -597,7 +599,11 @@ function toggleLiveNodes() {
   if (layers.blocked) overlays['Blocked roads'] = layers.blocked;
   if (layers.s1) overlays['Sentinel-1 change'] = layers.s1;
   if (layers.depots) overlays.Depots = layers.depots;
-  if (layers.osnmaTrack) overlays[tr('osnmaTitle')] = layers.osnmaTrack;
+  if (layers.osnmaTrack) {
+    // the C01 track is a replay of the sample recording on a demo route unless it came from a crew phone
+    const demo = D.osnmaTrack.features.some((f) => f.properties && f.properties.simulated);
+    overlays[tr('osnmaTitle') + (demo ? tr('osnmaDemo') : '')] = layers.osnmaTrack;
+  }
   if (m.s1_images) {
     const b = m.s1_images.bounds;
     const [d0, d1] = m.s1_images.dates;
