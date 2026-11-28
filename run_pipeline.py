@@ -237,9 +237,11 @@ def main():
              + f"fuel {fuel_h:.0f} h; {len(refuel_events)} scheduled refuel visits"
              + f"; {config.PLAN_GEN_FAIL:.0%} of generators fail; crews leave at T+{config.MOBILISE_H:g} h; "
              f"travel x{config.PLAN_TRAVEL_MULT:g}; {n_excluded_crews} unauthenticated crews excluded")
-    alert_list = alerts.build_alerts(vill, fac)
+    alert_list = alerts.build_alerts(vill, fac, routes=eff, covers=covers, masts=masts)
+    n_eta = sum(a.get("alert_type") == "reachable_eta" for a in alert_list)
     src.note("ewss_alerts", "SIMULATED", "village alerts with CAMF fields (EWSS not operational)",
-             f"{len(alert_list)} village alerts")
+             f"{len(alert_list)} village alerts ({n_eta} reachable with crew ETA, "
+             f"{len(alert_list) - n_eta} unreachable with nearest help point)")
     # WP07 (blackout/ewss.py): each alert also encoded as a 122-bit CAMF Issue 1.2 message (structured
     # draft: provider ID and library version are placeholders; no official test vector exists)
     from blackout import ewss
