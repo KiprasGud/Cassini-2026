@@ -248,7 +248,7 @@
   },
   "wind": {
    "status": "REAL",
-   "source": "Copernicus ERA5 hourly fg10 (10 m gust), nearest 0.25° cell",
+   "source": "Copernicus ERA5 hourly fg10 (10 m gust), nearest 0.25° cell, via Open-Meteo archive API (open-meteo.com, CC BY 4.0)",
    "detail": "peak per segment 23.4-24.5 m/s; onset_h = hour of peak after 2026-08-22T09:00:00"
   },
   "soil": {
@@ -337,5 +337,5 @@
    "detail": "23 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T09:52:23.940428+00:00"
+ "generated_utc": "2026-11-28T09:58:29.966661+00:00"
 }
