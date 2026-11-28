@@ -1,4 +1,4 @@
-/* Shareable view state in location.hash: #h=12&plan=1&tab=crews&v=V042&lang=lt (unknown keys are ignored). */
+/* Shareable view state in location.hash: #m=vilniaus-r&h=12&plan=1&tab=crews&v=V042&lang=lt (unknown keys are ignored). */
 import { state } from './state.js';
 
 const TABS = ['villages', 'crews', 'data'];
@@ -13,6 +13,7 @@ export function readHash() {
   if (TABS.includes(q.get('tab'))) view.tab = q.get('tab');
   if (q.get('v')) view.village = q.get('v');
   if (q.get('lang') === 'en' || q.get('lang') === 'lt') view.lang = q.get('lang');
+  if (/^[a-z0-9-]{2,40}$/.test(q.get('m') || '')) view.m = q.get('m');
   return view;
 }
 
@@ -20,6 +21,7 @@ export function readHash() {
 export function writeHash() {
   if (!state.hashReady) return;
   const q = new URLSearchParams();
+  if (state.muni) q.set('m', state.muni);
   q.set('t', String(state.t));
   q.set('plan', state.usePlan ? '1' : '0');
   q.set('tab', state.tab);

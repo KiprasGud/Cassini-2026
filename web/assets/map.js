@@ -3,8 +3,9 @@ import { state, OP_COLOR, ramp, pick } from './state.js';
 import { tr } from './i18n.js';
 import { setT, showAlert } from './panels.js';
 import { h } from './dom.js';
+import { buildNational, paintNational } from './national.js';
 import {
-  villagePopup, mastPopup, depotPopup, crewPopup, linePopup, osnmaPopup, depotName,
+  villagePopup, mastPopup, depotPopup, crewPopup, linePopup, osnmaPopup, depotName, blockedPopup,
 } from './popup.js';
 
 /* ---------- map icons (see Figma "Map icons & Report") ---------- */
@@ -62,7 +63,17 @@ export function renderLegend() {
   const row = (color, label) => { const dot = h('span', { className:'dot', 'aria-hidden':'true' }); dot.style.background = color; return h('div', {}, dot, label); };
   const rows = [h('b', {}, tr('legendTitle')), ...[[0, '<5%'], [0.1, '5–25%'], [0.3, '25–50%'], [0.6, '50–75%'], [0.8, '>75%']].map(([p, s]) => row(ramp(p), s)), h('div', {}, tr('lgMast')), h('div', {}, tr('lgDepot')), h('div', {}, tr('lgCrew'))];
   if (hasOps) rows.push(h('b', {}, 'Operators'), ...['Telia', 'Bitė', 'Tele2'].map((op) => row(OP_COLOR[op], op)));
-  rows.push(h('div', {}, `┅ ${tr('lgBlocked')}`)); el.replaceChildren(...rows);
+  const kinds = new Set(((D.blocked || {}).features || []).map((f) => f.properties.kind || 'blocked'));
+  if (kinds.size) rows.push(h('b', {}, tr('lgBlocked')));
+  for (const k of ['forecast', 's1_candidate', 's1_confirmed', 'reported', 'manual', 'blocked']) {
+    if (!kinds.has(k)) continue;
+    const sw = h('span', { className: 'line-swatch', 'aria-hidden': 'true' });
+    Object.assign(sw.style, { display: 'inline-block', width: '18px', verticalAlign: 'middle',
+      borderTop: `3px ${BLOCK_STYLE[k].dashArray ? 'dashed' : 'solid'} ${BLOCK_STYLE[k].color}` });
+    rows.push(h('div', {}, sw, ' ', tr('bk_' + k)));
+  }
+  if (state.layers.municipalities) rows.push(h('div', {}, tr('lgMunis')));
+  el.replaceChildren(...rows);
 }
 
 export function addLegend() {
@@ -115,9 +126,25 @@ function buildOsnmaTrack(fc) {
   return group;
 }
 
+/* Blocked-road kinds (C09 v2): forecast drawn with opacity = p_block; satellite candidates dashed. */
+export const BLOCK_STYLE = {
+  forecast: { color: '#6B3FA0', weight: 3 },
+  s1_candidate: { color: '#2F5DA8', weight: 3, dashArray: '3 6' },
+  s1_confirmed: { color: '#A8352A', weight: 4 },
+  reported: { color: '#A8352A', weight: 4 },
+  manual: { color: '#A8352A', weight: 4, dashArray: '8 4' },
+  blocked: { color: '#6B3FA0', weight: 3, dashArray: '4 4' }, // files written before C09 v2
+};
+const blockStyle = (p) => {
+  const st = BLOCK_STYLE[p.kind] || BLOCK_STYLE.blocked;
+  const pb = Number(p.p_block);
+  return { ...st, opacity: p.kind === 'forecast' && Number.isFinite(pb) ? Math.max(0.25, Math.min(1, pb)) : 0.9 };
+};
+
 /** Colour village and mast markers for hour `t`. */
 export function paintMap(t) {
   const { layers } = state;
+  paintNational(t);
   if (layers.villages) {
     layers.villages.eachLayer((l) => {
       const p = pick(l.feature.properties, 'p_series')[t] || 0;
@@ -162,7 +189,12 @@ export function buildLayers(m) {
   }
 
   if (D.blocked) {
-    layers.blocked = L.geoJSON(D.blocked, { style: { color: '#6B3FA0', weight: 3, dashArray: '4 4' } }).addTo(map);
+    // forecast roads below p_block 0.2 are left out by default (PLAN_V2 D1)
+    layers.blocked = L.geoJSON(D.blocked, {
+      filter: (f) => f.properties.kind !== 'forecast' || !(Number(f.properties.p_block) < 0.2),
+      style: (f) => blockStyle(f.properties),
+      onEachFeature: (f, l) => l.bindPopup(() => blockedPopup(f.properties)),
+    }).addTo(map);
   }
 
   if (D.s1) {
@@ -222,7 +254,7 @@ export function buildLayers(m) {
   if (D.depots) {
     layers.depots = L.geoJSON(D.depots, {
       pointToLayer: (f, ll) => L.marker(ll, { icon: svgIcon(DEPOT_SVG, 'depot-icon', 30, 36, 34) }),
-      onEachFeature: (f, l) => l.bindTooltip(() => depotName(f.properties.name)).bindPopup(() => depotPopup(f.properties.name)),
+      onEachFeature: (f, l) => l.bindTooltip(() => depotName(f.properties.name)).bindPopup(() => depotPopup(f.properties)),
     }).addTo(map);
   }
 
@@ -230,7 +262,9 @@ export function buildLayers(m) {
     layers.osnmaTrack = buildOsnmaTrack(D.osnmaTrack).addTo(map);
   }
 
+  const national = buildNational();
   const overlays = {
+    ...national,
     'Power lines at risk': layers.lines,
     'Phone masts': layers.masts,
     Villages: layers.villages,
@@ -247,8 +281,8 @@ export function buildLayers(m) {
   if (m.s1_images) {
     const b = m.s1_images.bounds;
     const [d0, d1] = m.s1_images.dates;
-    overlays[`Satellite before storm (${d0})`] = L.imageOverlay('data/' + m.s1_images.pre, b, { opacity: 0.8 });
-    overlays[`Satellite after storm (${d1})`] = L.imageOverlay('data/' + m.s1_images.post, b, { opacity: 0.8 });
+    overlays[`Satellite before storm (${d0})`] = L.imageOverlay(state.base + m.s1_images.pre, b, { opacity: 0.8 });
+    overlays[`Satellite after storm (${d1})`] = L.imageOverlay(state.base + m.s1_images.post, b, { opacity: 0.8 });
   }
   state.layerControl = L.control.layers(null, overlays, { collapsed: true }).addTo(map);
 }

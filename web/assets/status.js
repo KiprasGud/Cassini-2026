@@ -1,17 +1,19 @@
 /* Loading, error and empty states for the data fetches (issue #60). Texts are set with textContent only. */
 import { tr } from './i18n.js';
+import { state } from './state.js';
 
 /* Data files that are normally absent (written only when a live node ran): a 404 is not worth a banner. */
-const QUIET_WHEN_MISSING = new Set(['nodes.json']);
+const QUIET_WHEN_MISSING = new Set(['nodes.json', 'national.json', 'municipalities.geojson', 'fire_stations.geojson']);
 export const REQUIRED = { 'meta.json': 'meta', 'villages.geojson': 'villages', 'masts.geojson': 'masts' };
 
 export const status = { issues: [], fatal: false, dismissed: false };
 
-/** Fetch web/data/<file>; null on failure, and the failure is recorded in status.issues. */
-export const getData = async (file) => {
+/** Fetch <state.base><file> (web/data/ or web/data/m/<slug>/ for a chosen municipality), or web/data/<file>
+    when `root` is set (national files); null on failure, and the failure is recorded in status.issues. */
+export const getData = async (file, root = false) => {
   const issue = (reason) => { status.issues.push({ file, reason }); return null; };
   try {
-    const r = await fetch('data/' + file, { cache: 'no-store' });
+    const r = await fetch((root ? 'data/' : state.base) + file, { cache: 'no-store' });
     if (r.status === 404) return QUIET_WHEN_MISSING.has(file) ? null : issue('Missing');
     if (!r.ok) return issue('Net');
     try { return await r.json(); } catch { return issue('Invalid'); }
