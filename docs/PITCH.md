@@ -8,30 +8,30 @@ Speakers: **TODO (team)** — assign names to "Business lead", "Demo driver", "G
 |---|---|---|
 | 0:00–0:25 | Business lead | "On 22 August this year a storm left about 268,000 customers in Lithuania without power [F01]. Around 800 of the country's ~6,000 mobile base stations went out of service [F03]. Their backup batteries last 2 to 12 hours [F04]. When they die, rural residents cannot call **112**. Today nobody can tell a crisis team **which village goes silent next**." |
 | 0:25–0:40 | Business lead | "Each operator sees only its own towers, ESO only its lines. A phone can call 112 through another operator's mast [F12], so a village goes silent only when **every** mast covering it is down. We built that combined view." |
-| 0:40–1:30 | Demo driver | Open `web/index.html` → **▶ Story mode**. `T+0 → T+6 → T+14 h`: villages turn amber → red; peak `1,217` people expected without 112 at `T+14 h` in Varėna [`peak_people_without_112.no_plan`] — "a model estimate; storm onset from real LHMT station data, the wind field is still a placeholder". Toggle **Sentinel-1 change** and **Blocked roads**: "Sentinel-1 is our post-event update, from the 27 August image. At ~70 m, Sentinel-1 shows forest damage signals (forest VV drops 17:1 over rises; about 6:1 after removing a calibration bias) but confirms no road closure inside the district; a 20 m export is the next step [`provenance.road_blockage`]." |
+| 0:40–1:30 | Demo driver | Open `web/index.html` → **▶ Story mode**. `T+0 → T+6 → T+14 h`: villages turn amber → red; peak `1,006` people expected without 112 at `T+14 h` in Varėna [`peak_people_without_112.no_plan`] — "a model estimate; storm onset from real LHMT station data, the wind field is still a placeholder". Toggle **Sentinel-1 change** and **Blocked roads**: "Sentinel-1 is our post-event update, from the 27 August image. At ~70 m, Sentinel-1 shows forest damage signals (forest VV drops 17:1 over rises; about 6:1 after removing a calibration bias) but confirms no road closure inside the district; a 20 m export is the next step [`provenance.road_blockage`]." |
 | 1:30–2:00 | GNSS / hardware | **Dispatch plan** + **OSNMA**: "Crews leave from 8 fire stations. Near the Belarus border GNSS spoofing is a real risk, so each crew position carries a Galileo OSNMA trust flag. What is real: we ran OSNMAlib on a real Galileo recording — OSNMAlib's own Septentrio sample, not a crew device — and authenticated 11 satellites [`osnma`]. For the demo that result is applied to every crew; C2's spoofing alert is **simulated**, and its masts are not counted in the plan." Click a red village → LT/EN warning + CAMF hex (e.g. `4fc06f20ef0122ccf4916b2530072400`): "the alert is also encoded as a 122-bit message following the Galileo EWSS CAMF Issue 1.2 field layout — a structured draft with placeholder provider ID. EWSS is not operational yet [F10], so the broadcast is simulated." *(Optional, only if a node is running: `node.sim` shows a node flip from mains to battery — say "simulated node; Teltonika hardware test pending".)* |
-| 2:00–2:40 | Business lead | "Story mode switches the generator plan on: 24 masts get generators. With refuelling, 20 % generator failures and crews leaving two hours in, the peak falls from 1,217 to **155** people, and about 17,500 people-hours of 112 access are saved [`peak_people_without_112`, `people_hours_avoided_0_36`]. Without refuelling most of that is lost. Operators must be able to keep communications running by mid-2028 [F06]; ESO pays compensation automatically after 72 hours [F08]. We offer resilience audits, a Storm-Ops licence and village kits — pricing still to be validated." |
+| 2:00–2:40 | Business lead | "Story mode switches the generator plan on: 24 masts get generators. With refuelling, 20 % generator failures and crews leaving two hours in, the peak falls from 1,006 to **71** people, and about 15,400 people-hours of 112 access are saved [`peak_people_without_112`, `people_hours_avoided_0_36`]. Without refuelling most of that is lost. Operators must be able to keep communications running by mid-2028 [F06]; ESO pays compensation automatically after 72 hours [F08]. We offer resilience audits, a Storm-Ops licence and village kits — pricing still to be validated." |
 | 2:40–3:00 | Business lead | "Copernicus shows where the grid breaks; Galileo checks crew positions and prepares satellite warnings. Pilot ask: one municipality and RRT-facilitated operator mast data. Lithuania first, then Latvia and Estonia, hit by the same storm [F16]." |
 
 ## Demo Rules
-- Say **simulated** out loud for: uniform 28 m/s wind field, 2–12 h batteries, C2 spoofing alert, the crew
+- Say **simulated** out loud for: 2–12 h batteries, C2 spoofing alert, the crew
   track on the map (sample OSNMA status replayed on a demo route), EWSS alerts, CAMF encoding (draft) and broadcast, any node shown.
 - CAMF wording: say "122-bit CAMF-structured draft". Never say "CAMF-compliant", "bit-exact" or "sent via
   Galileo".
-- Headline = "1,217 → 155 with refuelling, 20 % generator failures, T+2 h departure". The ideal-case numbers
+- Headline = "1,006 → 71 with refuelling, 20 % generator failures, T+2 h departure". The ideal-case numbers
   (e.g. a plan peak of 1 in `plan_range`) may only be said if labelled **ideal**.
 - Keep `web/report.html` open in a second tab as a backup, plus `python -m http.server 8000 --directory web`
   in case venue Wi-Fi drops.
 
 ## Hard Judge Questions & Concise Answers
-- *"1,217 → 155 looks too good."* — "It already includes refuelling, 20 % generator failures, a 2 h departure,
+- *"1,006 → 71 looks too good."* — "It already includes refuelling, 20 % generator failures, a 2 h departure,
   ×1.5 travel time and drops the crew with a failed OSNMA check [`plan_assumptions`]. Across WP06's variants the
-  plan peak ranges from 1 to 1,170 [`plan_range`]; refuelling is the deciding factor (`docs/VALIDATION.md`).
+  plan peak ranges from 0 to 944 [`plan_range`]; refuelling is the deciding factor (`docs/VALIDATION.md`).
   All model output, not yet checked against observed outages."
 - *"Who is missing from your count?"* — "2,651 people in 98 villages have no mapped mast within 5 km. We don't
   know their coverage, so we don't count them [`people_without_mapped_coverage`]. Operator coverage data fixes that."
 - *"Is the weather real?"* — "Storm onset is real: LHMT stations, 10:00 UTC on 22 Aug, max gust 18.3 m/s at
-  Varėna [`provenance.storm_onset`]. The wind field is still a uniform 28 m/s placeholder; ERA5 is pending."
+  Varėna [`provenance.storm_onset`]. The wind field is interpolated from the four LHMT stations that measured gusts — Kaunas 25.9, Lazdijai 24.3, Vilnius 21.2, Varėna 18.3 m/s [`provenance.wind`] — and the risk model is recalibrated on it; ERA5 will replace the station field."
 - *"Is it really cross-operator?"* — "The model is; the data isn't yet. All 91 OSM masts have operator
   'unknown' until we import OpenCelliD or get operator data via RRT."
 - *"Is the OSNMA real?"* — "The cryptographic check is real, on a real Galileo recording bundled with OSNMAlib

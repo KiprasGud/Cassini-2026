@@ -21,7 +21,7 @@ A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, m
 1. **Grid failure forecast.** `1,242` ~1 km power-line segments [`line_segments`] are scored from
    forest-corridor exposure, terrain (Copernicus DEM) and storm timing. Storm onset is **real**: LHMT station
    observations put it at 22 Aug 10:00 UTC at Varėna AMS (max station gust 18.3 m/s) [`provenance.storm_onset`].
-   The model wind field is still a **simulated uniform 28 m/s** gust and soil wetness is **not used**; ERA5 /
+   The model wind field is **interpolated from the four LHMT stations that reported gusts** (18–24 m/s across the district, PARTIAL) and soil wetness is **not used**; ERA5 /
    ERA5-Land loaders are built, download pending [`provenance.wind`, `provenance.soil`].
 2. **Time-to-silence for every village.** `300` Monte Carlo runs [`simulations`] simulate mast battery
    countdowns for `91` mobile masts [`masts`; 35 non-mobile, broadcast or foreign OSM towers removed] and `324`
@@ -50,12 +50,12 @@ A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, m
    Lithuanian text cannot be encoded, only CAMF instruction codes.
 
 **Headline (model output, INFERRED, not validated against observed outages).** Without action, the model
-expects **1,217** people without 112 at the peak, `T+14 h` after onset [`peak_people_without_112.no_plan`].
-Eight crews delivering generators to 24 masts cut that peak to **155** [`peak_people_without_112.plan`] under
+expects **1,006** people without 112 at the peak, `T+14 h` after onset [`peak_people_without_112.no_plan`].
+Eight crews delivering generators to 24 masts cut that peak to **71** [`peak_people_without_112.plan`] under
 realistic assumptions: generators refuelled, 20 % generator failure, crews leave at T+2 h, travel time ×1.5,
 OSNMA-failed crew not counted [`plan_assumptions`]. Across WP06's alternative assumptions the plan peak ranges
-from **1 to 1,170** [`plan_range`]; without refuelling most of the benefit is lost (`docs/VALIDATION.md`).
-The plan avoids **17,491 people-hours** without 112 in the first 36 h [`people_hours_avoided_0_36`].
+from **0 to 944** [`plan_range`]; without refuelling most of the benefit is lost (`docs/VALIDATION.md`).
+The plan avoids **15,412 people-hours** without 112 in the first 36 h [`people_hours_avoided_0_36`].
 
 ## EU Space Data and Services Used
 | Programme | Asset | Use | Status |
@@ -86,7 +86,7 @@ OSNMAlib, OpenStreetMap / `osmnx`, GeoPandas, Leaflet, Teltonika RutOS `Data to 
   verification of OSNMAlib's sample recording, not a crew device).
 - **Inferred:** feeders (41 of 91 masts on a mapped grid path, rest nearest-line fallback), Sentinel-1 road
   check (0 roads blocked inside the district at ~70 m; post-event image), calibration, dispatch effect.
-- **Simulated:** uniform `28 m/s` wind, soil wetness not used, `2–12 h` batteries, C2 spoofing alert, crew
+- **Simulated:** soil wetness not used, `2–12 h` batteries, C2 spoofing alert, crew
   track on the map (OSNMAlib sample status replayed on a demo route), EWSS alerts, CAMF encoding (draft) and broadcast, node telemetry.
 - **Not counted:** 2,651 people in 98 villages with no mapped mast within 5 km.
 - **Data security:** the demo uses only public OSM data; in the pilot, operator and ESO asset data stays
