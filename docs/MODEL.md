@@ -9,7 +9,7 @@ p_fail = sigmoid(z) × voltage_factor × length_factor
 - `gust`: ERA5 peak 10 m gust at the segment; the hour of the peak is the failure onset.
 - `voltage_factor`: LV/MV 1.0, MV 0.9, HV 0.25, EHV 0.1 — transmission corridors are wide and cleared.
 - Slopes are set by judgement; the intercept is calibrated so the peak expected share of masts off air is
-  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations). Intercept −6 → 9 %,
+  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations, [LRT](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)). Intercept −6 → 9 %,
   −5 → 17 %, −4.5 → 23 %. **Next: backtest per municipality on ESO outage records.**
 - Post-storm correction: if Sentinel-1 shows > 3 dB change along > 30 % of a segment, p_fail ≥ 0.8.
   Change is **forest-masked VV drops only**: log-ratio(post/pre, 3×3 mean) < −3 dB on a rasterized OSM

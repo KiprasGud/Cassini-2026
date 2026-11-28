@@ -4,14 +4,18 @@
 
 > *Which Lithuanian village loses mobile coverage — and with it 112 — next, and where should the next generator go?*
 
-On 22 August 2026 a storm left 268,000+ customers without power in Lithuania and took ~800 of ~6,000 mobile
-base stations off the grid. Their backup batteries last 2–12 hours. When they die, people in that area
-cannot call 112. Each operator sees only its own masts; nobody sees which **communities** go silent across
+On 22 August 2026 a storm left about 268,000 customers without power in Lithuania
+([LRT](https://www.lrt.lt/naujienos/lietuvoje/2/3030011/lietuva-nusiaube-audra-elektros-neturi-183-tukst-gyventoju-atstatymas-gali-uztrukti))
+and put ~800 of ~6,000 mobile base stations out of service; their backup batteries last 2–12 hours
+([LRT English](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)).
+When they die, people in that area cannot call 112. Each operator sees only its own masts; nobody sees which **communities** go silent across
 all operators (a 112 call works on *any* operator's network) and the power grid together.
 
 The 112 Blackout Forecaster:
 
-1. **Forecasts power-line failures** from Copernicus forest cover, terrain, soil moisture and ERA5 storm gusts.
+1. **Forecasts power-line failures** from forest cover, Copernicus terrain and storm gusts (built for
+   Copernicus CLMS tree cover, ERA5 gusts and ERA5-Land soil moisture; the demo still uses OSM forest and a
+   simulated uniform gust until those downloads are set up — see the table below).
 2. **Counts down mast batteries** and computes, for every village, the probability and time at which *all*
    masts covering it are off air (Monte Carlo, 300 runs).
 3. **Dispatches generator / comms-kit crews** on roads that are still open (Sentinel-1 change detection),
