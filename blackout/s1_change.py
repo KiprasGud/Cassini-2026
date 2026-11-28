@@ -47,17 +47,22 @@ def _s1_dir():
 
 # ----------------------------------------------------------------------------- core
 def _read_vv(path):
-    """(vv linear float array, valid mask, transform, crs). Accepts linear or dB exports."""
+    """(vv linear float array, valid mask, transform, crs).
+
+    Accepts linear float exports (Copernicus Browser raw VV band), dB exports, and the compact
+    int16 dB files written by `download/get_s1.py --pack` (scale/offset tags, S1_UNITS=dB)."""
     import rasterio
     with rasterio.open(path) as src:
-        vv = src.read(1).astype(float)
-        valid = np.isfinite(vv)
-        if src.count >= 3:  # get_s1.py writes VV, VH, dataMask
-            valid &= src.read(3) > 0
+        raw = src.read(1)
+        valid = np.isfinite(raw) if raw.dtype.kind == "f" else np.ones(raw.shape, bool)
         if src.nodata is not None and np.isfinite(src.nodata):
-            valid &= vv != src.nodata
+            valid &= raw != src.nodata
+        if src.count >= 3:  # API float export: VV, VH, dataMask
+            valid &= src.read(3) > 0
+        vv = raw.astype(float) * (src.scales[0] or 1.0) + (src.offsets[0] or 0.0)
+        units = src.tags().get("S1_UNITS", "")
         transform, crs = src.transform, src.crs
-    if valid.any() and np.median(vv[valid]) < 0:  # decibel export -> linear
+    if units == "dB" or (not units and valid.any() and np.median(vv[valid]) < 0):  # dB -> linear
         vv = np.where(valid, 10 ** (np.where(valid, vv, 0) / 10), 0.0)
     valid &= vv > 0
     return np.where(valid, vv, 0.0), valid, transform, crs

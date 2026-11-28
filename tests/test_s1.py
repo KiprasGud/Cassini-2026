@@ -181,3 +181,67 @@ def test_validation_report_without_roads(raw):
     assert rep["forest"]["3dB"]["drop_pct"] > rep["forest"]["3dB"]["rise_pct"] > 0
     assert rep["forest_clusters_3dB"]["drop"]["patches"] >= 1
     assert (config.PROCESSED / "s1_validation.json").exists()
+
+
+# ----------------------------------------------------------------------------- download/get_s1.py
+def _get_s1():
+    import importlib.util
+    p = config.ROOT / "download" / "get_s1.py"
+    spec = importlib.util.spec_from_file_location("get_s1_under_test", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _browser_tiles(folder, arr, split_col=27):
+    """Write `arr` as two Browser-like linear VV tiles (+ a VH decoy that must be ignored)."""
+    folder.mkdir(parents=True)
+    left = arr[:, :split_col]
+    right = arr[:, split_col:]
+    write_tif(folder / "2026_Sentinel-1_IW_VV+VH_VV_(Raw)_a.tiff", left)
+    write_tif(folder / "2026_Sentinel-1_IW_VV+VH_VV_(Raw)_b.tiff", right,
+              transform=from_origin(W0 + split_col * DX, N0, DX, DY))
+    write_tif(folder / "2026_Sentinel-1_IW_VV+VH_VH_(Raw).tiff", np.full_like(arr, 9.0))
+
+
+def test_pack_and_check_roundtrip(tmp_path, monkeypatch):
+    g = _get_s1()
+    pre = base_pre()
+    post = base_post(pre)
+    post = np.where(post > 0, post, np.nan)
+    exp, out = tmp_path / "export", tmp_path / "raw" / "s1"
+    _browser_tiles(exp / "pre", pre)
+    _browser_tiles(exp / "post", post)
+    _browser_tiles(exp / "early", pre)
+    bounds = (W0, N0 - NPX * DY, W0 + NPX * DX, N0)
+    written = g.pack(exp, out, bounds=bounds)
+    assert sorted(p.name for p in written) == ["post.tif", "pre.tif", "pre_early.tif"]
+    with rasterio.open(out / "pre.tif") as src:
+        assert src.dtypes[0] == "int16" and src.tags()["S1_UNITS"] == "dB" and src.shape == (NPX, NPX)
+    vv, valid, t, _ = s1_change._read_vv(out / "pre.tif")
+    assert t == TRANSFORM and valid.all()
+    assert np.allclose(10 * np.log10(vv), 10 * np.log10(pre), atol=0.006)   # 0.01 dB quantisation
+    assert g.check(out)
+    # packed files drive the same detection as the float originals
+    (tmp_path / "raw" / "osm").mkdir()
+    gpd.GeoDataFrame(geometry=[box(W0, N0 - NPX * DY, W0 + FOREST_COLS * DX, N0)], crs=4326).to_file(
+        tmp_path / "raw" / "osm" / "forest.gpkg")
+    monkeypatch.setattr(config, "RAW", tmp_path / "raw")
+    changed = s1_change.change_raster()[0]
+    assert changed[10:17, 8:15].all() and not changed[:, FOREST_COLS:].any()
+
+
+def test_check_rejects_bad_exports(tmp_path, capsys):
+    g = _get_s1()
+    d = tmp_path / "s1"
+    d.mkdir()
+    assert not g.check(d)                                              # missing files
+    write_tif(d / "pre.tif", base_pre())
+    write_tif(d / "post.tif", base_pre(), transform=from_origin(W0 + DX, N0, DX, DY))
+    assert not g.check(d)                                              # shifted grid
+    assert "geotransform differs" in capsys.readouterr().out
+    write_tif(d / "post.tif", np.clip(base_pre() * 4, 0, 1))           # stretched 0..1 display layer
+    assert not g.check(d)
+    assert "visualisation" in capsys.readouterr().out
+    write_tif(d / "post.tif", base_pre())
+    assert g.check(d)
