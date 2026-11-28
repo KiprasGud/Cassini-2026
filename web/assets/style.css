@@ -450,3 +450,56 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); height:
 .lg-icon.lg-mast svg { filter: drop-shadow(0 1px 1px rgba(43, 38, 34, .35)); }
 .lg-thumb { width: 22px; height: 22px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); display: block; }
 
+
+/* ---------- crew-response simulation (response.js) ---------- */
+.rs-hud {
+  width: 280px; max-width: calc(100vw - 80px); background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: var(--r-md);
+  padding: 10px 12px; box-shadow: 0 6px 18px rgba(43, 38, 34, .18); font-size: 12.5px; line-height: 1.35;
+}
+.rs-hud.off { border-left-color: var(--muted); }
+.rs-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.rs-clock { font-variant-numeric: tabular-nums; color: var(--good); }
+.rs-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+.rs-stat { background: var(--sunken); border-radius: 8px; padding: 5px 6px; display: flex; flex-direction: column; }
+.rs-stat b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.rs-stat span { font-size: 10.5px; color: var(--muted); }
+.rs-stat.drive b { color: var(--good); }
+.rs-stat.gen b { color: var(--good); }
+.rs-people { margin: 4px 0; }
+.rs-people b { font-size: 15px; color: var(--good); font-variant-numeric: tabular-nums; }
+.rs-progress { height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden; margin: 6px 0 8px; }
+.rs-progress i { display: block; height: 100%; background: var(--good); transition: width .2s linear; }
+.rs-feed { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rs-ev { display: grid; grid-template-columns: 40px 1fr; gap: 6px; color: var(--muted); }
+.rs-ev time { font-variant-numeric: tabular-nums; font-weight: 600; }
+.rs-ev.new { color: var(--text); }
+.rs-ev.ok.new time, .rs-ev.done time { color: var(--good); }
+.rs-ev.held time, .rs-ev.late time { color: var(--bad); }
+.rs-note { margin: 0 0 8px; color: var(--muted); }
+.rs-play { width: 100%; border-radius: 999px; background: var(--good); border-color: var(--good); color: #fff; font-weight: 600; padding: 7px 10px; }
+:root[data-theme="dark"] .rs-play { color: #10201d; }
+.rs-crew svg, .rs-held svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 2px rgba(43, 38, 34, .45)); }
+.rs-crew.rs-drive svg { filter: drop-shadow(0 0 5px rgba(43, 116, 110, .9)); }
+.rs-held { opacity: .9; }
+.mast-icon.awaited .bg { fill: #D9824F; }
+.mast-icon.gen .bg, .mast-icon.gen.down .bg { fill: #2B746E; }
+.mast-icon.gen .slash { display: none; }
+.mast-icon.gen::after {
+  content: "⚡"; position: absolute; left: -5px; top: -7px; font-size: 12px; line-height: 16px; width: 16px; height: 16px;
+  text-align: center; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 1.5px #2B746E;
+}
+.rs-pulse { pointer-events: none; }
+.rs-pulse i { display: block; width: 60px; height: 60px; border-radius: 50%; border: 3px solid #2B746E; animation: rs-pulse 1.6s ease-out forwards; }
+@keyframes rs-pulse { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.km-btn.km-crews { border-color: var(--good); color: var(--good); font-weight: 600; }
+.rs-gantt-card { margin-bottom: 14px; }
+.rs-gantt-card h3 { margin: 0 0 2px; font-size: 15px; }
+.rs-gantt { width: 100%; height: auto; display: block; }
+.rs-gkey { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--muted); margin: 6px 0; }
+.rs-gkey .k { display: inline-block; width: 16px; height: 8px; border-radius: 3px; }
+.rs-gkey .k.drive { background: var(--good); }
+.rs-gkey .k.batt { background: var(--warn-soft); }
+.rs-gkey .k.dead { width: 3px; height: 12px; background: var(--bad); }
+@media (max-width: 640px) { .rs-hud { width: 220px; font-size: 11.5px; } .rs-feed .rs-ev:nth-child(n+3) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rs-pulse i { animation: none; opacity: 0; } .rs-progress i { transition: none; } }

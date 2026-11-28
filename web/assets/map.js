@@ -4,8 +4,9 @@ import { tr } from './i18n.js';
 import { setT, showAlert } from './panels.js';
 import { h } from './dom.js';
 import { buildNational, paintNational } from './national.js';
+import { buildResponseLayer, addResponseHud, paintResponse, responseRunning } from './response.js';
 import {
-  villagePopup, mastPopup, depotPopup, crewPopup, linePopup, osnmaPopup, depotName, blockedPopup,
+  villagePopup, mastPopup, depotPopup, linePopup, osnmaPopup, depotName, blockedPopup,
 } from './popup.js';
 
 /* ---------- map icons (see Figma "Map icons & Report") ---------- */
@@ -217,6 +218,7 @@ export function paintMap(t) {
       }
     });
   }
+  if (!responseRunning()) { state.tf = t; paintResponse(t); }
 }
 
 /** Build every data layer and the layer control from state.D (meta `m`). */
@@ -278,26 +280,10 @@ export function buildLayers(m) {
   map.on('zoomend', zoomClass); zoomClass();
   try { map.fitBounds(layers.villages.getBounds().pad(0.08)); } catch { /* keep bbox view */ }
 
-  if (D.routes) {
-    const routeLines = L.geoJSON(D.routes, {
-      style: (f) => ({
-        color: String(f.properties.osnma || '').startsWith('FAILED') ? '#9A6200' : '#2B746E',
-        weight: 3,
-        opacity: 0.9,
-        dashArray: f.properties.on_time ? null : '6 6',
-      }),
-      onEachFeature: (f, l) => l.bindPopup(() => crewPopup(f.properties)),
-    });
-    const stops = D.routes.features.filter((f) => f.geometry && f.geometry.coordinates && f.geometry.coordinates.length).map((f) => {
-      const cs = f.geometry.type === 'MultiLineString' ? f.geometry.coordinates[f.geometry.coordinates.length - 1] : f.geometry.coordinates;
-      const [lon, lat] = cs[cs.length - 1];
-      const bad = String(f.properties.osnma || '').startsWith('FAILED');
-      return L.marker([lat, lon], { title: `Crew ${f.properties.crew || ''}`, icon: svgIcon(CREW_SVG(bad ? '#9A6200' : '#2B746E'), 'crew-icon', 26, 26) })
-        .bindTooltip(h('span', {}, `${f.properties.crew} → ${f.properties.mast_id}`))
-        .bindPopup(() => crewPopup(f.properties));
-    });
-    layers.routes = L.featureGroup([routeLines, ...stops]).addTo(map);
-  }
+  // crews, their road routes and served masts are drawn and animated by response.js
+  layers.routes = buildResponseLayer();
+  if (layers.routes) layers.routes.addTo(map);
+  addResponseHud(map);
 
   if (D.depots) {
     layers.depots = L.geoJSON(D.depots, {
