@@ -34,3 +34,6 @@ data/raw/dem/*
 data/raw/ghsl/*
 !data/raw/ghsl/ghsl_pop_2025_area.tif
 .claude/
+!data/raw/era5/
+data/raw/era5/*
+!data/raw/era5/lhmt_obs.json

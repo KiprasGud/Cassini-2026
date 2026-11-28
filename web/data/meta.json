@@ -7,7 +7,7 @@
   54.5
  ],
  "storm": "22 August 2026 storm",
- "storm_start_utc": "2026-08-22T12:00:00",
+ "storm_start_utc": "2026-08-22T10:00:00",
  "simulations": 300,
  "hours": [
   0,
@@ -52,131 +52,164 @@
   0,
   0,
   0,
-  0,
-  8,
-  36,
-  71,
-  80,
-  79,
-  78,
-  192,
-  376,
-  732,
-  1151,
-  1235,
-  1189,
-  1129,
-  1073,
-  1020,
-  967,
-  925,
-  890,
-  831,
-  796,
-  742,
-  704,
-  667,
-  634,
-  598,
-  577,
-  534,
-  523,
-  485,
-  455,
-  429,
-  415,
-  388
+  1,
+  14,
+  35,
+  88,
+  161,
+  246,
+  338,
+  487,
+  661,
+  871,
+  1090,
+  1217,
+  1200,
+  1152,
+  1101,
+  1047,
+  1000,
+  946,
+  904,
+  835,
+  777,
+  697,
+  657,
+  616,
+  575,
+  529,
+  499,
+  456,
+  446,
+  407,
+  388,
+  368,
+  340,
+  318
  ],
  "expected_people_without_112_plan": [
   0,
   0,
   0,
-  0,
-  0,
-  2,
-  6,
-  7,
-  8,
-  9,
-  9,
-  9,
+  1,
   10,
   15,
-  15,
-  15,
-  13,
-  13,
-  12,
-  11,
-  10,
-  10,
-  7,
-  7,
-  6,
-  6,
-  6,
-  5,
-  4,
-  4,
-  4,
-  4,
-  2,
-  2,
-  2,
-  2,
-  2
+  24,
+  40,
+  44,
+  50,
+  68,
+  76,
+  87,
+  98,
+  104,
+  107,
+  100,
+  94,
+  89,
+  84,
+  79,
+  76,
+  69,
+  66,
+  54,
+  51,
+  45,
+  44,
+  38,
+  35,
+  30,
+  29,
+  22,
+  21,
+  21,
+  20,
+  17
  ],
  "peak_people_without_112": {
-  "no_plan": 1235,
-  "plan": 15
+  "no_plan": 1217,
+  "plan": 107
  },
- "people_hours_avoided_0_36": 19770,
- "people_kept_connected": 1354,
+ "people_hours_avoided_0_36": 18662,
+ "people_kept_connected": 1301,
  "villages": 324,
- "masts": 126,
+ "masts": 91,
  "line_segments": 1242,
  "people_in_area_model": 19824,
- "baseline_no_coverage_villages": 93,
+ "baseline_no_coverage_villages": 98,
+ "people_without_mapped_coverage": 2651,
+ "plan_assumptions": {
+  "refuel": true,
+  "fuel_h": null,
+  "generator_failure": 0.2,
+  "mobilise_h": 2.0,
+  "travel_mult": 1.5,
+  "osnma_failed_crews_excluded": true
+ },
+ "plan_range": [
+  1,
+  1170
+ ],
+ "osnma": {
+  "input": "OSNMAlib sample (Septentrio SBF)",
+  "subframes": 155,
+  "authenticated": true,
+  "max_authenticated_satellites": 11,
+  "ttfaf_s": 90,
+  "osnmalib_final_state": "STARTED",
+  "status_log": "osnma/logs/logs_20261128_030445193570/status_log.json",
+  "source_kind": "osnmalib_sample_sbf",
+  "crew_device": false,
+  "label": "OSNMAlib bundled Septentrio SBF recording (real Galileo signal, not a crew device)",
+  "simulated": false,
+  "verified_utc": "2026-11-28T01:04:48Z",
+  "recording_start_utc": "2025-12-12T13:21:12Z",
+  "recording_end_utc": "2025-12-12T14:38:12Z",
+  "nma_status": "OPERATIONAL",
+  "pubkey": "OSNMA_PublicKey_2.xml",
+  "ttfaf_note": "from first logged subframe, warm start (public key pre-loaded, KROOT received over the air)",
+  "osnmalib": "https://github.com/Algafix/OSNMA (EUPL-1.2)"
+ },
  "crews": [
   {
    "crew": "C1",
    "depot": "Varėnos r. priešgaisrinės apsaugos tarnyba",
-   "osnma": "AUTHENTICATED (simulated)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C2",
    "depot": "fire_station",
-   "osnma": "FAILED - possible spoofing (demo scenario)"
+   "osnma": "FAILED - simulated spoofing (demo scenario)"
   },
   {
    "crew": "C3",
    "depot": "Druskininkų priešgaisrinė gelbėjimo tarnyba",
-   "osnma": "AUTHENTICATED (simulated)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C4",
    "depot": "Alytaus APGV 2-oji komanda",
-   "osnma": "AUTHENTICATED (simulated)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C5",
    "depot": "fire_station",
-   "osnma": "AUTHENTICATED (simulated)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C6",
    "depot": "Alovės UK",
-   "osnma": "AUTHENTICATED (simulated)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C7",
    "depot": "Valkininkų ugniagesių komanda",
-   "osnma": "AUTHENTICATED (simulated)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C8",
    "depot": "Marcinkonių ugniagesių komanda",
-   "osnma": "AUTHENTICATED (simulated)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   }
  ],
  "s1_images": {
@@ -198,6 +231,11 @@
   ]
  },
  "provenance": {
+  "calibration": {
+   "status": "INFERRED",
+   "source": "WP06 calibration.json applied",
+   "detail": "RISK_INTERCEPT=-5.5, MOBILISE_H=2.0, TRAVEL_MULT=1.5, GEN_FAIL=0.2, REFUEL=True, FUEL_H=12.0"
+  },
   "power_lines": {
    "status": "PARTIAL",
    "source": "OpenStreetMap power=line/minor_line",
@@ -218,6 +256,11 @@
    "source": "not used",
    "detail": "download ERA5-Land soil moisture to include"
   },
+  "storm_onset": {
+   "status": "REAL",
+   "source": "LHMT station observations (api.meteo.lt): Varėnos AMS",
+   "detail": "2026-08-22T10:00:00 UTC: first hour station gust >= 15 m/s; max 18.3 m/s at 2026-08-22 11:00 UTC"
+  },
   "dem": {
    "status": "REAL",
    "source": "Copernicus DEM GLO-30",
@@ -230,8 +273,8 @@
   },
   "masts": {
    "status": "PARTIAL",
-   "source": "OpenStreetMap man_made=mast/tower",
-   "detail": "operator unknown; add OpenCelliD (data/raw/cells/246.csv.gz)"
+   "source": "OpenStreetMap mobile towers (ODbL); OpenCelliD file missing",
+   "detail": "91 masts, operator mostly unknown (unknown 91); fixed 5000 m radius; OSM: kept 91 of 126 candidates (dropped 18 non-mobile type, 3 broadcast, 14 foreign); add data/raw/cells/246.csv.gz for operators"
   },
   "battery": {
    "status": "SIMULATED",
@@ -253,10 +296,15 @@
    "source": "OpenStreetMap amenities (fire stations, care homes, halls...)",
    "detail": ""
   },
+  "feeders": {
+   "status": "INFERRED",
+   "source": "OSM grid topology (substation to mast) with k-nearest fallback",
+   "detail": "41 of 91 masts on a topological feeder path"
+  },
   "road_blockage": {
    "status": "INFERRED",
    "source": "Sentinel-1 change along forest roads",
-   "detail": "forest-masked S1 VV drop > 3 dB next to forest roads: 86 road segments blocked (~70 m pixels; not field-validated)"
+   "detail": "forest-masked S1 VV drop > 3 dB next to forest roads: 45 roads blocked (~70 m pixels; not field-validated; post-event image of 27 Aug used as if known at dispatch time)"
   },
   "depots": {
    "status": "REAL",
@@ -264,20 +312,25 @@
    "detail": ""
   },
   "osnma": {
+   "status": "PARTIAL",
+   "source": "OSNMAlib bundled Septentrio SBF recording (real Galileo signal, not a crew device)",
+   "detail": "real OSNMA verification of the 2025-12-12T13:21:12Z recording: OSNMAlib sample (Septentrio SBF): AUTHENTICATED, 11 sats, TTFAF 90 s; the same result is applied to every crew for the demo"
+  },
+  "osnma_spoof_demo": {
    "status": "SIMULATED",
-   "source": "no OSNMA run yet",
-   "detail": "run osnma/run_osnma.py"
+   "source": "hard-coded spoofing failure on crew C2",
+   "detail": "demo scenario only; no spoofing was observed"
   },
   "dispatch_effect": {
    "status": "INFERRED",
    "source": "model re-run with generators powering served masts from crew arrival",
-   "detail": "24 masts served (0 after battery deadline); fuel assumed to last 36 h"
+   "detail": "24 masts served (0 after battery deadline); crews refuel their masts; 20% of generators fail; crews leave at T+2 h; travel x1.5; 3 masts of OSNMA-failed crews not counted"
   },
   "ewss_alerts": {
    "status": "SIMULATED",
    "source": "CAMF-like JSON (EWSS not operational)",
-   "detail": "3 village alerts"
+   "detail": "5 village alerts"
   }
  },
- "generated_utc": "2026-11-27T23:58:04.095339+00:00"
+ "generated_utc": "2026-11-28T01:12:39.898655+00:00"
 }

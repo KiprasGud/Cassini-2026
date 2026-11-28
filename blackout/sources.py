@@ -211,6 +211,12 @@ def elevation_z(seg: gpd.GeoDataFrame) -> np.ndarray:
 
 # ----------------------------------------------------------------------------- masts
 def masts() -> gpd.GeoDataFrame:
+    # WP03 (blackout/masts.py): OpenCelliD sites per operator merged with OSM masts, non-mobile towers
+    # (lighting, broadcast, TV/radio) removed. Registers its own provenance note.
+    from blackout import masts as wp03
+    m = wp03.load_masts()
+    if m is not None and len(m) >= 5:
+        return _finish_masts(m)
     f = config.RAW / "cells" / "246.csv.gz"
     if f.exists():
         m = _masts_from_opencellid(f)

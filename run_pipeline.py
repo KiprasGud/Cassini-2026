@@ -18,6 +18,59 @@ import config
 from blackout import sources as src
 from blackout import model, dispatch, alerts, s1_change
 
+PLAN_PARAM_KEYS = {"RISK_INTERCEPT": "RISK_INTERCEPT", "MOBILISE_H": "MOBILISE_H",
+                   "TRAVEL_MULT": "PLAN_TRAVEL_MULT", "GEN_FAIL": "PLAN_GEN_FAIL",
+                   "REFUEL": "PLAN_REFUEL", "FUEL_H": "PLAN_FUEL_H"}
+
+
+def apply_calibration():
+    """Contract C06: data/processed/calibration.json (WP06) overrides config parameters."""
+    f = config.PROCESSED / "calibration.json"
+    if not f.exists():
+        return None
+    cal = json.loads(f.read_text(encoding="utf-8"))
+    params = cal.get("params", {})
+    for k, attr in PLAN_PARAM_KEYS.items():
+        if k in params:
+            setattr(config, attr, params[k])
+    dispatch.MOBILISE_H = config.MOBILISE_H
+    src.note("calibration", "INFERRED", "WP06 calibration.json applied",
+             ", ".join(f"{k}={params[k]}" for k in PLAN_PARAM_KEYS if k in params))
+    return cal
+
+
+def apply_nodes(masts):
+    """Contract C08 (WP08): a live village node on battery fixes battery_h of the masts it sits under."""
+    from node import load_nodes
+    nodes = load_nodes()  # None if data/processed/nodes.json is absent; registers provenance itself
+    live = [n for n in (nodes or []) if not n.get("simulated", False) and not n.get("mains", True)]
+    if live:
+        from shapely.geometry import Point
+        pts = gpd.GeoSeries([Point(n["lon"], n["lat"]) for n in live],
+                            crs="EPSG:4326").to_crs(config.METRIC_CRS)
+        masts["battery_fixed"] = False
+        for n, pt in zip(live, pts):
+            hit = masts.geometry.distance(pt).values <= masts["coverage_m"].values
+            est_h = max(0.5, round(config.BATTERY_H[1] * n["battery_pct"] / 100.0, 1))
+            masts.loc[hit, "battery_h"] = np.minimum(masts.loc[hit, "battery_h"], est_h)
+            masts.loc[hit, "battery_fixed"] = True
+    return nodes
+
+
+def apply_grid_topology(masts, seg, feeders):
+    """WP04 (blackout/grid.py): substation-to-mast feeder paths where the OSM grid connects them;
+    k-nearest segments otherwise."""
+    from blackout import grid
+    topo = grid.feeders(masts, seg)
+    if topo is None:
+        return feeders
+    n_topo = sum(1 for t in topo if t)
+    feeders = [t if t else f for t, f in zip(topo, feeders)]
+    masts["feeder_mapped"] = [len(f) > 0 for f in feeders]
+    src.note("feeders", "INFERRED", "OSM grid topology (substation to mast) with k-nearest fallback",
+             f"{n_topo} of {len(masts)} masts on a topological feeder path")
+    return feeders
+
 
 def to_web(gdf, name, cols):
     config.WEB_DATA.mkdir(parents=True, exist_ok=True)
@@ -33,10 +86,20 @@ def main():
     t0 = time.time()
     print(f"== {config.AREA_NAME} | {config.STORM_NAME} ==")
     print("Loading inputs:")
+    cal = apply_calibration()
     seg = src.power_segments()
-    forest = src.forest_exposure(seg)
-    gust, onset = src.wind(seg)
-    soil = src.soil_wetness(seg)
+    # WP02 (blackout/environment.py): CLMS tree cover and ERA5 storm forcing; old loaders as fallback
+    from blackout import environment
+    forest = environment.forest_fraction(seg)
+    if forest is None:
+        forest = src.forest_exposure(seg)
+    forcing = environment.storm_forcing(seg)
+    if forcing is not None:
+        gust, onset, soil = forcing["gust_ms"], forcing["onset_h"], forcing["soil_z"]
+    else:
+        gust, onset = src.wind(seg)
+        soil = src.soil_wetness(seg)
+    environment.storm_onset_utc()  # registers the storm_onset provenance row (LHMT / ERA5)
     elev = src.elevation_z(seg)
 
     ch = s1_change.change_raster()
@@ -49,12 +112,14 @@ def main():
     masts = src.masts()
     villages = src.villages()
     fac = src.facilities()
+    nodes = apply_nodes(masts)
 
     print("Modelling:")
     p_seg = model.line_risk(seg, forest, gust, soil, elev, s1_damage)
     seg = seg.assign(p_fail=p_seg.round(3), forest=forest.round(2), gust=np.round(gust, 1),
                      onset_h=np.round(onset, 1))
     masts, feeders = model.map_masts_to_feeders(masts, seg)
+    feeders = apply_grid_topology(masts, seg, feeders)
     T, down, masts = model.simulate(seg, p_seg, onset, masts, feeders)
     vill, covers = model.village_silence(villages, masts, down, T, fac)
     hours = np.arange(0, 37)
@@ -73,10 +138,20 @@ def main():
         src.note("depots", "SIMULATED", "town centres used as crew depots")
     else:
         src.note("depots", "REAL", "OpenStreetMap fire stations as crew depots")
-    routes, crews = dispatch.dispatch(G, masts, vill, covers, depots, block)
+    from blackout import calibrate
+    dispatch.MOBILISE_H = config.MOBILISE_H
+    G_plan = calibrate.scale_travel_time(G, config.PLAN_TRAVEL_MULT)
+    routes, crews = dispatch.dispatch(G_plan, masts, vill, covers, depots, block)
 
     # Plan effect: re-run the village forecast with generators powering the served masts
-    down_plan = model.apply_plan(down, T, masts, routes)
+    # (WP06 realism: generator failures, fuel unless crews refuel, OSNMA-failed crews excluded)
+    eff, n_excluded = routes, 0
+    if len(routes) and config.PLAN_EXCLUDE_UNVERIFIED_CREWS:
+        bad = routes["osnma"].astype(str).str.startswith("FAILED")
+        eff, n_excluded = routes[~bad], int(bad.sum())
+    fuel_h = float("inf") if config.PLAN_REFUEL else float(config.PLAN_FUEL_H)
+    down_plan = calibrate.apply_plan_realistic(down, T, masts, eff, fuel_h=fuel_h,
+                                               gen_fail=config.PLAN_GEN_FAIL)
     p_plan, p24_plan, any_np, any_p = model.plan_effect(vill, covers, down, down_plan, T)
     vill["p_series_plan"] = [list(np.round(x, 2)) for x in p_plan]
     vill["p_silent_24h_plan"] = p24_plan.round(3)
@@ -85,14 +160,18 @@ def main():
     n_late = int((~routes["on_time"].astype(bool)).sum()) if len(routes) else 0
     src.note("dispatch_effect", "INFERRED",
              "model re-run with generators powering served masts from crew arrival",
-             f"{len(routes)} masts served ({n_late} after battery deadline); fuel assumed to last 36 h")
+             f"{len(routes)} masts served ({n_late} after battery deadline); "
+             + ("crews refuel their masts" if np.isinf(fuel_h) else f"fuel {fuel_h:.0f} h, no refuel")
+             + f"; {config.PLAN_GEN_FAIL:.0%} of generators fail; crews leave at T+{config.MOBILISE_H:g} h; "
+             f"travel x{config.PLAN_TRAVEL_MULT:g}; {n_excluded} masts of OSNMA-failed crews not counted")
     alert_list = alerts.build_alerts(vill, fac)
     src.note("ewss_alerts", "SIMULATED", "CAMF-like JSON (EWSS not operational)",
              f"{len(alert_list)} village alerts")
 
     print("Export:")
     to_web(seg[seg.p_fail >= 0.02], "lines", ["seg_id", "vclass", "p_fail", "forest", "gust", "onset_h"])
-    to_web(masts, "masts", ["mast_id", "operator", "coverage_m", "battery_h", "p_grid_loss",
+    to_web(masts, "masts", ["mast_id", "operator", "source", "n_cells", "coverage_m", "battery_h",
+                            "p_grid_loss",
                             "p_silent_any", "deadline_h", "feeder_mapped", "p_down_series",
                             "p_down_series_plan"])
     to_web(vill, "villages", ["village_id", "name", "place", "population", "n_masts_covering",
@@ -113,9 +192,18 @@ def main():
         s1_images = s1_change.render_pngs(config.WEB_DATA, config.BBOX)
     (config.WEB_DATA / "alerts.json").write_text(json.dumps(alert_list, ensure_ascii=False, indent=1),
                                                  encoding="utf-8")
+    if nodes is not None:  # contract C08
+        (config.WEB_DATA / "nodes.json").write_text(json.dumps(nodes, ensure_ascii=False, indent=1),
+                                                    encoding="utf-8")
+    osnma = dispatch.load_osnma_status()
+    track = config.PROCESSED / "osnma_track.geojson"  # contract C01
+    if track.exists():
+        (config.WEB_DATA / "osnma_track.geojson").write_text(track.read_text(encoding="utf-8"),
+                                                              encoding="utf-8")
 
     pop = vill["population"].values
-    series = np.array(vill["p_series"].tolist())
+    # unrounded no-plan series, same precision as the plan series (WP06 bug B1)
+    series = model._silence_stats(down, covers, T)[0]
     no_plan = (series * pop[:, None]).sum(0)
     with_plan = (p_plan * pop[:, None]).sum(0)
     meta = {
@@ -132,6 +220,15 @@ def main():
         "villages": int(len(vill)), "masts": int(len(masts)), "line_segments": int(len(seg)),
         "people_in_area_model": int(pop.sum()),
         "baseline_no_coverage_villages": int(vill["baseline_no_coverage"].sum()),
+        # people in villages with no mapped mast within coverage: unknown, NOT counted in the series
+        "people_without_mapped_coverage": int(pop[vill["baseline_no_coverage"].values].sum()),
+        "plan_assumptions": {"refuel": bool(config.PLAN_REFUEL),
+                             "fuel_h": None if np.isinf(fuel_h) else fuel_h,
+                             "generator_failure": config.PLAN_GEN_FAIL, "mobilise_h": config.MOBILISE_H,
+                             "travel_mult": config.PLAN_TRAVEL_MULT,
+                             "osnma_failed_crews_excluded": bool(config.PLAN_EXCLUDE_UNVERIFIED_CREWS)},
+        "plan_range": (cal or {}).get("metrics", {}).get("peak_people_plan_range"),
+        "osnma": osnma,
         "crews": [{k: c[k] for k in ("crew", "depot", "osnma")} for c in crews],
         "s1_images": s1_images,
         "provenance": src.PROVENANCE,
