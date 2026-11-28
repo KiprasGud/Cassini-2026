@@ -206,9 +206,9 @@ def main():
         s1_images = s1_change.render_pngs(config.WEB_DATA, config.BBOX)
     (config.WEB_DATA / "alerts.json").write_text(json.dumps(alert_list, ensure_ascii=False, indent=1),
                                                  encoding="utf-8")
-    if nodes is not None:  # contract C08
-        (config.WEB_DATA / "nodes.json").write_text(json.dumps(nodes, ensure_ascii=False, indent=1),
-                                                    encoding="utf-8")
+    # contract C08; always written ([] without nodes) so the page gets no 404 for the optional layer
+    (config.WEB_DATA / "nodes.json").write_text(json.dumps(nodes or [], ensure_ascii=False, indent=1),
+                                                encoding="utf-8")
     osnma = dispatch.load_osnma_status()
     track = config.PROCESSED / "osnma_track.geojson"  # contract C01
     if track.exists():

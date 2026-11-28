@@ -32,7 +32,7 @@ A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, m
    pending). **`2,651` people in `98` villages have no mapped mast within 5 km**: their coverage is unknown and
    they are **not counted** in the figures below [`people_without_mapped_coverage`, `baseline_no_coverage_villages`].
 3. **Resilience dispatch.** Generator crews from `8` OSM fire stations are routed on the OSM road graph.
-   Sentinel-1 is a **post-event update** (27 Aug image), not a forecast input. At ~70 m, Sentinel-1 shows forest damage signals (forest VV drops 17:1 over rises; about 6:1 after removing a calibration bias) but confirms no road closure inside the district; a 20 m export is the next step
+   Sentinel-1 is a **post-event update** (27 Aug image), not a forecast input. At 20 m (terrain-corrected RTC, 15/21/27 Aug), Sentinel-1 shows a forest damage signal (forest VV drops 19:1 over rises at 3 dB; about 2:1 after removing the S1D/S1C calibration bias, 7:1 at 4 dB) but confirms no road closure inside the district
    [`provenance.road_blockage`, `docs/S1_VALIDATION.md`].
    **Galileo OSNMA:** we ran OSNMAlib on its bundled Septentrio recording from 2025-12-12 — a real Galileo
    signal, **not a crew device** — and authenticated `11` satellites from `155` subframes, first authenticated
@@ -42,7 +42,7 @@ A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, m
 4. **Village Resilience Node.** Node server + simulator built (`node/`); Teltonika integration documented
    (`docs/NODE.md`), **hardware test pending**. The pipeline can let a live (non-simulated) node on battery set
    the battery time of nearby masts; no live node fed this run.
-5. **Last-mile warning.** `5` at-risk villages get a Lithuanian/English alert pointing to the nearest help point,
+5. **Last-mile warning.** `23` at-risk villages get a Lithuanian/English alert pointing to the nearest help point,
    [`provenance.ewss_alerts`]. Each alert is also encoded as a 122-bit message following the field layout of the
    published Galileo EWSS Common Alert Message Format (CAMF Issue 1.2, March 2026,
    https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf). This is a structured
@@ -61,7 +61,7 @@ The plan avoids **16,505 people-hours** without 112 in the first 36 h [`people_h
 ## EU Space Data and Services Used
 | Programme | Asset | Use | Status |
 |---|---|---|---|
-| Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (relative orbit 153, `config.py`) | Post-event update (27 Aug): forest-masked VV drop > 3 dB → forest damage signal; road check finds 0 closures inside the district at ~70 m | imagery REAL, road blockage INFERRED (none) |
+| Copernicus | Sentinel-1 RTC (IW GRD, terrain-corrected), 15, 21 & 27 Aug 2026 at 20 m (relative orbit 153, `config.py`) | Post-event update (27 Aug): forest-masked VV drop > 3 dB → forest damage signal; road check finds 0 closures inside the district at 20 m | imagery REAL, road blockage INFERRED (none) |
 | Copernicus | DEM GLO-30 | Terrain exposure along lines | REAL |
 | Copernicus | GHSL population grid (2025) | Settlement population | REAL |
 | Copernicus | ERA5 / ERA5-Land, CLMS Tree Cover Density | Gusts, soil wetness, forest | loaders built, **not yet used** (wind SIMULATED) |
@@ -86,7 +86,7 @@ OSNMAlib, OpenStreetMap / `osmnx`, GeoPandas, Leaflet, Teltonika RutOS `Data to 
 - **Partial:** OSM power lines (`1,007 km`), OSM forest, OSM masts (91, operator unknown), OSNMA (real
   verification of OSNMAlib's sample recording, not a crew device).
 - **Inferred:** feeders (41 of 91 masts on a mapped grid path, rest nearest-line fallback), Sentinel-1 road
-  check (0 roads blocked inside the district at ~70 m; post-event image), calibration, dispatch effect.
+  check (0 roads blocked inside the district at 20 m; post-event image), calibration, dispatch effect.
 - **Simulated:** `2–12 h` batteries, C2 spoofing alert, crew
   track on the map (OSNMAlib sample status replayed on a demo route), EWSS alerts, CAMF encoding (draft) and broadcast, node telemetry.
 - **Not counted:** 2,651 people in 98 villages with no mapped mast within 5 km.
