@@ -37,6 +37,9 @@ def tiny_area(tmp_path, monkeypatch):
     from blackout import masts as wp03  # WP03 resolves its default paths at import time
     monkeypatch.setattr(wp03, "CELLS_PATH", FIXTURE_WP00 / "cells" / "246.csv.gz")
     monkeypatch.setattr(wp03, "OSM_MASTS_PATH", FIXTURE_WP00 / "osm" / "masts.gpkg")
+    from blackout import environment  # WP02 also binds its paths at import (ERA5 + LHMT station file)
+    monkeypatch.setattr(environment, "ERA5_DIR", FIXTURE_WP00 / "era5")
+    monkeypatch.setattr(environment, "CLMS_DIR", FIXTURE_WP00 / "clms")
     sources.PROVENANCE.clear()
     yield tmp_path
     sources.PROVENANCE.clear()

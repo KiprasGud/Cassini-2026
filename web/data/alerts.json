@@ -5,18 +5,18 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "severe",
-  "onset_utc": "2026-08-22T20:30:00",
+  "onset_utc": "2026-08-22T20:00:00",
   "area": {
    "village": "Zervynos",
    "village_id": "V018",
    "radius_km": 3
   },
-  "probability": 0.863,
+  "probability": 0.75,
   "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.6 km).",
   "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Marcinkonių ugniagesių komanda (8.6 km).",
   "lon": 24.497734,
   "lat": 54.110305,
-  "camf_hex": "4fc06f20ef0122ccf4916b2530072400"
+  "camf_hex": "4fc06f20d10122ccf4916b2530072400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -30,7 +30,7 @@
    "village_id": "V019",
    "radius_km": 3
   },
-  "probability": 0.937,
+  "probability": 0.88,
   "instruction_lt": "Dėmesio: dėl audros maždaug po 8 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (9.6 km).",
   "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 8 h. Nearest help point: Marcinkonių ugniagesių komanda (9.6 km).",
   "lon": 24.401778,
@@ -43,18 +43,18 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "severe",
-  "onset_utc": "2026-08-22T20:30:00",
+  "onset_utc": "2026-08-22T20:00:00",
   "area": {
    "village": "Mančiagirė",
    "village_id": "V137",
    "radius_km": 3
   },
-  "probability": 0.863,
+  "probability": 0.75,
   "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.9 km).",
   "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Marcinkonių ugniagesių komanda (8.9 km).",
   "lon": 24.456233,
   "lat": 54.131833,
-  "camf_hex": "4fc06f20ef0122ccfc9163a53002a400"
+  "camf_hex": "4fc06f20d10122ccfc9163a53002a400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -62,18 +62,18 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "moderate",
-  "onset_utc": "2026-08-22T21:00:00",
+  "onset_utc": "2026-08-22T20:30:00",
   "area": {
    "village": "Maskauka",
    "village_id": "V173",
    "radius_km": 3
   },
-  "probability": 0.637,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Senosios Varėnos Andriaus Ryliškio pagrindinė mokykla (6.4 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Senosios Varėnos Andriaus Ryliškio pagrindinė mokykla (6.4 km).",
+  "probability": 0.507,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Senosios Varėnos Andriaus Ryliškio pagrindinė mokykla (6.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Senosios Varėnos Andriaus Ryliškio pagrindinė mokykla (6.4 km).",
   "lon": 24.616325,
   "lat": 54.294167,
-  "camf_hex": "4fc06ea10d0122cd3791812530042400"
+  "camf_hex": "4fc06ea0ef0122cd3791812530042400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -87,7 +87,7 @@
    "village_id": "V106",
    "radius_km": 3
   },
-  "probability": 0.937,
+  "probability": 0.88,
   "instruction_lt": "Dėmesio: dėl audros maždaug po 8 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.7 km).",
   "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 8 h. Nearest help point: Marcinkonių ugniagesių komanda (8.7 km).",
   "lon": 24.404024,
