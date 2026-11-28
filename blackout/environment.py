@@ -226,7 +226,9 @@ def storm_forcing(seg) -> dict | None:
     times = pd.to_datetime(sel["valid_time"].values)
     start = pd.Timestamp(config.STORM_START_UTC)
     onset = np.clip((times[tpk] - start).total_seconds().values / 3600.0, 0, config.HORIZON_H)
-    note("wind", "REAL", f"Copernicus ERA5 hourly {da.name} (10 m gust), nearest 0.25° cell",
+    via = da.attrs.get("retrieved_via")
+    note("wind", "REAL", f"Copernicus ERA5 hourly {da.name} (10 m gust), nearest 0.25° cell"
+         + (f", via {via}" if via else ""),
          f"peak per segment {np.nanmin(gust):.1f}-{np.nanmax(gust):.1f} m/s; "
          f"onset_h = hour of peak after {config.STORM_START_UTC}")
     soil = _soil_z(lon, lat)

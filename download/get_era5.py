@@ -157,15 +157,79 @@ def download_lhmt():
     print(f"lhmt_obs.json ok ({len(out)} stations). Source: LHMT (meteo.lt), CC BY-SA 4.0")
 
 
+OPENMETEO_API = "https://archive-api.open-meteo.com/v1/archive"
+OPENMETEO_STEP = 0.25  # ERA5 native grid spacing
+
+
+def openmeteo_grid(step=OPENMETEO_STEP):
+    """0.25° grid points covering config.BBOX plus one cell of margin (ERA5 grid alignment)."""
+    import numpy as np
+    lats = np.round(np.arange(np.floor(S / step) * step - step, N + step + 1e-9, step), 2)
+    lons = np.round(np.arange(np.floor(W / step) * step - step, E + step + 1e-9, step), 2)
+    return lats, lons
+
+
+def _openmeteo_fetch(lats, lons, variable, model):
+    """One request for all grid points; returns (times, array[time, lat, lon])."""
+    import numpy as np
+    import requests
+    pts = [(la, lo) for la in lats for lo in lons]
+    days = sorted(config.ERA5_DAYS)
+    params = {"latitude": ",".join(f"{p[0]:.2f}" for p in pts),
+              "longitude": ",".join(f"{p[1]:.2f}" for p in pts),
+              "start_date": f"{config.ERA5_YEAR}-{config.ERA5_MONTH}-{days[0]}",
+              "end_date": f"{config.ERA5_YEAR}-{config.ERA5_MONTH}-{days[-1]}",
+              "hourly": variable, "models": model, "wind_speed_unit": "ms", "timezone": "GMT"}
+    r = requests.get(OPENMETEO_API, params=params, timeout=120)
+    r.raise_for_status()
+    res = r.json()
+    res = res if isinstance(res, list) else [res]
+    times = np.array(res[0]["hourly"]["time"], dtype="datetime64[ns]")
+    arr = np.full((len(times), len(lats), len(lons)), np.nan)
+    for k, item in enumerate(res):
+        vals = np.array([np.nan if v is None else v for v in item["hourly"][variable]], dtype=float)
+        arr[:, k // len(lons), k % len(lons)] = vals
+    return times, arr
+
+
+def download_openmeteo():
+    """ERA5 (gust) and ERA5-Land (soil layer 1) through the public Open-Meteo archive API - the same
+    Copernicus reanalysis, no CDS account. Writes era5_wind.nc / era5land_soil.nc in the new-CDS layout
+    (valid_time, latitude, longitude, fg10 / swvl1) so blackout.environment reads them unchanged.
+    Data: Copernicus Climate Change Service (ERA5, ERA5-Land), via Open-Meteo (CC BY 4.0)."""
+    import xarray as xr
+    OUT.mkdir(parents=True, exist_ok=True)
+    lats, lons = openmeteo_grid()
+    via = "Open-Meteo archive API (open-meteo.com, CC BY 4.0)"
+    for fname, var, model, name, units in (
+            ("era5_wind.nc", "wind_gusts_10m", "era5", "fg10", "m s**-1"),
+            ("era5land_soil.nc", "soil_moisture_0_to_7cm", "era5_land", "swvl1", "m**3 m**-3")):
+        times, arr = _openmeteo_fetch(lats, lons, var, model)
+        da = xr.DataArray(arr, dims=("valid_time", "latitude", "longitude"),
+                          coords={"valid_time": times, "latitude": lats, "longitude": lons}, name=name,
+                          attrs={"units": units, "retrieved_via": via, "openmeteo_model": model})
+        ds = da.to_dataset()
+        ds.attrs.update(source=f"Copernicus {'ERA5-Land' if model == 'era5_land' else 'ERA5'} via {via}")
+        ds.to_netcdf(OUT / fname)
+        print(f"{fname}: {name} {arr.shape} max {float(xr.DataArray(arr).max()):.2f} {units}")
+    print("Contains modified Copernicus Climate Change Service information (ERA5, ERA5-Land); "
+          "retrieved via Open-Meteo.")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="validate requests without credentials")
     ap.add_argument("--lhmt", action="store_true", help="only fetch LHMT station observations")
+    ap.add_argument("--openmeteo", action="store_true",
+                    help="ERA5 + ERA5-Land via the public Open-Meteo archive API (no CDS account)")
     a = ap.parse_args(argv)
     if a.dry_run:
         return dry_run()
     if a.lhmt:
         download_lhmt()
+        return 0
+    if a.openmeteo:
+        download_openmeteo()
         return 0
     download_era5()
     print("next: python -m blackout.environment")
