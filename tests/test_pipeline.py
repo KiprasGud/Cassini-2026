@@ -16,6 +16,16 @@ C09_MAST_FIELDS = {"mast_id", "operator", "coverage_m", "battery_h", "p_grid_los
 STATUSES = {"REAL", "PARTIAL", "INFERRED", "SIMULATED"}
 
 
+def test_calibration_baseline_matches_pipeline(tiny_area):
+    from blackout import calibrate
+    run_pipeline.main()
+    meta = json.loads((tiny_area / "web_data" / "meta.json").read_text(encoding="utf-8"))
+    state = calibrate.build_state()
+    result = calibrate.run_variant(state, calibrate.variants(quick=True)[0])
+    assert round(result["peak_no_plan"]) == meta["peak_people_without_112"]["no_plan"]
+    assert round(result["peak_plan"]) == meta["peak_people_without_112"]["plan"]
+
+
 def test_depot_inventory_validates_and_preserves_unknowns(tmp_path, monkeypatch):
     from blackout import dispatch, sources
     import pytest

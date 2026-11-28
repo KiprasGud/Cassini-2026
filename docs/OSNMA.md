@@ -24,6 +24,11 @@ full re-encoded file gives exactly the same result as the SBF run (11 sats, TTFA
 fixture authenticates 9 satellites. This proves the parser path, not that a given phone outputs usable Nav
 bits — many phones/chipsets do not report Galileo I/NAV pages at all.
 
+One to three authenticated satellites are reported as PARTIALLY AUTHENTICATED, not as a complete
+authenticated fix; TTFAF remains unknown until at least four authenticate. Even a complete result
+does not establish that other crews or later timestamps are authenticated. A real crew-field
+recording has not yet been supplied, so the included synthetic-format fixture is not field validation.
+
 ## Recording on a phone (to make it real)
 1. Android phone with Galileo; Developer options → "Force full GNSS measurements" on.
 2. App *GnssLogger* (Google): enable Raw measurements, Navigation messages, Fix; log to file.

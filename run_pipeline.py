@@ -117,11 +117,8 @@ def to_web(gdf, name, cols):
     print(f"  wrote web/data/{name}.geojson ({len(out)})")
 
 
-def main():
-    t0 = time.time()
-    print(f"== {config.AREA_NAME} | {config.STORM_NAME} ==")
-    print("Loading inputs:")
-    cal = apply_calibration()
+def build_model_state():
+    """Load and simulate the same model inputs for the pipeline and calibration."""
     seg = src.power_segments()
     # WP02 (blackout/environment.py): CLMS tree cover and ERA5 storm forcing; old loaders as fallback
     from blackout import environment
@@ -159,6 +156,20 @@ def main():
     feeders = apply_grid_topology(masts, seg, feeders)
     T, down, masts = model.simulate(seg, p_seg, onset, masts, feeders)
     vill, covers = model.village_silence(villages, masts, down, T, fac)
+    return dict(seg=seg, forest=forest, gust=gust, onset=onset, soil=soil, elev=elev, ch=ch,
+                s1_damage=s1_damage, masts=masts, villages=villages, fac=fac, nodes=nodes,
+                p_seg=p_seg, feeders=feeders, T=T, down=down, vill=vill, covers=covers)
+
+
+def main():
+    t0 = time.time()
+    print(f"== {config.AREA_NAME} | {config.STORM_NAME} ==")
+    print("Loading inputs:")
+    cal = apply_calibration()
+    state = build_model_state()
+    seg, forest, gust, onset, soil, elev = (state[k] for k in ("seg", "forest", "gust", "onset", "soil", "elev"))
+    ch, s1_damage, masts, villages, fac, nodes = (state[k] for k in ("ch", "s1_damage", "masts", "villages", "fac", "nodes"))
+    p_seg, feeders, T, down, vill, covers = (state[k] for k in ("p_seg", "feeders", "T", "down", "vill", "covers"))
     hours = np.arange(0, 37)
     masts["p_down_series"] = [list(np.round(down[m][:, np.searchsorted(T, hours)].mean(0), 2))
                               for m in range(len(masts))]

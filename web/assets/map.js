@@ -201,7 +201,7 @@ export function buildLayers(m) {
     pointToLayer: (f, ll) => {
       const op = f.properties.operator;
       const opDot = op && op !== 'unknown' ? `<i class="op" style="background:${OP_COLOR[op] || OP_COLOR.unknown}"></i>` : '';
-      return L.marker(ll, { icon: svgIcon(MAST_SVG + opDot, 'mast-icon', 28, 28) });
+      return L.marker(ll, { title: `Mast ${f.properties.mast_id || ''}`, icon: svgIcon(MAST_SVG + opDot, 'mast-icon', 28, 28) });
     },
     onEachFeature: (f, l) => l.bindPopup(() => mastPopup(f.properties, l.getLatLng())),
   }).addTo(map);
@@ -211,7 +211,7 @@ export function buildLayers(m) {
     pointToLayer: (f, ll) => {
       const sz = villageSize(f.properties.population);
       const box = sz + 14; // room for the high-risk halo
-      return L.marker(ll, { icon: svgIcon(`<span class="vdot" style="width:${sz}px;height:${sz}px"></span>`, 'village-icon', box, box) });
+      return L.marker(ll, { title: `Village ${f.properties.name || f.properties.village_id || ''}`, icon: svgIcon(`<span class="vdot" style="width:${sz}px;height:${sz}px"></span>`, 'village-icon', box, box) });
     },
     onEachFeature: (f, l) => {
       l.on('click', () => showAlert(f.properties.village_id));
@@ -238,7 +238,7 @@ export function buildLayers(m) {
       const cs = f.geometry.type === 'MultiLineString' ? f.geometry.coordinates[f.geometry.coordinates.length - 1] : f.geometry.coordinates;
       const [lon, lat] = cs[cs.length - 1];
       const bad = String(f.properties.osnma || '').startsWith('FAILED');
-      return L.marker([lat, lon], { icon: svgIcon(CREW_SVG(bad ? '#9A6200' : '#2B746E'), 'crew-icon', 26, 26) })
+      return L.marker([lat, lon], { title: `Crew ${f.properties.crew || ''}`, icon: svgIcon(CREW_SVG(bad ? '#9A6200' : '#2B746E'), 'crew-icon', 26, 26) })
         .bindTooltip(h('span', {}, `${f.properties.crew} → ${f.properties.mast_id}`))
         .bindPopup(() => crewPopup(f.properties));
     });
@@ -247,7 +247,7 @@ export function buildLayers(m) {
 
   if (D.depots) {
     layers.depots = L.geoJSON(D.depots, {
-      pointToLayer: (f, ll) => L.marker(ll, { icon: svgIcon(DEPOT_SVG, 'depot-icon', 30, 36, 34) }),
+      pointToLayer: (f, ll) => L.marker(ll, { title: `Depot ${f.properties.name || ''}`, icon: svgIcon(DEPOT_SVG, 'depot-icon', 30, 36, 34) }),
       onEachFeature: (f, l) => l.bindTooltip(() => depotName(f.properties.name)).bindPopup(() => depotPopup(f.properties.name)),
     }).addTo(map);
   }

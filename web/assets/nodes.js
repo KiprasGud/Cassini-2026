@@ -44,7 +44,7 @@ export function renderNodesLayer(nodesList) {
     if (typeof n.lat !== 'number' || typeof n.lon !== 'number') continue;
     const color = n.mains ? '#2B746E' : (n.battery_pct <= 25 ? '#A8352A' : '#D9824F');
     const icon = svgIcon(NODE_SVG(color), 'node-icon', 28, 28);
-    const marker = L.marker([n.lat, n.lon], { icon });
+    const marker = L.marker([n.lat, n.lon], { icon, title: `Node ${n.node_id || ''}` });
     marker.bindPopup(() => nodePopup(n));
     marker.addTo(grp);
   }

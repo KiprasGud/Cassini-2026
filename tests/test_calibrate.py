@@ -169,5 +169,6 @@ def test_calibration_json_schema():
                people_hours_avoided_0_36=50.0, people_kept_connected=5.0, masts_served=3)
     cal = calibrate.calibration_json([row], {"ok": True}, [{"intercept": -5.5, "peak_mast_share": 0.13}])
     assert cal["version"] == 1 and {"params", "metrics", "evidence"} <= set(cal)
-    assert cal["params"]["RISK_INTERCEPT"] == config.RISK_INTERCEPT
+    assert cal["params"]["RISK_INTERCEPT"] == -5.5
+    assert "proxy" in cal["fit_note"]
     json.dumps(cal)

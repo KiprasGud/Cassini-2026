@@ -39,7 +39,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-1.53.2
-      - run: npm install --no-save playwright@1.53.2 && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright@1.53.2 @axe-core/playwright@4.10.2 && npx playwright install --with-deps chromium
       - run: node tests/ui_smoke.mjs
 
   ownership:

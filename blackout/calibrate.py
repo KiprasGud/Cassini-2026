@@ -32,27 +32,28 @@ REALISTIC_FUEL_H = 12.0      # portable genset tank at load, without a refuel ro
 REALISTIC_MOBILISE_H = 2.0   # crews leave the depot once the gust front has passed (assumption)
 REALISTIC_TRAVEL_MULT = 1.5  # storm debris on roads that are not fully blocked (assumption)
 REALISTIC_GEN_FAIL = 0.2     # genset fails to start / is stolen / wrong connector (assumption)
-INTERCEPT_RANGE = (-6.0, -5.5, -5.0)
+INTERCEPT_RANGE = (-6.0, -5.5, -5.0, -4.75, -4.5)
 SHARE_BOUNDS = (0.05, 0.30)  # plausible peak share of masts off air (national ~13 %, LRT)
 
 
 @dataclass
 class Variant:
     name: str
-    fuel_h: float = float("inf")        # generator runtime before it stops (no refuel)
-    gen_fail: float = 0.0               # probability a delivered generator does nothing
+    fuel_h: float = field(default_factory=lambda: float(config.PLAN_FUEL_H))
+    gen_fail: float = field(default_factory=lambda: config.PLAN_GEN_FAIL)
     jobs_per_crew: int = 3              # generators a crew can drop (dispatch.MAX_JOBS_PER_CREW)
-    crews_per_depot: int = 1            # config.CREWS_PER_DEPOT
-    mobilise_h: float = 1.0             # dispatch.MOBILISE_H
-    travel_mult: float = 1.0            # multiplies road travel_time
-    setup_h: float = 0.5                # config.SETUP_H
+    crews_per_depot: int = field(default_factory=lambda: config.CREWS_PER_DEPOT)
+    mobilise_h: float = field(default_factory=lambda: config.MOBILISE_H)
+    travel_mult: float = field(default_factory=lambda: config.PLAN_TRAVEL_MULT)
+    setup_h: float = field(default_factory=lambda: config.SETUP_H)
+    refuel: bool = field(default_factory=lambda: config.PLAN_REFUEL)
     note: str = ""
     extra: dict = field(default_factory=dict)
 
 
 def variants(quick: bool = False) -> list[Variant]:
     v = [
-        Variant("baseline (as shipped)", note="reproduces run_pipeline.py"),
+        Variant("baseline (as shipped)", fuel_h=__import__("run_pipeline").fuel_runtime(), note="reproduces run_pipeline.py"),
         Variant("fuel 24 h", fuel_h=24),
         Variant("fuel 12 h", fuel_h=12),
         Variant("fuel 8 h", fuel_h=8),
@@ -70,8 +71,8 @@ def variants(quick: bool = False) -> list[Variant]:
                 travel_mult=REALISTIC_TRAVEL_MULT, gen_fail=REALISTIC_GEN_FAIL),
         Variant("realistic + refuel round: 3 gens/crew, mob 2 h, travel x1.5, fail 20 %",
                 mobilise_h=REALISTIC_MOBILISE_H, travel_mult=REALISTIC_TRAVEL_MULT,
-                gen_fail=REALISTIC_GEN_FAIL,
-                note="same crew circles its 3 masts to refuel (circuit < 5 h << 12 h tank)"),
+                gen_fail=REALISTIC_GEN_FAIL, refuel=True,
+                note="refuel visits consume crew travel and setup time"),
         Variant("conservative: 1 gen/crew, fuel 12 h, mob 2 h, travel x1.5, fail 20 %",
                 jobs_per_crew=1, fuel_h=12, mobilise_h=2.0, travel_mult=1.5, gen_fail=0.2),
         Variant("conservative: 1 gen/crew, fuel 8 h, mob 2 h, travel x1.5, fail 50 %",
@@ -158,29 +159,19 @@ def _redirect_raw(raw: str | None):
 def build_state(raw: str | None = None) -> dict:
     """Run the pipeline up to the dispatch input (same calls as run_pipeline.py)."""
     _redirect_raw(raw)
-    from blackout import sources as src, model, dispatch, s1_change
-    seg = src.power_segments()
-    forest = src.forest_exposure(seg)
-    gust, onset = src.wind(seg)
-    soil = src.soil_wetness(seg)
-    elev = src.elevation_z(seg)
-    ch = s1_change.change_raster()
-    s1_damage = None if ch is None else s1_change.fraction_changed(seg, ch)
-    masts = src.masts()
-    villages = src.villages()
-    fac = src.facilities()
-    p_seg = model.line_risk(seg, forest, gust, soil, elev, s1_damage)
-    masts, feeders = model.map_masts_to_feeders(masts, seg)
-    T, down, masts = model.simulate(seg, p_seg, onset, masts, feeders)
-    vill, covers = model.village_silence(villages, masts, down, T, fac)
+    import run_pipeline
+    from blackout import sources as src, dispatch
+    run_pipeline.apply_calibration()
+    state = run_pipeline.build_model_state()
     G = src.load_roads_graph()
-    block = dispatch.blocked_edges(G, seg, p_seg, src._osm("forest"), ch)
+    block = dispatch.blocked_edges(G, state["seg"], state["p_seg"], src._osm("forest"), state["ch"])
+    fac, vill = state["fac"], state["vill"]
     depots = fac[fac["amenity"] == "fire_station"] if fac is not None and "amenity" in fac else None
     if depots is None or not len(depots):
         depots = vill[vill["place"] == "town"].assign(name=lambda d: d["name"] + " (depot)")
-    return dict(seg=seg, forest=forest, gust=gust, onset=onset, soil=soil, elev=elev,
-                s1_damage=s1_damage, p_seg=p_seg, masts=masts, feeders=feeders, T=T, down=down,
-                villages=villages, vill=vill, covers=covers, fac=fac, G=G, block=block, depots=depots)
+    state.update(G=G, block=block, depots=depots)
+    return state
+
 
 
 @contextlib.contextmanager
@@ -209,14 +200,24 @@ def run_variant(state: dict, v: Variant) -> dict:
     from blackout import dispatch
     s = state
     with _overrides(v):
-        routes, crews = dispatch.dispatch(scale_travel_time(s["G"], v.travel_mult), s["masts"], s["vill"],
-                                          s["covers"], s["depots"], s["block"])
-    down_plan = apply_plan_realistic(s["down"], s["T"], s["masts"], routes, v.fuel_h, v.gen_fail)
+        G_plan = scale_travel_time(s["G"], v.travel_mult)
+        routes, crews = dispatch.dispatch(G_plan, s["masts"], s["vill"],
+                                          s["covers"], s["depots"], s["block"], down=s["down"], T=s["T"])
+        eff = routes
+        if len(routes) and config.PLAN_EXCLUDE_UNVERIFIED_CREWS:
+            eff = routes[~routes["osnma"].astype(str).str.startswith("FAILED")]
+        visits = {}
+        if v.refuel:
+            H = G_plan.copy()
+            H.remove_edges_from(s["block"])
+            visits, _ = dispatch.schedule_refuels(H, eff, crews, s["masts"], v.fuel_h, float(s["T"][-1]))
+    down_plan = apply_plan_realistic(s["down"], s["T"], s["masts"], eff, v.fuel_h, v.gen_fail, refuel_visits=visits)
     h = headline(s["vill"], s["covers"], s["down"], down_plan, s["T"])
-    arr = routes["arrive_h"].astype(float) if len(routes) else np.array([np.nan])
+    arr = routes["arrive_h"].astype(float) if len(routes) else np.array([])
     h.update(variant=v.name, masts_served=int(len(routes)), crews=int(len(crews)),
              late=int((~routes["on_time"].astype(bool)).sum()) if len(routes) else 0,
-             arrive_min_h=float(np.nanmin(arr)), arrive_max_h=float(np.nanmax(arr)),
+             arrive_min_h=float(np.min(arr)) if len(arr) else float("nan"),
+             arrive_max_h=float(np.max(arr)) if len(arr) else float("nan"),
              prevented_share=_prevented_share(s["down"], s["T"], s["masts"], routes),
              params={k: val for k, val in asdict(v).items() if k not in ("name", "note", "extra")})
     return h
@@ -320,9 +321,11 @@ def calibration_json(rows: list[dict], checks: dict, sweep: list[dict]) -> dict:
         # FUEL_H: proposed default for the plan-effect run (was an implicit 36 h / infinite).
         # Plan-effect defaults proposed by WP06 (see docs/VALIDATION.md). FUEL_H applies only if the
         # crew does NOT do a refuel round; REFUEL true means the crew circles its masts (fuel not binding).
-        "params": {"RISK_INTERCEPT": config.RISK_INTERCEPT, "FUEL_H": REALISTIC_FUEL_H, "REFUEL": True,
-                   "MOBILISE_H": REALISTIC_MOBILISE_H, "TRAVEL_MULT": REALISTIC_TRAVEL_MULT,
-                   "GEN_FAIL": REALISTIC_GEN_FAIL},
+        "params": {"RISK_INTERCEPT": min(sweep, key=lambda x: abs(x["peak_mast_share"] - 0.13))["intercept"],
+                   "FUEL_H": config.PLAN_FUEL_H, "REFUEL": config.PLAN_REFUEL,
+                   "MOBILISE_H": config.MOBILISE_H, "TRAVEL_MULT": config.PLAN_TRAVEL_MULT,
+                   "GEN_FAIL": config.PLAN_GEN_FAIL},
+        "fit_note": "Closest swept district mast share to an approximate 13% national proxy; not a local validation. Metrics below describe the pre-fit baseline and variants, not a re-run at the fitted intercept.",
         "metrics": {
             "peak_people_no_plan": round(base["peak_no_plan"]),
             "peak_people_plan_as_shipped": round(base["peak_plan"]),
@@ -340,7 +343,7 @@ def calibration_json(rows: list[dict], checks: dict, sweep: list[dict]) -> dict:
         "evidence": [
             {"claim": "~800 of ~6,000 base stations off air nationally after the 22 Aug 2026 storm "
                       "(intercept calibration target, ~13 %)",
-             "url": "see docs/MODEL.md (LRT report, inherited from baseline - URL to be verified in M2)"},
+             "url": "https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network"},
         ],
     }
 

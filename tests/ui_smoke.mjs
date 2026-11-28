@@ -1,5 +1,6 @@
 /* Playwright smoke test for web/index.html at 1280px and 390px viewports. */
 import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -46,6 +47,17 @@ try {
 
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.waitForSelector('#rank .v-row', { timeout: 10000 });
+
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
+      const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      for (const v of audit.violations) errors.push(`[${width}/${theme}] ${v.id}: ${v.nodes.length} element(s); ${v.nodes.slice(0, 2).map((n) => n.html).join(' | ')}`);
+    }
+    await page.locator('#slider').focus();
+    await page.keyboard.press('ArrowRight');
+    if (await page.locator('#slider').inputValue() !== '1') errors.push(`[${width}] timeline keyboard input failed`);
+    await page.waitForTimeout(1100);
+    if (!(await page.locator('#srLive').textContent()).trim()) errors.push(`[${width}] timeline live announcement missing`);
 
     if (width === 1280) {
       await page.click('#play');

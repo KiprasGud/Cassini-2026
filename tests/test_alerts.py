@@ -32,6 +32,8 @@ def test_build_alerts_threshold_order_and_fields():
         assert x["status"].startswith("SIMULATED")
         assert {"hazard", "severity", "onset_utc", "probability", "instruction_lt",
                 "instruction_en", "sender", "format"} <= x.keys()
+        assert x["languages"] == ["lt", "en", "pl", "ru"]
+        assert x["instruction_pl"] and x["instruction_ru"] and "review" in x["translation_review"]
     v1 = a[1]
     assert v1["severity"] == "severe" and a[0]["severity"] == "moderate"
     assert v1["probability"] == 0.9

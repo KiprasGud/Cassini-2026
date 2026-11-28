@@ -127,6 +127,17 @@ def test_bit_layout_matches_independent_construction():
     assert len(bits) == 122
 
 
+def test_spec_b4_outage_reserved_bits_vector():
+    # CAMF 1.2 Annex C 18.4.30: D29 is 5 bits followed by 10 reserved bits.
+    fields = {field["id"]: 0 for field in ewss.FIELDS}
+    fields["A17"] = 0b11
+    fields["A18"] = int("00101" + "0000000000", 2)
+    encoded = ewss.encode_fields(fields)
+    bits = ewss.to_bits(encoded)
+    assert bits[105:107] == "11" and bits[107:122] == "001010000000000"
+    assert ewss.decode_fields(encoded) == fields
+
+
 def test_regression_vectors():
     for v in VECTORS:
         assert ewss.encode_camf(v["alert"], sent_utc=v["sent_utc"]) == v["hex"], v["name"]

@@ -192,7 +192,8 @@ def osnma_crew_status(n_crews: int):
     """
     s = load_osnma_status()
     if s is not None:
-        ok = "AUTHENTICATED" if s.get("authenticated") else "NOT AUTHENTICATED"
+        n_auth = s.get("max_authenticated_satellites") or 0
+        ok = "AUTHENTICATED" if s.get("authenticated") else ("PARTIALLY AUTHENTICATED" if 0 < n_auth < 4 else "NOT AUTHENTICATED")
         detail = (f"{s.get('input')}: {ok}, {s.get('max_authenticated_satellites')} sats, "
                   f"TTFAF {s.get('ttfaf_s')} s")
         if s.get("crew_device") and s.get("authenticated"):

@@ -50,5 +50,13 @@ def build_alerts(villages, facilities, threshold=0.5):
             "instruction_en": (f"Warning: due to the storm, mobile service and 112 may be lost in about "
                                f"{h:.0f} h. Nearest help point: {point}"
                                + (f" ({dist} km)." if dist else ".")),
+            "instruction_pl": (f"Uwaga: z powodu burzy za około {h:.0f} godz. może przestać działać "
+                               f"sieć komórkowa i numer 112. Najbliższy punkt pomocy: {point}"
+                               + (f" ({dist} km)." if dist else ".")),
+            "instruction_ru": (f"Внимание: из-за шторма примерно через {h:.0f} ч может пропасть "
+                               f"мобильная связь и доступ к 112. Ближайший пункт помощи: {point}"
+                               + (f" ({dist} км)." if dist else ".")),
+            "languages": ["lt", "en", "pl", "ru"],
+            "translation_review": "Draft translations; native-speaker review required before operational use",
         })
     return alerts

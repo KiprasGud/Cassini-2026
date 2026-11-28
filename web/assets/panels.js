@@ -134,6 +134,9 @@ export function showAlert(id, focus = false) {
     return;
   }
   const content = [h('div', { className:'ewss-phone-head' }, h('span', {}, h('span', { className:'badge SIMULATED' }, 'SIMULATED'), ` EWSS · ${String(a.severity || '').toUpperCase()}`), h('span', { className:'sub' }, `${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC`)), h('p', {}, `🇱🇹 ${a.instruction_lt || ''}`), h('p', { className:'sub' }, `🇬🇧 ${a.instruction_en || ''}`)];
+  if (a.instruction_pl) content.push(h('p', { lang:'pl', className:'sub' }, `🇵🇱 ${a.instruction_pl}`));
+  if (a.instruction_ru) content.push(h('p', { lang:'ru', className:'sub' }, `🇷🇺 ${a.instruction_ru}`));
+  if (a.translation_review) content.push(h('p', { className:'sub' }, a.translation_review));
   if (a.camf_hex) content.push(h('div', { className:'camf-box' }, 'CAMF hex: ', String(a.camf_hex)));
   content.push(h('p', { className:'sub' }, `${state.lang === 'lt' ? 'Siuntėjas' : 'Sender'}: ${a.sender || ''}`));
   el.replaceChildren(...content);
