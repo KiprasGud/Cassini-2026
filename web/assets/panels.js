@@ -3,6 +3,7 @@ import { state, normText, ramp, pick } from './state.js';
 import { tr, ltPlural } from './i18n.js';
 import { map, paintMap } from './map.js';
 import { renderTimelineChart } from './chart.js';
+import { writeHash } from './urlstate.js';
 
 /** Move the timeline to hour `nt` and redraw everything that depends on it. */
 export function setT(nt) {
@@ -27,6 +28,7 @@ export function setT(nt) {
   renderRank(vs);
   syncPlanUI();
   renderTimelineChart();
+  writeHash();
 }
 
 function renderRank(vs) {
@@ -68,12 +70,14 @@ export function setPlan(on) {
 }
 
 export function showTab(name) {
+  state.tab = name;
   document.querySelectorAll('.lower .panel').forEach((p) => p.classList.toggle('on', p.dataset.panel === name));
   document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   document.querySelectorAll('#bottomnav button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === name)));
+  writeHash();
 }
 
-function zoomTo(id) {
+export function zoomTo(id) {
   state.layers.villages.eachLayer((l) => {
     if (l.feature.properties.village_id === id) {
       map.setView(l.getLatLng(), 12);
@@ -87,6 +91,7 @@ export function showAlert(id) {
   state.selectedVillageId = id;
   const a = (state.D.alerts || []).find((x) => x.area && x.area.village_id === id);
   const el = document.getElementById('alert');
+  writeHash();
   if (!a) {
     el.textContent = tr('noAlert');
     return;
