@@ -357,6 +357,8 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); height:
   box-sizing: border-box;
 }
 .village-icon.hi .vdot { box-shadow: 0 0 0 1px rgba(43, 38, 34, .35), 0 0 0 5px rgba(184, 71, 47, .28); }
+.z-far .village-icon.lowrisk { opacity: .35; }
+.z-far .village-icon.lowrisk .vdot { border-width: 1.5px; box-shadow: none; }
 .leaflet-marker-icon:hover { z-index: 1000 !important; }
 
 

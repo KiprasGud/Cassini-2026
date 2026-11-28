@@ -71,6 +71,50 @@ export function addLegend() {
   state.legendControl.addTo(map);
 }
 
+
+const OSNMA_COLOR = { AUTHENTICATED: '#2F5DA8', FAILED: '#A8352A' }; // own hue: teal is reserved for crew routes
+const osnmaColor = (st) => OSNMA_COLOR[st] || '#8C8174';
+
+/** Draw the OSNMA fixes as one line (white casing + coloured core per status run) with markers only where they matter. */
+function buildOsnmaTrack(fc) {
+  const pts = fc.features
+    .filter((f) => f.geometry && f.geometry.type === 'Point')
+    .sort((a, b) => String(a.properties.t_utc || '').localeCompare(String(b.properties.t_utc || '')));
+  const group = L.featureGroup();
+  if (!pts.length) return group;
+  const demo = pts.some((f) => f.properties.simulated);
+  const runs = [];
+  pts.forEach((f) => {
+    const last = runs[runs.length - 1];
+    const ll = [f.geometry.coordinates[1], f.geometry.coordinates[0]];
+    if (last && last.status === f.properties.osnma) { last.pts.push(ll); last.feats.push(f); } else {
+      // new run starts at the previous point so the line stays continuous
+      runs.push({ status: f.properties.osnma, pts: last ? [last.pts[last.pts.length - 1], ll] : [ll], feats: [f] });
+    }
+  });
+  const popup = (run) => {
+    const ps = run.feats.map((f) => f.properties);
+    const sats = ps.map((p) => p.n_auth_sats).filter((n) => Number.isFinite(n));
+    const tag = demo ? '<span class="badge SIMULATED">SIMULATED</span>' : '<span class="badge REAL">REAL</span>';
+    return `<b>Galileo OSNMA</b> ${tag}<br>Status: <b>${run.status}</b>`
+      + (sats.length ? ` (${Math.min(...sats)}–${Math.max(...sats)} sats)` : '')
+      + `<br>${ps[0].t_utc} → ${ps[ps.length - 1].t_utc}<br>${ps[0].source || ''}`;
+  };
+  const op = demo ? 0.75 : 1; // demo replay reads slightly lighter; provenance badge stays in the popup
+  runs.forEach((run) => {
+    L.polyline(run.pts, { color: '#FFFFFF', weight: 6, opacity: 0.8 * op, lineCap: 'round', lineJoin: 'round' }).addTo(group);
+    L.polyline(run.pts, { color: osnmaColor(run.status), weight: 3, opacity: op, lineCap: 'round', lineJoin: 'round' })
+      .bindPopup(() => popup(run)).addTo(group);
+  });
+  const dot = (f, r) => L.circleMarker([f.geometry.coordinates[1], f.geometry.coordinates[0]],
+    { radius: r, color: '#FFFFFF', weight: 1.5, fillColor: osnmaColor(f.properties.osnma), fillOpacity: 1 });
+  const marks = new Set([pts[0], pts[pts.length - 1]]);
+  runs.forEach((run) => marks.add(run.feats[0]));
+  pts.filter((f) => f.properties.osnma === 'FAILED').forEach((f) => marks.add(f));
+  marks.forEach((f) => dot(f, 4).bindPopup(() => popup(runs.find((r) => r.feats.includes(f)))).addTo(group));
+  return group;
+}
+
 /** Colour village and mast markers for hour `t`. */
 export function paintMap(t) {
   const { layers } = state;
@@ -83,6 +127,7 @@ export function paintMap(t) {
         el.classList.toggle('hi', p >= 0.5);
         const label = `${l.feature.properties.name}: ${(p * 100).toFixed(0)}%`;
         el.setAttribute('aria-label', label); el.setAttribute('title', label);
+        el.classList.toggle('lowrisk', p < 0.1 && (l.feature.properties.population || 0) < 300);
       }
       if (l.setZIndexOffset) l.setZIndexOffset(Math.round(p * 1000));
     });
@@ -149,6 +194,8 @@ export function buildLayers(m) {
     },
   }).addTo(map);
   layers.villages.on('add', () => setTimeout(() => setT(state.t), 0));
+  const zoomClass = () => map.getContainer().classList.toggle('z-far', map.getZoom() < 11);
+  map.on('zoomend', zoomClass); zoomClass();
   try { map.fitBounds(layers.villages.getBounds().pad(0.08)); } catch { /* keep bbox view */ }
 
   if (D.routes) {
@@ -180,14 +227,7 @@ export function buildLayers(m) {
   }
 
   if (D.osnmaTrack && Array.isArray(D.osnmaTrack.features) && D.osnmaTrack.features.length) {
-    layers.osnmaTrack = L.geoJSON(D.osnmaTrack, {
-      pointToLayer: (f, ll) => {
-        const st = f.properties.osnma;
-        const c = st === 'AUTHENTICATED' ? '#2B746E' : st === 'FAILED' ? '#A8352A' : '#8C8174';
-        return L.circleMarker(ll, { radius: 4, color: '#FFFFFF', weight: 1.5, fillColor: c, fillOpacity: 0.95 });
-      },
-      onEachFeature: (f, l) => l.bindPopup(() => osnmaPopup(f.properties)),
-    }).addTo(map);
+    layers.osnmaTrack = buildOsnmaTrack(D.osnmaTrack).addTo(map);
   }
 
   const overlays = {
