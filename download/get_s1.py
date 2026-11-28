@@ -13,6 +13,9 @@ Commands (run from the repo root):
                                            (needs CDSE_CLIENT_ID / CDSE_CLIENT_SECRET in .env, OAuth
                                            client from https://shapps.dataspace.copernicus.eu/dashboard/)
 
+Run --check only after a successful download. In PowerShell use `if ($?) { ... }`,
+not `;`, to avoid validating old files after a failed --planetary download.
+
 --pack writes VV only as int16 dB x 100 (scale 0.01, nodata -32768, DEFLATE), cropped to the
 municipality bounds (data/raw/osm/area.gpkg, else config.BBOX) and resampled (nearest) onto ONE grid,
 so the files share grid/CRS by construction and stay < 25 MB at 20 m. blackout/s1_change.py reads
@@ -220,6 +223,26 @@ def _units(vals):
     return "linear", None
 
 
+def _coverage_pct(src):
+    """Share of the municipality (or fallback BBOX) inside the raster footprint."""
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    if src.crs is None:
+        return None, None
+    area = config.RAW / "osm" / "area.gpkg"
+    if area.exists():
+        target = gpd.read_file(area).to_crs(config.METRIC_CRS).geometry.union_all()
+        label = "municipality"
+    else:
+        target = gpd.GeoSeries([box(*config.BBOX)], crs=4326).to_crs(config.METRIC_CRS).iloc[0]
+        label = "config.BBOX"
+    footprint = gpd.GeoSeries([box(*src.bounds)], crs=src.crs).to_crs(config.METRIC_CRS).iloc[0]
+    if target.is_empty or target.area <= 0:
+        return None, label
+    return round(100 * target.intersection(footprint).area / target.area, 1), label
+
+
 def check(s1_dir=OUT) -> bool:
     """Offline validation of pre/post(/pre_early). Prints a report; returns True if usable."""
     import numpy as np
@@ -232,7 +255,6 @@ def check(s1_dir=OUT) -> bool:
     for t in ("pre", "post"):
         if t not in files:
             errors.append(f"missing {s1_dir / TAGS[t][0]}")
-    bbox = tuple(config.BBOX)
     for t, p in files.items():
         with rasterio.open(p) as src:
             tags = src.tags()
@@ -241,12 +263,7 @@ def check(s1_dir=OUT) -> bool:
                  "size": (src.width, src.height), "bands": src.count, "dtype": src.dtypes[0],
                  "pixel_m": round(_pixel_m(src.transform, src.crs, src.height), 1),
                  "date_tag": tags.get("S1_DATE", "-"), "transform": src.transform, "crs_obj": src.crs}
-            b = src.bounds
-            if src.crs and src.crs.is_geographic:
-                cover = (max(0, min(b.right, bbox[2]) - max(b.left, bbox[0])) *
-                         max(0, min(b.top, bbox[3]) - max(b.bottom, bbox[1]))) / \
-                        ((bbox[2] - bbox[0]) * (bbox[3] - bbox[1]))
-                d["bbox_overlap_pct"] = round(100 * cover)
+            d["coverage_pct"], d["coverage_target"] = _coverage_pct(src)
         vv, valid, _, _ = _read_vv(p)
         d["valid_pct"] = round(100 * valid.mean(), 1)
         if raw_units:
@@ -268,8 +285,8 @@ def check(s1_dir=OUT) -> bool:
             errors.append(f"{p.name}: no CRS")
         if d["pixel_m"] > 30:
             warns.append(f"{p.name}: ~{d['pixel_m']} m pixels (target {RES_M} m)")
-        if d.get("bbox_overlap_pct", 100) < 90:
-            warns.append(f"{p.name}: covers only {d.get('bbox_overlap_pct')}% of config.BBOX")
+        if d["coverage_pct"] is not None and d["coverage_pct"] < 99:
+            warns.append(f"{p.name}: covers only {d['coverage_pct']}% of {d['coverage_target']}")
         if d["valid_pct"] < 50:
             warns.append(f"{p.name}: only {d['valid_pct']}% valid pixels")
         info[t] = d

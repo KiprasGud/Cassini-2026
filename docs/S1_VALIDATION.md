@@ -3,6 +3,16 @@
 Reproduce: `python -m blackout.s1_change --osm-dir data/raw/osm` → `data/processed/s1_validation.json`
 (all numbers below come from that file, run 2026-11-28 on the committed rasters).
 
+After downloading, run the check only when the download succeeded. In PowerShell:
+
+```powershell
+python download/get_s1.py --planetary
+if ($LASTEXITCODE -eq 0) { python download/get_s1.py --check }
+```
+
+Do not join these commands with `;`: a failed download may leave older rasters in place,
+and `--check` would validate those older files.
+
 ## Update 28 Nov: 20 m, three dates (committed rasters)
 The committed `pre.tif` / `post.tif` / `pre_early.tif` are now **Sentinel-1 RTC (radiometrically terrain-corrected
 gamma0, 10 m)** from Microsoft Planetary Computer (`python download/get_s1.py --planetary`, no login), averaged to

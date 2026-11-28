@@ -22,6 +22,7 @@ CLI:  python -m blackout.s1_change [--osm-dir DIR]   -> data/processed/s1_valida
 from __future__ import annotations
 
 import json
+import warnings
 
 import numpy as np
 import geopandas as gpd
@@ -139,6 +140,11 @@ def change_raster():
     ratio, ok, transform, crs = _pair(pre, post)
     stable, _ = _stability(ratio.shape, transform, crs)
     forest = _forest_mask(ratio.shape, transform, crs) & ok
+    if not forest.any():
+        detail = "No usable forest mask overlaps valid Sentinel-1 pixels; change layer unavailable."
+        warnings.warn(detail, RuntimeWarning, stacklevel=2)
+        note("s1_change", "PARTIAL", "Copernicus Sentinel-1 pre/post; OSM forest mask unavailable", detail)
+        return None
     changed = _detect(ratio, ok, forest, THRESH_DB, stable)
     extra = "" if stable is None else \
         f"; must be stable 15->21 Aug ({int((~stable & forest).sum())} unstable forest pixels excluded)"
@@ -329,7 +335,7 @@ def validation_report(osm_dir=None, write: bool = True, n_sample: int = 20) -> d
       from forest; blocked-road count when the same rule is applied to VV *rises* (noise null)
     - sensitivity of the blocked-road count to the dB threshold and the 30 % / 50 % road rules
     - a reproducible random sample of blocked roads to check by eye in Copernicus Browser
-    Writes data/processed/s1_validation.json. None if pre/post are missing.
+    Writes data/processed/s1_validation.json. None if pre/post or a usable forest mask are missing.
     """
     from pathlib import Path
     pre, post = _s1_dir() / "pre.tif", _s1_dir() / "post.tif"
@@ -343,7 +349,13 @@ def validation_report(osm_dir=None, write: bool = True, n_sample: int = 20) -> d
 
     ratio, ok, transform, crs = _pair(pre, post)
     shape = ratio.shape
-    forest = _forest_mask(shape, transform, crs, gpkg("forest")) & ok
+    forest_gdf = gpkg("forest")
+    forest = (_forest_mask(shape, transform, crs, forest_gdf) & ok) if forest_gdf is not None else np.zeros(shape, dtype=bool)
+    if not forest.any():
+        detail = "No usable forest mask overlaps valid Sentinel-1 pixels; validation unavailable."
+        warnings.warn(detail, RuntimeWarning, stacklevel=2)
+        note("s1_change", "PARTIAL", "Copernicus Sentinel-1 pre/post; OSM forest mask unavailable", detail)
+        return None
     area = gpkg("area")
     if area is not None and len(area):
         region, region_name = _raster_polys(area, shape, transform, crs) & ok, "municipality (area.gpkg)"
@@ -470,7 +482,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     rep = validation_report(a.osm_dir, write=not a.no_write)
     if rep is None:
-        print("data/raw/s1/pre.tif / post.tif missing - nothing to do")
+        print("Sentinel-1 inputs or a usable forest mask are missing - validation unavailable")
         return 1
     print(json.dumps({k: v for k, v in rep.items() if k != "roads"}, indent=1))
     if rep.get("roads"):

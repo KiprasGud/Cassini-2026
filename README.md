@@ -73,6 +73,23 @@ python run_pipeline.py            # model + dispatch -> web/data/
 ```
 Account-based data (ERA5, OpenCelliD, CLMS, Sentinel Hub API): see [docs/DATA.md](docs/DATA.md).
 
+### Windows notes
+
+Deep paths can exceed Windows path limits when installing packages. Create the environment at a short
+path and use its Python explicitly (requires [uv](https://docs.astral.sh/uv/)):
+
+```powershell
+uv venv C:\venvs\cassini
+uv pip install --python C:\venvs\cassini\Scripts\python.exe -r requirements.txt
+C:\venvs\cassini\Scripts\python.exe -m pytest
+```
+
+For worktrees, use a short location such as `C:\w\cassini-wp05`; if Git reports long-path errors,
+enable long paths for this repository with `git config core.longpaths true` before creating it.
+If Lithuanian text fails in a Windows console, set `$env:PYTHONIOENCODING = 'utf-8'` in that
+PowerShell session. Run tests from the repository root: `osnma/conftest.py` excludes the bundled
+OSNMAlib tests from normal collection.
+
 ## Repository layout
 
 ```

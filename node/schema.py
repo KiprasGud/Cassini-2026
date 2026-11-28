@@ -6,7 +6,7 @@ import math
 import os
 import tempfile
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +15,7 @@ import config
 DEFAULT_NODES_PATH = config.PROCESSED / "nodes.json"
 VALID_OSNMA = {"AUTHENTICATED", "UNAUTHENTICATED", "FAILED", "UNKNOWN"}
 RNG_OFFSET = 800  # docs/CONTRACTS.md §0: WP08 -> offset 800
+MAX_FUTURE_SKEW = timedelta(minutes=5)
 
 _REQUIRED_FIELDS = ("node_id", "lon", "lat", "mains", "battery_pct", "ts_utc")
 
@@ -78,6 +79,8 @@ def validate_message(payload: dict[str, Any]) -> dict[str, Any]:
 
     battery_pct = round(_check_finite_number(payload["battery_pct"], "battery_pct", 0.0, 100.0), 1)
     ts_dt = parse_utc(payload["ts_utc"])
+    if ts_dt > datetime.now(timezone.utc) + MAX_FUTURE_SKEW:
+        raise ValidationError("ts_utc is more than 5 minutes in the future")
 
     record: dict[str, Any] = {
         "node_id": node_id,
@@ -140,7 +143,8 @@ class NodeStore:
         for item in data:
             if isinstance(item, dict) and isinstance(item.get("node_id"), str) and "ts_utc" in item:
                 try:
-                    parse_utc(item["ts_utc"])
+                    if parse_utc(item["ts_utc"]) > datetime.now(timezone.utc) + MAX_FUTURE_SKEW:
+                        continue
                 except ValidationError:
                     continue
                 self._nodes[item["node_id"]] = dict(item)
@@ -197,16 +201,16 @@ def load_nodes(path: Path | str | None = None) -> list[dict[str, Any]] | None:
     if not isinstance(data, list) or not data:
         return None
 
-    sim_flags = [bool(item.get("simulated", False)) for item in data if isinstance(item, dict)]
-    if not sim_flags:
+    records = [item for item in data if isinstance(item, dict)]
+    if not records:
         return None
 
-    if all(sim_flags):
+    if all(item.get("simulated") is True and item.get("source") != "unverified telemetry" for item in records):
         status = "SIMULATED"
         source = "node.sim synthetic village resilience nodes"
-    elif any(sim_flags):
+    elif not all(item.get("simulated") is False and item.get("verified_real") is True for item in records):
         status = "PARTIAL"
-        source = "mixed live and simulated village resilience nodes"
+        source = "unverified or mixed village resilience node telemetry"
     else:
         status = "REAL"
         source = "live village resilience node telemetry"
@@ -216,4 +220,8 @@ def load_nodes(path: Path | str | None = None) -> list[dict[str, Any]] | None:
         src.note("resilience_nodes", status, source, f"{len(data)} node(s)")
     except ImportError:
         pass
-    return data
+    # Existing web consumers treat simulated=false as verified; fail closed until
+    # they support a distinct unverified state. Never promote a sender's claim.
+    return [({**item, "simulated": True, "source": "unverified telemetry"}
+             if item.get("simulated") is not True and item.get("verified_real") is not True else item)
+            for item in records]

@@ -5,6 +5,7 @@ import json
 import threading
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -28,9 +29,11 @@ def _valid_payload(**overrides):
     return base
 
 
-def _http_json(url: str, method: str = "GET", payload=None):
+def _http_json(url: str, method: str = "GET", payload=None, token="test-secret"):
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     headers = {"Content-Type": "application/json"} if payload is not None else {}
+    if token is not None:
+        headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=5) as resp:
@@ -40,8 +43,9 @@ def _http_json(url: str, method: str = "GET", payload=None):
 
 
 @pytest.fixture()
-def live_server(tmp_path: Path):
+def live_server(tmp_path: Path, monkeypatch):
     out = tmp_path / "nodes.json"
+    monkeypatch.setenv("NODE_TOKEN", "test-secret")
     srv = create_server(host="127.0.0.1", port=0, out_path=out)
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
     thread.start()
@@ -148,6 +152,8 @@ def test_server_endpoints(live_server):
     assert res["ok"] is True
     assert res["updated"] is True
     assert res["node"]["osnma"] == "AUTHENTICATED"
+    assert res["node"]["simulated"] is True
+    assert res["node"]["source"] == "unverified telemetry"
 
     code, nodes = _http_json(f"{base_url}/nodes")
     assert code == 200
@@ -180,8 +186,43 @@ def test_server_teltonika_endpoint(live_server):
     assert node["mains"] is False
     assert node["battery_pct"] == 50.0
     assert node["voltage_v"] == 12.2
-    assert node["simulated"] is False
-    assert node["source"] == "teltonika_rutos"
+    assert node["simulated"] is True
+    assert node["source"] == "unverified telemetry"
+
+
+def test_server_rejects_unauthorized_future_and_restricts_cors(live_server):
+    base_url, _ = live_server
+    assert _http_json(f"{base_url}/node", "POST", _valid_payload(), token=None)[0] == 401
+    assert _http_json(f"{base_url}/node", "POST", _valid_payload(), token="wrong")[0] == 401
+    future = (datetime.now(timezone.utc) + timedelta(minutes=6)).isoformat()
+    code, response = _http_json(f"{base_url}/node", "POST", _valid_payload(ts_utc=future))
+    assert code == 400 and "future" in response["error"]
+    for origin, allowed in [("http://127.0.0.1:8000", True), ("https://evil.example", False)]:
+        req = urllib.request.Request(f"{base_url}/nodes", headers={"Origin": origin})
+        with urllib.request.urlopen(req, timeout=5) as response:
+            assert response.headers.get("Access-Control-Allow-Origin") == (origin if allowed else None)
+
+
+def test_server_refuses_to_start_without_token(tmp_path, monkeypatch):
+    monkeypatch.delenv("NODE_TOKEN", raising=False)
+    with pytest.raises(ValueError, match="NODE_TOKEN"):
+        create_server(host="127.0.0.1", port=0, out_path=tmp_path / "nodes.json")
+
+
+def test_future_record_does_not_lock_node(tmp_path):
+    path = tmp_path / "nodes.json"
+    future = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    path.write_text(json.dumps([_valid_payload(ts_utc=future)]), encoding="utf-8")
+    store = NodeStore(path)
+    assert store.upsert(_valid_payload())[1]
+
+
+def test_unverified_local_records_are_not_exported_as_real(tmp_path):
+    path = tmp_path / "nodes.json"
+    path.write_text(json.dumps([_valid_payload(simulated=False)]), encoding="utf-8")
+    loaded = load_nodes(path)
+    assert loaded[0]["simulated"] is True
+    assert loaded[0]["source"] == "unverified telemetry"
 
 
 # --------------------------------------------------------------------------- simulator

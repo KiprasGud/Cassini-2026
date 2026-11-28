@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import sys
 import time
@@ -138,7 +139,7 @@ def post_message(url: str, msg: dict[str, Any], timeout: float = 5.0) -> dict[st
     req = urllib.request.Request(
         url,
         data=body,
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {os.environ.get('NODE_TOKEN', '')}"},
         method="POST",
     )
     try:

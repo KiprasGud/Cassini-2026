@@ -183,6 +183,19 @@ def test_validation_report_without_roads(raw):
     assert (config.PROCESSED / "s1_validation.json").exists()
 
 
+def test_missing_forest_does_not_report_real_or_zero_change(raw, monkeypatch):
+    (raw / "osm" / "forest.gpkg").unlink()
+    notes = []
+    monkeypatch.setattr(s1_change, "note", lambda *args: notes.append(args))
+    with pytest.warns(RuntimeWarning, match="forest mask"):
+        assert s1_change.change_raster() is None
+    assert notes[-1][1] == "PARTIAL"
+    with pytest.warns(RuntimeWarning, match="forest mask"):
+        assert s1_change.validation_report(write=True) is None
+    assert notes[-1][1] == "PARTIAL"
+    assert not (config.PROCESSED / "s1_validation.json").exists()
+
+
 # ----------------------------------------------------------------------------- download/get_s1.py
 def _get_s1():
     import importlib.util
@@ -245,3 +258,30 @@ def test_check_rejects_bad_exports(tmp_path, capsys):
     assert "visualisation" in capsys.readouterr().out
     write_tif(d / "post.tif", base_pre())
     assert g.check(d)
+
+
+def test_check_uses_municipality_coverage(raw, monkeypatch, capsys):
+    g = _get_s1()
+    # The image covers the municipality but only a small fraction of the wider BBOX.
+    municipality = box(W0 + 5 * DX, N0 - 40 * DY, W0 + 40 * DX, N0 - 5 * DY)
+    gpd.GeoDataFrame(geometry=[municipality], crs=4326).to_file(raw / "osm" / "area.gpkg")
+    monkeypatch.setattr(config, "BBOX", (W0 - 1, N0 - 1, W0 + 1, N0 + 1))
+    assert g.check(raw / "s1")
+    output = capsys.readouterr().out
+    assert "coverage_target=municipality" in output
+    assert "covers only" not in output
+
+    # A raster that misses part of the municipality must still be reported.
+    for name in ("pre", "post"):
+        write_tif(raw / "s1" / f"{name}.tif", base_pre()[:, :20])
+    assert g.check(raw / "s1")
+    assert "covers only" in capsys.readouterr().out
+
+
+def test_check_coverage_falls_back_to_bbox(raw, monkeypatch, capsys):
+    g = _get_s1()
+    monkeypatch.setattr(config, "BBOX", (W0, N0 - NPX * DY, W0 + NPX * DX, N0))
+    assert g.check(raw / "s1")
+    output = capsys.readouterr().out
+    assert "coverage_target=config.BBOX" in output
+    assert "covers only" not in output

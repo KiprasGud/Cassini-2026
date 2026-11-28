@@ -24,12 +24,15 @@ Every telemetry message follows Contract C08 in [docs/CONTRACTS.md](CONTRACTS.md
 }
 ```
 - Required fields: `node_id` (`str`), `lon` (`float`), `lat` (`float`), `mains` (`bool`), `battery_pct` (`0..100`), `ts_utc` (ISO-8601 UTC).
-- Optional fields: `osnma` (`AUTHENTICATED|UNAUTHENTICATED|FAILED|UNKNOWN`), `simulated` (`bool`, defaults to `false`), `village_id`, `village_name`, `source`, `voltage_v`.
+- Optional fields: `osnma` (`AUTHENTICATED|UNAUTHENTICATED|FAILED|UNKNOWN`), `simulated` (`bool`), `village_id`, `village_name`, `source`, `voltage_v`. The server does not accept `simulated: false` as proof of a real reading.
 - `data/processed/nodes.json` stores a JSON array with the **latest timestamp per `node_id`** (out-of-order older packets are ignored).
 
 ### HTTP Endpoints (`node/server.py`, stdlib only)
+- Set `NODE_TOKEN` to a private, non-empty shared token before starting the server and senders. Both POST endpoints require `Authorization: Bearer <token>`; the included simulator and device sender read the same environment variable. The server defaults to allowing browser origin `http://127.0.0.1:8000`; set `--origin` to the exact origin serving the demo if different. Never commit the token.
+- Messages more than five minutes ahead of server UTC time are rejected; future-dated records from older stores are ignored on load. Correct clock synchronization is still needed.
+- A shared token authenticates access, not a physical device. Until device identity is independently verified, the HTTP server conservatively sets `simulated: true` and `source: "unverified telemetry"` for messages claiming to be real. This is a compatibility fallback for existing consumers that interpret `simulated: false` as real; `load_nodes()` marks unverified data `PARTIAL`. It does not mean the reading was established to be synthetic. Real-device verification and an explicit `UNVERIFIED` UI state are future integration work.
 - `POST /node` — validate and store a C08 JSON message.
-- `POST /node/teltonika` — map a Teltonika RutOS `Data to Server` / `Event Juggler` JSON payload (`serial`/`device_name`, `gps_lon`/`lon`, `gps_lat`/`lat`, `din1` digital input, `ain1`/`voltage_v`) into C08 format (`simulated: false`).
+- `POST /node/teltonika` — map a Teltonika RutOS `Data to Server` / `Event Juggler` JSON payload (`serial`/`device_name`, `gps_lon`/`lon`, `gps_lat`/`lat`, `din1` digital input, `ain1`/`voltage_v`) into C08 format; the server marks it unverified until device identity is established.
 - `GET /nodes` — return the latest-per-node JSON array (CORS-enabled for `web/index.html`).
 - `GET /health` — return `{"ok": true, "nodes": <count>}`.
 
@@ -37,8 +40,10 @@ Every telemetry message follows Contract C08 in [docs/CONTRACTS.md](CONTRACTS.md
 
 Start the receiving server:
 ```powershell
+$env:NODE_TOKEN = '<set-a-private-shared-token>'
 python -m node.server --host 127.0.0.1 --port 8080 --out data/processed/nodes.json
 ```
+Set the same `NODE_TOKEN` in each sender's terminal. The built-in server uses HTTP; use a trusted network or a TLS-terminating proxy when traffic leaves localhost.
 
 Run the storm simulator for the 5 highest-priority Varėna villages (`web/data/villages.geojson`):
 ```powershell
@@ -89,7 +94,7 @@ When municipal AC mains drops, the 12 V wall PSU output falls to `0 V` (`din1 = 
 ## 5. 30-Second Live Pitch Demo Choreography (M2)
 1. Terminal 1 runs `python -m node.server --host 127.0.0.1 --port 8080`.
 2. Terminal 2 runs `python -m node.device --node-id NODE-KAUNAS-DEMO --lon 24.18306 --lat 54.16133 --village-id V001 --village-name "Merkinė" --url http://127.0.0.1:8080/node --interval 2`.
-3. Show `GET /nodes` (or the map layer): node shows `mains: true` (`MAINS_ON`), `battery_pct: 100%`, `simulated: false`.
+3. Show `GET /nodes` (or the map layer): node shows `mains: true` (`MAINS_ON`) and its battery percentage. The server labels the message unverified as described above.
 4. **Unplug the laptop/UPS AC power cable live on stage.**
 5. Within 2 seconds, `node.device` prints `ON_BATTERY`, POSTs `mains: false` to `/node`, and `data/processed/nodes.json` updates live.
 
@@ -113,7 +118,7 @@ When municipal AC mains drops, the 12 V wall PSU output falls to `0 V` (`din1 = 
 2. **SIM & APN setup:** Insert two SIM cards from different Lithuanian operators (e.g. Telia + Bitė or Tele2) in the RUT956 so telemetry survives single-operator mast loss.
 3. **Power & sense wiring:** Plug the 12 V DC UPS into the wall outlet to power the router, and wire the separate unbacked 12 V sense PSU to `DI1` (`8–30 V` = mains present).
 4. **Configure `Data to Server` + `Event Juggler`:** Point both to `https://<municipality-collector>/node/teltonika` with heartbeat every `60 s` and instant trigger on `DI1` falling edge.
-5. **Acceptance test:** Flip the room breaker off for 10 s; verify `GET /nodes` transitions to `"mains": false` and `"simulated": false`, then restore power.
+5. **Acceptance test:** Flip the room breaker off for 10 s; verify `GET /nodes` transitions to `"mains": false`, then restore power. Device identity remains unverified by the shared-token server.
 
 ## 7. Honesty & Known Limits
 - `node.sim` generates **synthetic** storm telemetry (`"simulated": true`); `load_nodes()` tags it `SIMULATED` in `blackout.sources.note()`.
