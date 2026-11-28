@@ -136,6 +136,58 @@ the town's cells (only Girežeris lies within 3.6 km).
   crew phone GnssLogger recording. Crew C2 shows a hard-coded "FAILED - simulated spoofing (demo scenario)"
   with its own SIMULATED provenance row (`osnma_spoof_demo`).
 
+### Detours and roads on the way (dispatch.detour_info, crossed_blocks)
+Routing uses expected travel time: a forecast blockage multiplies an edge's time by min(1/(1−p_block), 5) and hard
+kinds are removed. After each crew assignment the planner also computes the naive fastest path on the unblocked
+graph. If it differs from the chosen path and uses roads that are hard-closed or forecast blocked with
+p_block ≥ 0.2 (`DETOUR_MIN_P`), the leg records `avoided_blocks`, `avoided_p_max`, `avoided_ids` and `detour_min`
+(extra minutes on unblocked times), and `detours.geojson` stores the naive path. Likely blocks that stay on the
+chosen route (no faster way round) are listed in `crossed_ids`: their expected delay is already in the arrival time;
+on the map they turn "passed" when the first crew reaches them. "Avoided" means the plan expects a delay there, not
+that the road is certainly closed. Storm of 22 Aug 2026, Varėna: 1 leg avoids 1 likely block (+1.4 min), 5 likely
+blocks are crossed.
+
+### Forecast scenario (operations: run_forecast.py)
+`download/get_forecast.py` fetches a 7-day hourly forecast (Open-Meteo "best_match": 10 m gusts, top-layer soil
+moisture) on one 0.25° grid over Lithuania. It also fetches the 51-member ECMWF IFS ensemble (gusts, 0.5° sub-grid).
+
+**Storm window, per area:** onset is the first forecast hour whose area-max gust is ≥ 20 m/s. That is the same
+rule as `environment.storm_onset_utc`. If the deterministic run has no onset, the window uses the first hour in
+which ≥ 10 % of ensemble members reach 20 m/s. The model gets onset − 6 h … onset + 41 h (48 hourly steps) in the ERA5 file
+layout, with T+0 at the onset.
+
+**Status:**
+
+| Status | Rule |
+|---|---|
+| warning | deterministic onset within 48 h of issue and `p_storm` ≥ 0.5 (or no ensemble) |
+| watch | an onset later than that, or `p_storm_any` ≥ 0.1 |
+| calm | otherwise |
+
+`p_storm` is the share of ensemble members reaching 20 m/s in the window. `p_storm_any` is the same share
+anywhere in the 7 days. These are shares of forecast members, not calibrated probabilities. `issued_utc` is the hour
+the forecast was fetched, not the weather model's initialisation time.
+
+**7-day weather** (`forecast_meta.json → daily`, copied to `national.json` rows): per Europe/Vilnius day the area-max
+gust and the area-mean wind, rain total and temperature range (Open-Meteo `wind_speed_10m`, `precipitation`,
+`temperature_2m`). Days with fewer than 24 forecast hours are marked `partial`.
+
+**Browser "Forecast now"** (`web/assets/weather.js`): the same grid, thresholds and status rules, computed in the
+browser from Open-Meteo. The area is the municipality's bounding box (Python uses the area profile's box), so a status
+can differ near a threshold. It updates status and weather only; the blackout model is not run in the browser.
+
+**What the model uses:**
+- Wind, soil and onset are labelled INFERRED.
+- Sentinel-1 is not used, because there is no image of the future.
+- Batteries, crews and masts keep the assumptions in §3–§4 unless an operator enters depot inventories.
+
+**Operator inputs** (`serve.py`): `inventory.json` replaces the per-depot crews and generators
+(`dispatch.depot_inventory`, provenance "operator-entered inventory"). `CASSINI_MOBILISE_H` and `CASSINI_PLAN_FUEL_H`
+override the calibrated values (provenance `operator_input`).
+
+**Example:** the forecast issued 28 Nov 2026 19 UTC had no warning, 15 watch (the coast and the north-west,
+ensemble onset Mon 30 Nov) and 45 calm municipalities. The sum of municipality peaks without signal was 1,074.
+
 ## 4b. Plan effect
 The forecast is re-run with the dispatch plan applied (`calibrate.apply_plan_realistic`, WP06): a served
 mast is on air from the crew's arrival (`arrive_h`, 30 min set-up included) — generator until the grid

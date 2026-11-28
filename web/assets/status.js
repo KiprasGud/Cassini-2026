@@ -3,7 +3,7 @@ import { tr } from './i18n.js';
 import { state } from './state.js';
 
 /* Data files that are normally absent (written only when a live node ran): a 404 is not worth a banner. */
-const QUIET_WHEN_MISSING = new Set(['nodes.json', 'national.json', 'municipalities.geojson', 'fire_stations.geojson']);
+const QUIET_WHEN_MISSING = new Set(['nodes.json', 'national.json', 'municipalities.geojson', 'fire_stations.geojson', 'detours.geojson', 'scenarios/today/meta.json']);
 export const REQUIRED = { 'meta.json': 'meta', 'villages.geojson': 'villages', 'masts.geojson': 'masts' };
 
 export const status = { issues: [], fatal: false, dismissed: false };
@@ -13,8 +13,8 @@ export const status = { issues: [], fatal: false, dismissed: false };
 export const getData = async (file, root = false) => {
   const issue = (reason) => { status.issues.push({ file, reason }); return null; };
   try {
-    const r = await fetch((root ? 'data/' : state.base) + file, { cache: 'no-store' });
-    if (r.status === 404) return QUIET_WHEN_MISSING.has(file) ? null : issue('Missing');
+    const r = await fetch((root === 'abs' ? '' : root ? 'data/' : state.base) + file, { cache: 'no-store' });
+    if (r.status === 404) return QUIET_WHEN_MISSING.has(file) || QUIET_WHEN_MISSING.has(file.split('/').pop()) ? null : issue('Missing');
     if (!r.ok) return issue('Net');
     try { return await r.json(); } catch { return issue('Invalid'); }
   } catch {

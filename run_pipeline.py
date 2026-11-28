@@ -1,4 +1,4 @@
-"""Run the full 112 Blackout Forecaster pipeline and write the web map data.
+"""Run the full Mobile Signal Blackout Forecaster pipeline and write the web map data.
 
     python run_pipeline.py
 
@@ -9,6 +9,10 @@ import json
 import os
 import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if "--scenario" in sys.argv:  # must be set before config is imported (config reads CASSINI_SCENARIO)
+    _i = sys.argv.index("--scenario")
+    if _i + 1 < len(sys.argv):
+        os.environ["CASSINI_SCENARIO"] = sys.argv[_i + 1]
 import time
 
 import numpy as np
@@ -47,6 +51,18 @@ def apply_calibration():
     src.note("calibration", "INFERRED", "WP06 calibration.json applied",
              "; ".join(overrides))
     return cal
+
+
+def apply_operator_overrides():
+    """serve.py re-plan: operator-entered mobilisation delay / fuel hours win over config and calibration."""
+    ov = getattr(config, "OPERATOR_OVERRIDES", {})
+    if not ov:
+        return
+    for attr, v in ov.items():
+        setattr(config, attr, v)
+    dispatch.MOBILISE_H = config.MOBILISE_H
+    src.note("operator_input", "INFERRED", "operator-entered plan parameters",
+             "; ".join(f"{k} = {v:g}" for k, v in ov.items()))
 
 
 def apply_nodes(masts):
@@ -138,7 +154,7 @@ def to_web(gdf, name, cols):
         if len(out) and isinstance(out[c].iloc[0], (list, tuple, np.ndarray)):
             out[c] = out[c].apply(lambda v: json.dumps([round(float(x), 3) for x in v]))
     out.to_file(config.WEB_DATA / f"{name}.geojson", driver="GeoJSON", COORDINATE_PRECISION=5)
-    print(f"  wrote web/data/{name}.geojson ({len(out)})")
+    print(f"  wrote {config.WEB_DATA.name}/{name}.geojson ({len(out)})")
 
 
 def in_area(gdf):
@@ -169,11 +185,15 @@ def build_model_state():
         difference = abs((pd.to_datetime(observed_onset, utc=True) - pd.to_datetime(config.STORM_START_UTC, utc=True)).total_seconds()) / 3600
         if difference >= 1:
             print(f"WARNING: model T+0 {config.STORM_START_UTC} differs from observed onset {observed_onset} by {difference:g} h")
-    src.note("storm_time_used", "INFERRED", "configured model T+0", f"{config.STORM_START_UTC} UTC; observed onset: {observed_onset or 'unavailable'}")
+    src.note("storm_time_used", "INFERRED", "configured model T+0", f"{config.STORM_START_UTC} UTC; {'forecast' if config.SCENARIO else 'observed'} onset: {observed_onset or 'unavailable'}")
     elev = src.elevation_z(seg)
 
-    ch = s1_change.change_raster()
-    if ch is None:
+    ch = None if config.SCENARIO == "today" else s1_change.change_raster()
+    if config.SCENARIO == "today":
+        src.note("s1_change", "SIMULATED", "not used for a forecast",
+                 "Sentinel-1 needs a pass after the storm; there is no satellite image of the future")
+        s1_damage = None
+    elif ch is None:
         if not (config.RAW / "s1" / "pre.tif").exists() or not (config.RAW / "s1" / "post.tif").exists():
             src.note("s1_change", "SIMULATED", "not used", "run download/get_s1.py for post-storm correction")
         s1_damage = None
@@ -203,7 +223,9 @@ def build_model_state():
                   "soil": np.asarray(soil, float), "elev": np.asarray(elev, float),
                   "age_old": seg["age_old"].values if "age_old" in seg else False,
                   "eso_flag": seg["eso_flag"].values if "eso_flag" in seg else False,
-                  "in_area": in_area(seg), "p_fail": p_seg}).to_parquet(config.PROCESSED / "segments.parquet")
+                  "in_area": in_area(seg), "p_fail": p_seg}).to_parquet(config.PROCESSED / (
+                      "segments_plan.parquet" if getattr(config, "DEPOT_INVENTORY", None)  # serve.py re-plan
+                      else "segments.parquet" if not config.SCENARIO else f"segments_{config.SCENARIO}.parquet"))
     masts, feeders = model.map_masts_to_feeders(masts, seg)
     feeders = apply_grid_topology(masts, seg, feeders)
     T, down, masts = model.simulate(seg, p_seg, onset, masts, feeders)
@@ -218,6 +240,7 @@ def main():
     print(f"== {config.AREA_NAME} | {config.STORM_NAME} ==")
     print("Loading inputs:")
     cal = apply_calibration()
+    apply_operator_overrides()
     state = build_model_state()
     seg, forest, gust, onset, soil, elev = (state[k] for k in ("seg", "forest", "gust", "onset", "soil", "elev"))
     ch, s1_damage, masts, villages, fac, nodes = (state[k] for k in ("ch", "s1_damage", "masts", "villages", "fac", "nodes"))
@@ -296,7 +319,18 @@ def main():
                                                         encoding="utf-8")
     else:
         to_web(routes, "routes", ["crew", "depot", "seq", "mast_id", "operator", "depart_h",
-                                  "arrive_h", "deadline_h", "on_time", "people_value", "osnma"])
+                                  "arrive_h", "deadline_h", "on_time", "people_value", "osnma",
+                                  "avoided_blocks", "avoided_p_max", "avoided_ids", "detour_min", "crossed_ids"])
+    # detours (C09 optional): the naive fastest path a crew did NOT take because it crosses likely blocked roads
+    det = routes[routes["naive_coords"].notna()] if len(routes) and "naive_coords" in routes else routes.iloc[0:0]
+    if len(det):
+        from shapely.geometry import LineString as _LS
+        det = gpd.GeoDataFrame(det.drop(columns="geometry").assign(
+            geometry=[_LS(c) for c in det["naive_coords"]]), geometry="geometry", crs=routes.crs)
+        to_web(det, "detours", ["crew", "mast_id", "avoided_blocks", "avoided_p_max", "avoided_ids", "detour_min"])
+    else:
+        (config.WEB_DATA / "detours.geojson").write_text('{"type": "FeatureCollection", "features": []}',
+                                                         encoding="utf-8")
     to_web(depots.assign(name=depots["name"].astype(str)), "depots",
            ["name", "kind", "municipality", "source", "crews"])
     if len(block):
@@ -307,8 +341,9 @@ def main():
         e = e.assign(blocked=e["kind"].isin(dispatch.HARD_KINDS),
                      p_block=e["p_block"].astype(float).round(2),
                      cleared_by_h=e["cleared_by_h"].astype(float).round(1),
-                     reason=e["reason"] if "reason" in e else None)
-        to_web(e, "blocked_roads", ["kind", "p_block", "cleared_by_h", "blocked", "reason"])
+                     reason=e["reason"] if "reason" in e else None,
+                     block_id=[dispatch.block_pair_id(u, v) for u, v in zip(e["u"], e["v"])])
+        to_web(e, "blocked_roads", ["block_id", "kind", "p_block", "cleared_by_h", "blocked", "reason"])
     else:  # never leave a previous run's blocked roads on the map
         (config.WEB_DATA / "blocked_roads.geojson").write_text(
             '{"type": "FeatureCollection", "features": []}', encoding="utf-8")
@@ -380,6 +415,13 @@ def main():
                                    .drop_duplicates(["r", "kind"])["kind"].value_counts().items()
                                    if len(block) else [])},
         "s1_images": s1_images,
+        "scenario": ({"kind": "forecast", **config.FORECAST_META} if config.SCENARIO == "today" else None),
+        "detours": {"legs": int((routes["avoided_blocks"] > 0).sum()) if len(routes) and "avoided_blocks" in routes else 0,
+                    "blocks_avoided": int(len({i for ids in (routes["avoided_ids"] if len(routes) and "avoided_ids" in routes else [])
+                                               for i in str(ids).split(",") if i})),
+                    "crossed": int(len({i for ids in (routes["crossed_ids"] if len(routes) and "crossed_ids" in routes else [])
+                                        for i in str(ids).split(",") if i})),
+                    "min_p_block": dispatch.DETOUR_MIN_P},
         # the page loads national.json / municipalities.geojson only when this is set (C09 v2)
         "national": "national.json" if (config.WEB_DATA / "national.json").exists() else None,
         "provenance": src.PROVENANCE,
@@ -392,16 +434,18 @@ def main():
     print(f"With the dispatch plan: peak {meta['peak_people_without_112']['plan']}, "
           f"{meta['people_hours_avoided_0_36']} people-hours without 112 avoided (0-36 h), "
           f"{meta['people_kept_connected']} people kept connected")
-    print("Open the map:  python -m http.server 8000 --directory web   ->  http://localhost:8000")
+    print("Open the map:  python serve.py   ->  http://127.0.0.1:8765  (static: python -m http.server 8000 --directory web)")
 
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser(description="112 Blackout Forecaster pipeline")
+    ap = argparse.ArgumentParser(description="Mobile Signal Blackout Forecaster pipeline")
     ap.add_argument("--scope", choices=["district", "national"], default="district",
                     help="district: config.py / CASSINI_PROFILE area (default); national: all 60 "
                          "municipalities via run_national.py")
     ap.add_argument("--workers", type=int, default=4, help="parallel municipality runs (national)")
+    ap.add_argument("--scenario", choices=["forecast", "today"], help="forecast (alias today): run on "
+                    "<RAW>/forecast (download/get_forecast.py) and write <WEB_DATA>/scenarios/today/")
     a = ap.parse_args()
     if a.scope == "national":
         import run_national

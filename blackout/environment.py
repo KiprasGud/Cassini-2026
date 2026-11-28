@@ -28,7 +28,7 @@ import config
 from blackout.sources import note
 
 # ---- WP02 constants (WP00 may move these to config.py) ------------------------------------------
-ERA5_DIR = config.RAW / "era5"
+ERA5_DIR = getattr(config, "ERA5_DIR", config.RAW / "era5")  # forecast scenario: data/raw/forecast
 CLMS_DIR = config.RAW / "clms"
 WIND_FILE = "era5_wind.nc"
 SOIL_FILE = "era5land_soil.nc"
@@ -162,7 +162,8 @@ def _onset_from_era5():
     when, thr = first_exceedance(t, v)
     rule = (f"first hour district-max gust >= {thr:.0f} m/s" if thr else
             f"no hour reached {ONSET_THRESHOLDS_MS[-1]:.0f} m/s; time of district-max gust")
-    return when, f"Copernicus ERA5 {da.name}", f"{rule}; peak {np.nanmax(v):.1f} m/s"
+    name = "weather forecast gust" if da.attrs.get("forecast") else f"Copernicus ERA5 {da.name}"
+    return when, name, f"{rule}; peak {np.nanmax(v):.1f} m/s"
 
 
 def _onset_from_stations():
@@ -185,7 +186,8 @@ def _onset_from_stations():
 
 def storm_onset_utc() -> str | None:
     """Best estimate of the real storm onset (ISO8601 UTC). ERA5 first, LHMT stations second."""
-    for f, status in ((_onset_from_era5, "REAL"), (_onset_from_stations, "REAL")):
+    first = "INFERRED" if getattr(config, "SCENARIO", "") == "today" else "REAL"  # a forecast onset is not observed
+    for f, status in ((_onset_from_era5, first), (_onset_from_stations, "REAL")):
         r = f()
         if r is not None:
             when, src, detail = r
@@ -227,15 +229,26 @@ def storm_forcing(seg) -> dict | None:
     start = pd.Timestamp(config.STORM_START_UTC)
     onset = np.clip((times[tpk] - start).total_seconds().values / 3600.0, 0, config.HORIZON_H)
     via = da.attrs.get("retrieved_via")
-    note("wind", "REAL", f"Copernicus ERA5 hourly {da.name} (10 m gust), nearest 0.25° cell"
-         + (f", via {via}" if via else ""),
-         f"peak per segment {np.nanmin(gust):.1f}-{np.nanmax(gust):.1f} m/s; "
-         f"onset_h = hour of peak after {config.STORM_START_UTC}")
+    forecast = bool(da.attrs.get("forecast"))
+    if forecast:  # download/get_forecast.py: numerical weather prediction, not an observation
+        note("wind", "INFERRED", f"weather forecast hourly 10 m gust issued {da.attrs.get('issued_utc', '?')}, nearest 0.25° cell"
+             + (f", via {via}" if via else ""),
+             f"peak per segment {np.nanmin(gust):.1f}-{np.nanmax(gust):.1f} m/s; "
+             f"onset_h = hour of peak after {config.STORM_START_UTC}")
+    else:
+        note("wind", "REAL", f"Copernicus ERA5 hourly {da.name} (10 m gust), nearest 0.25° cell"
+             + (f", via {via}" if via else ""),
+             f"peak per segment {np.nanmin(gust):.1f}-{np.nanmax(gust):.1f} m/s; "
+             f"onset_h = hour of peak after {config.STORM_START_UTC}")
     soil = _soil_z(lon, lat)
     if soil is None:
         soil = np.zeros(len(seg))
         note("soil", "SIMULATED", "not used (0)", "download ERA5-Land swvl1 to include")
         src = f"Copernicus ERA5 {da.name}"
+    elif forecast:
+        note("soil", "INFERRED", "weather forecast top-layer soil moisture (mean over the forecast)",
+             "spatial z-score across segments, clipped to -1..1")
+        src = "weather forecast gust + soil moisture"
     else:
         note("soil", "REAL", "Copernicus ERA5-Land swvl1, mean 21-23 Aug",
              "spatial z-score across segments, clipped to -1..1")

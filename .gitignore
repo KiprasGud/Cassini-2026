@@ -42,3 +42,8 @@ data/raw/era5/*
 # per-municipality area profiles (inputs cropped from national data, see docs/DATA.md)
 data/areas/
 node_modules/
+
+# operational outputs (run_forecast.py, serve.py re-plans): local, not committed
+web/data/forecast/
+web/data/plans/
+web/data/scenarios/

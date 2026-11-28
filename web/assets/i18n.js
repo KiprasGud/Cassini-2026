@@ -3,8 +3,8 @@ import { state } from './state.js';
 
 export const I18N = {
   en: {
-    title: '112 Blackout Forecaster',
-    peopleLbl: 'People who may lose 112 calls',
+    title: 'Mobile Signal Blackout Forecaster',
+    peopleLbl: 'People who may lose mobile signal',
     villLbl: 'Villages likely cut off',
     mastsLbl: 'Phone masts without power',
     crewsLbl: 'Repair crews arriving in time',
@@ -17,14 +17,14 @@ export const I18N = {
     planToggle: 'Apply dispatch plan (generators arrive)',
     tagline: 'Will people still be able to call for help after the storm?',
     introEyebrow: 'What is this?',
-    introTitle: 'See which villages could lose emergency calls (112) after a storm — and how repair crews can help.',
+    introTitle: 'See which villages could lose mobile signal after a storm (and with it 112 emergency calls) — and how repair crews can help.',
     introLead: 'When a storm cuts power, phone masts run on batteries for a few hours. This tool predicts which villages go silent first and where to send generators.',
     step1h: 'Press play', step1d: 'Watch the storm unfold hour by hour.',
     step2h: 'Read the map', step2d: 'Darker colour = more likely to be cut off.',
     step3h: 'Compare plans', step3d: 'Switch on the repair-crew plan to see the difference.',
     introHide: 'Hide', introShow: 'What is this?',
     mapTitle: 'Where will phones go silent?',
-    mapSub: 'Each dot is a village. Colour shows the chance it has no 112 at the chosen hour.',
+    mapSub: 'Each dot is a village. Colour shows the chance it has no mobile signal at the chosen hour.',
     playBtn: '▶ Play storm', pauseBtn: '⏸ Pause',
     emptyHint: 'Press play to simulate the storm.',
     loadingMsg: 'Loading forecast…',
@@ -33,11 +33,11 @@ export const I18N = {
     optTitle: 'Some optional layers are not shown',
     retry: 'Retry', dismiss: 'Dismiss',
     reasonMissing: 'file missing', reasonInvalid: 'not valid JSON', reasonNet: 'network error',
-    rankEmpty: 'No village is likely to lose 112 in this scenario.',
+    rankEmpty: 'No village is likely to lose mobile signal in this scenario.',
     rankNoMatch: 'No village matches your search.',
-    chartTitle: 'How many people lose 112 over time',
+    chartTitle: 'How many people lose mobile signal over time',
     tabVillages: 'Villages', tabCrews: 'Crews', tabData: 'Data', navMap: 'Map',
-    rankSub: 'Sorted by how soon they are likely to lose 112. Tap one to zoom in and see its warning.',
+    rankSub: 'Sorted by how soon they are likely to lose mobile signal. Tap one to zoom in and see its warning.',
     dispSub: 'Crews bring generators to masts before their batteries run out.',
     provSub: 'Every layer is labelled so you know what is measured and what is estimated.',
     ewssQ: 'What is EWSS?',
@@ -53,7 +53,7 @@ export const I18N = {
     kmOnset: 'Onset', kmFirst: 'First silent', kmPeak: 'Peak', kmBattery: 'Battery',
     skipMap: 'Skip to map', themeLabel: 'Toggle dark theme', mapLabel: 'District blackout forecast map', sliderLabel: 'Hours after the storm',
     stepBackLabel: 'Previous hour', stepFwdLabel: 'Next hour', speedLabel: 'Playback speed',
-    chartCaption: 'Expected people without 112 over time', chartHour: 'Hour',
+    chartCaption: 'Expected people without mobile signal over time', chartHour: 'Hour',
     reportBtn: 'Printable report',
     chartNoPlan: 'Without help',
     chartPlan: 'With plan',
@@ -74,7 +74,7 @@ export const I18N = {
     rsTitle: 'Crew response', rsPlay: '▶ Watch crews respond', rsStop: '■ Stop replay', rsReplayTag: 'crew replay',
     rsOffNote: 'Without help no one is sent. {n} fire-station crews are ready to bring generators to masts before their batteries run out.',
     rsReady: 'at station', rsDriving: 'on the road', rsGens: 'generators on',
-    rsPeople: 'people kept on 112 by delivered generators (planner estimate)',
+    rsPeople: 'people kept connected by delivered generators (planner estimate)',
     rsModel: 'Re-simulation with generator failures and refuelling: about {k} people kept connected.',
     rsAlerted: 'Storm hits. Fire stations are alerted.',
     rsLeave: '{n} crews leave {s} fire stations with generators.',
@@ -91,8 +91,8 @@ export const I18N = {
     nodesTitle: 'Village resilience nodes',
     osnmaTitle: 'Galileo OSNMA track',
     osnmaDemo: ' (simulated demo route)',
-    legendTitle: 'Chance a village loses 112',
-    natDetail: 'detailed demo', natAtHour: 'People without 112 at', natPeak: 'Peak people without 112',
+    legendTitle: 'Chance a village loses mobile signal',
+    natDetail: 'detailed demo', natAtHour: 'People without mobile signal at', natPeak: 'Peak people without mobile signal',
     natMastsRisk: 'Masts at risk', natNotRun: 'not modelled yet', natLayer: 'Municipalities (Lithuania)',
     natStations: 'Fire stations (all of Lithuania)', natTitle: 'Lithuania', natMunis: 'municipalities',
     natMastShare: 'peak masts off air', natOpen: 'Open', natBattery: 'battery', natArrive: 'arrives',
@@ -100,13 +100,13 @@ export const I18N = {
     lgLithuania: 'All of Lithuania', lgLtVillages: 'Small dots: villages and towns (colour as above)',
     lgLtMastOn: 'Phone mast on air', lgLtMastOff: 'Phone mast likely off air', lgLtRoutes: 'Repair-crew route',
     lgLtS1: 'Sentinel-1: forest storm damage',
-    natPeopleNow: 'people may lose 112', natMastsNow: 'masts off air', natCrews: 'repair crews',
+    natPeopleNow: 'people may lose mobile signal', natMastsNow: 'masts off air', natCrews: 'repair crews',
     natWithPlan: 'with the plan',
-    natPopulation: 'People', natNo112: 'Without 112 at', natOff: 'Off air at',
+    natPopulation: 'People', natNo112: 'Without mobile signal at', natOff: 'Off air at',
     natVillages: 'Villages & towns (all of Lithuania)', natMasts: 'Phone masts (all of Lithuania)',
     natRoutes: 'Crew routes (all of Lithuania)', natLines: 'Power lines at risk (all of Lithuania)',
     natBlocked: 'Blocked roads (all of Lithuania)', natS1Change: 'Satellite: storm damage in forests (all of Lithuania)',
-    natS1Pre: 'Satellite before storm (all of Lithuania)', natS1Post: 'Satellite after storm (all of Lithuania)', lgMunis: 'Municipality fill: share of people without 112 (zoom in for villages)',
+    natS1Pre: 'Satellite before storm (all of Lithuania)', natS1Post: 'Satellite after storm (all of Lithuania)', lgMunis: 'Municipality fill: share of people without mobile signal (zoom in for villages)',
     kindPGT: 'State fire & rescue (PGT)', kindUK: 'Municipal fire brigade (UK)', kindother: 'Other / unknown type',
     popKind: 'Type', popCrewsAvail: 'Crews available (assumed)', popSource: 'Source',
     cTrees: 'Trees', cWind: 'Wind', cSoil: 'Wet soil', cTerrain: 'Terrain', cAge: 'Line > 20 years', cEso: 'ESO forest-line list',
@@ -128,9 +128,9 @@ export const I18N = {
     stREAL: 'Real', stPARTIAL: 'Partial', stINFERRED: 'Estimated', stSIMULATED: 'Simulated',
     unitH: 'h', unitPeople: 'people',
     place_town: 'town', place_village: 'village', place_hamlet: 'hamlet',
-    popVillage: 'Village', popNo112At: 'chance of no 112 at', popWithPlan: 'with plan',
-    popMastsCover: 'Masts covering it', popWithin24: 'No 112 within 24 h', popSilentFrom: 'Typically silent from',
-    popExpectedSilent: 'Expected time without 112', popNoCoverage: 'No mobile coverage even in normal times.',
+    popVillage: 'Village', popNo112At: 'chance of no mobile signal at', popWithPlan: 'with plan',
+    popMastsCover: 'Masts covering it', popWithin24: 'No signal within 24 h', popSilentFrom: 'Typically silent from',
+    popExpectedSilent: 'Expected time without signal', popNoCoverage: 'No mobile coverage even in normal times.',
     popShowWarning: 'Show warning',
     popOffAirAt: 'chance off air at', popOperator: 'Operator', popUnknown: 'unknown', popGridLoss: 'Chance of power loss',
     popBattery: 'Battery backup', popOffAirFrom: 'Typically off air from', popCoverage: 'Coverage radius', popZoom: 'Zoom in',
@@ -149,8 +149,8 @@ export const I18N = {
     briefLink: 'Printable one-page briefing',
   },
   lt: {
-    title: '112 ryšio nutrūkimų prognozė',
-    peopleLbl: 'Gyventojai, galintys prarasti 112 ryšį',
+    title: 'Mobiliojo ryšio nutrūkimų prognozė',
+    peopleLbl: 'Gyventojai, galintys prarasti mobilųjį ryšį',
     villLbl: 'Gyvenvietės, kurios tikriausiai liks be ryšio',
     mastsLbl: 'Ryšio bokštai be elektros',
     crewsLbl: 'Ekipažai, atvykstantys laiku',
@@ -162,14 +162,14 @@ export const I18N = {
     planOn: 'Su remonto ekipažų planu',
     tagline: 'Ar po audros žmonės galės iškviesti pagalbą?',
     introEyebrow: 'Kas tai?',
-    introTitle: 'Pažiūrėkite, kurios gyvenvietės po audros gali prarasti skubios pagalbos ryšį (112) ir kaip padeda remonto ekipažai.',
+    introTitle: 'Pažiūrėkite, kurios gyvenvietės po audros gali prarasti mobilųjį ryšį (o kartu ir skubios pagalbos numerį 112) ir kaip padeda remonto ekipažai.',
     introLead: 'Dingus elektrai, ryšio bokštai kelias valandas veikia iš baterijų. Prognozuojame, kurios gyvenvietės nutils pirmos ir kur siųsti generatorius.',
     step1h: 'Paspauskite „Paleisti“', step1d: 'Stebėkite audrą valanda po valandos.',
     step2h: 'Skaitykite žemėlapį', step2d: 'Tamsesnė spalva = didesnė tikimybė likti be ryšio.',
     step3h: 'Palyginkite planus', step3d: 'Įjunkite ekipažų planą ir pamatykite skirtumą.',
     introHide: 'Slėpti', introShow: 'Kas tai?',
     mapTitle: 'Kur nutils telefonai?',
-    mapSub: 'Kiekvienas taškas – gyvenvietė. Spalva rodo tikimybę likti be 112 pasirinktu metu.',
+    mapSub: 'Kiekvienas taškas – gyvenvietė. Spalva rodo tikimybę likti be ryšio pasirinktu metu.',
     playBtn: '▶ Paleisti audrą', pauseBtn: '⏸ Pauzė',
     emptyHint: 'Paspauskite „Paleisti“, kad pamatytumėte audros eigą.',
     loadingMsg: 'Kraunama prognozė…',
@@ -178,11 +178,11 @@ export const I18N = {
     optTitle: 'Kai kurie papildomi sluoksniai nerodomi',
     retry: 'Bandyti dar kartą', dismiss: 'Uždaryti',
     reasonMissing: 'failo nėra', reasonInvalid: 'netinkamas JSON', reasonNet: 'tinklo klaida',
-    rankEmpty: 'Šiame scenarijuje nė viena gyvenvietė greičiausiai neprarastų 112.',
+    rankEmpty: 'Šiame scenarijuje nė viena gyvenvietė greičiausiai neprarastų ryšio.',
     rankNoMatch: 'Nėra gyvenvietės pagal paieškos žodį.',
-    chartTitle: 'Kiek žmonių lieka be 112 ryšio laikui bėgant',
+    chartTitle: 'Kiek žmonių lieka be mobiliojo ryšio laikui bėgant',
     tabVillages: 'Gyvenvietės', tabCrews: 'Ekipažai', tabData: 'Duomenys', navMap: 'Žemėlapis',
-    rankSub: 'Surikiuota pagal tai, kaip greitai gyvenvietė gali likti be 112. Paspauskite, kad priartintumėte ir pamatytumėte įspėjimą.',
+    rankSub: 'Surikiuota pagal tai, kaip greitai gyvenvietė gali likti be ryšio. Paspauskite, kad priartintumėte ir pamatytumėte įspėjimą.',
     dispSub: 'Ekipažai atveža generatorius į bokštus, kol dar neišsikrovė baterijos.',
     provSub: 'Kiekvienas sluoksnis pažymėtas, kad matytumėte, kas išmatuota, o kas įvertinta.',
     ewssQ: 'Kas yra EWSS?',
@@ -199,7 +199,7 @@ export const I18N = {
     kmOnset: 'Pradžia', kmFirst: 'Pirmi be ryšio', kmPeak: 'Pikas', kmBattery: 'Baterijos',
     skipMap: 'Pereiti prie žemėlapio', themeLabel: 'Keisti tamsią temą', mapLabel: 'Rajono ryšio sutrikimų prognozės žemėlapis', sliderLabel: 'Valandos po audros',
     stepBackLabel: 'Ankstesnė valanda', stepFwdLabel: 'Kita valanda', speedLabel: 'Atkūrimo greitis',
-    chartCaption: 'Tikėtinas gyventojų be 112 ryšio skaičius laikui bėgant', chartHour: 'Valanda',
+    chartCaption: 'Tikėtinas gyventojų be mobiliojo ryšio skaičius laikui bėgant', chartHour: 'Valanda',
     reportBtn: 'Spausdinti ataskaitą',
     chartNoPlan: 'Be plano',
     chartPlan: 'Su planu',
@@ -220,7 +220,7 @@ export const I18N = {
     rsTitle: 'Ekipažų reagavimas', rsPlay: '▶ Žiūrėti, kaip vyksta ekipažai', rsStop: '■ Stabdyti', rsReplayTag: 'ekipažų peržiūra',
     rsOffNote: 'Be plano niekas nesiunčiamas. {n} gaisrinių ekipažų pasiruošę atvežti generatorius į bokštus, kol neišsikrovė baterijos.',
     rsReady: 'stotyje', rsDriving: 'kelyje', rsGens: 'generatorių veikia',
-    rsPeople: 'gyv. išlaiko 112 ryšį dėl atvežtų generatorių (plano įvertis)',
+    rsPeople: 'gyv. išlaiko ryšį dėl atvežtų generatorių (plano įvertis)',
     rsModel: 'Pakartotinis modeliavimas su generatorių gedimais ir kuro papildymu: ryšį išlaiko apie {k} gyv.',
     rsAlerted: 'Audra prasideda. Gaisrinės gauna pranešimą.',
     rsLeave: '{n} ekipažų su generatoriais išvyksta iš {s} gaisrinių.',
@@ -237,8 +237,8 @@ export const I18N = {
     nodesTitle: 'Kaimų atsparumo mazgai',
     osnmaTitle: 'Galileo OSNMA trasa',
     osnmaDemo: ' (imituotas demonstracinis maršrutas)',
-    legendTitle: 'Tikimybė prarasti 112',
-    natDetail: 'išsamus pavyzdys', natAtHour: 'Žmonių be 112', natPeak: 'Daugiausia žmonių be 112',
+    legendTitle: 'Tikimybė prarasti ryšį',
+    natDetail: 'išsamus pavyzdys', natAtHour: 'Žmonių be ryšio', natPeak: 'Daugiausia žmonių be ryšio',
     natMastsRisk: 'Rizikingi bokštai', natNotRun: 'dar nemodeliuota', natLayer: 'Savivaldybės (Lietuva)',
     natStations: 'Ugniagesių stotys (visa Lietuva)', natTitle: 'Lietuva', natMunis: 'savivaldybės',
     natMastShare: 'daugiausia bokštų be ryšio', natOpen: 'Atidaryti', natBattery: 'baterija', natArrive: 'atvyksta',
@@ -246,13 +246,13 @@ export const I18N = {
     lgLithuania: 'Visa Lietuva', lgLtVillages: 'Maži taškai: kaimai ir miestai (spalva kaip aukščiau)',
     lgLtMastOn: 'Ryšio bokštas veikia', lgLtMastOff: 'Ryšio bokštas tikriausiai neveikia', lgLtRoutes: 'Remonto ekipažo maršrutas',
     lgLtS1: 'Sentinel-1: audros žala miškuose',
-    natPeopleNow: 'žmonių gali netekti 112', natMastsNow: 'bokštų be ryšio', natCrews: 'remonto ekipažai',
+    natPeopleNow: 'žmonių gali netekti ryšio', natMastsNow: 'bokštų be ryšio', natCrews: 'remonto ekipažai',
     natWithPlan: 'su planu',
-    natPopulation: 'Gyventojai', natNo112: 'Be 112', natOff: 'Be ryšio',
+    natPopulation: 'Gyventojai', natNo112: 'Be ryšio', natOff: 'Be ryšio',
     natVillages: 'Kaimai ir miestai (visa Lietuva)', natMasts: 'Ryšio bokštai (visa Lietuva)',
     natRoutes: 'Ekipažų maršrutai (visa Lietuva)', natLines: 'Rizikingos elektros linijos (visa Lietuva)',
     natBlocked: 'Užblokuoti keliai (visa Lietuva)', natS1Change: 'Palydovas: audros žala miškuose (visa Lietuva)',
-    natS1Pre: 'Palydovas prieš audrą (visa Lietuva)', natS1Post: 'Palydovas po audros (visa Lietuva)', lgMunis: 'Savivaldybės spalva: žmonių be 112 dalis (priartinkite – kaimai)',
+    natS1Pre: 'Palydovas prieš audrą (visa Lietuva)', natS1Post: 'Palydovas po audros (visa Lietuva)', lgMunis: 'Savivaldybės spalva: žmonių be ryšio dalis (priartinkite – kaimai)',
     kindPGT: 'Valstybinė PGT', kindUK: 'Savivaldybės ugniagesių komanda', kindother: 'Kita / nežinoma',
     popKind: 'Tipas', popCrewsAvail: 'Ekipažų (prielaida)', popSource: 'Šaltinis',
     cTrees: 'Medžiai', cWind: 'Vėjas', cSoil: 'Šlapias dirvožemis', cTerrain: 'Reljefas', cAge: 'Linija > 20 m.', cEso: 'ESO miško linijų sąrašas',
@@ -274,9 +274,9 @@ export const I18N = {
     stREAL: 'Tikri', stPARTIAL: 'Daliniai', stINFERRED: 'Įvertinta', stSIMULATED: 'Imituota',
     unitH: 'val.', unitPeople: 'gyv.',
     place_town: 'miestelis', place_village: 'kaimas', place_hamlet: 'viensėdis',
-    popVillage: 'Gyvenvietė', popNo112At: 'tikimybė likti be 112, kai', popWithPlan: 'su planu',
-    popMastsCover: 'Ją dengiantys bokštai', popWithin24: 'Be 112 per 24 val.', popSilentFrom: 'Paprastai be ryšio nuo',
-    popExpectedSilent: 'Tikėtina trukmė be 112', popNoCoverage: 'Mobiliojo ryšio nėra net įprastomis sąlygomis.',
+    popVillage: 'Gyvenvietė', popNo112At: 'tikimybė likti be ryšio, kai', popWithPlan: 'su planu',
+    popMastsCover: 'Ją dengiantys bokštai', popWithin24: 'Be ryšio per 24 val.', popSilentFrom: 'Paprastai be ryšio nuo',
+    popExpectedSilent: 'Tikėtina trukmė be ryšio', popNoCoverage: 'Mobiliojo ryšio nėra net įprastomis sąlygomis.',
     popShowWarning: 'Rodyti įspėjimą',
     popOffAirAt: 'tikimybė neveikti, kai', popOperator: 'Operatorius', popUnknown: 'nežinomas', popGridLoss: 'Elektros dingimo tikimybė',
     popBattery: 'Baterijos atsarga', popOffAirFrom: 'Paprastai neveikia nuo', popCoverage: 'Aprėpties spindulys', popZoom: 'Priartinti',
@@ -304,8 +304,8 @@ export function ltPlural(n, one, few, many) {
   return many;
 }
 
-Object.assign(I18N.en, { mapOperators:'Operators', mapStatus:'Status', layerLines:'Power lines at risk', layerMasts:'Phone masts', layerVillages:'Villages', layerRoutes:'Crew routes', layerBlocked:'Blocked roads', layerDamage:'Storm damage (satellite)', layerDepots:'Fire stations', layerBefore:'Satellite before storm', layerAfter:'Satellite after storm', keyboardHint:'Keys: Space play · ←/→ step · P plan · S story' });
-Object.assign(I18N.lt, { mapOperators:'Operatoriai', mapStatus:'Būsena', layerLines:'Rizikingos elektros linijos', layerMasts:'Ryšio bokštai', layerVillages:'Gyvenvietės', layerRoutes:'Ekipažų maršrutai', layerBlocked:'Užblokuoti keliai', layerDamage:'Audros pažeidimai (palydovas)', layerDepots:'Gaisrinės', layerBefore:'Palydovas prieš audrą', layerAfter:'Palydovas po audros', keyboardHint:'Klavišai: tarpas – paleisti · ←/→ žingsnis · P planas · S istorija' });
+Object.assign(I18N.en, { mapOperators:'Operators', mapStatus:'Status', layerLines:'Power lines at risk', layerMasts:'Phone masts', layerVillages:'Villages', layerRoutes:'Crew routes', layerBlocked:'Blocked roads', layerDamage:'Storm damage (satellite)', layerDepots:'Fire stations', layerBefore:'Satellite before storm', layerAfter:'Satellite after storm' });
+Object.assign(I18N.lt, { mapOperators:'Operatoriai', mapStatus:'Būsena', layerLines:'Rizikingos elektros linijos', layerMasts:'Ryšio bokštai', layerVillages:'Gyvenvietės', layerRoutes:'Ekipažų maršrutai', layerBlocked:'Užblokuoti keliai', layerDamage:'Audros pažeidimai (palydovas)', layerDepots:'Gaisrinės', layerBefore:'Palydovas prieš audrą', layerAfter:'Palydovas po audros' });
 I18N.en.basemapKeyMissing = 'Basemap unavailable: CARTO key not configured.';
 I18N.lt.basemapKeyMissing = 'Žemėlapio pagrindas nepasiekiamas: nenustatytas CARTO raktas.';
 
@@ -318,3 +318,199 @@ export function setText(id, key) {
   if (el) el.textContent = tr(key || id);
 }
 Object.assign(I18N.en, { popReason: 'Why' }); Object.assign(I18N.lt, { popReason: 'Kodėl' });
+
+// compact legend (UI_PLAN §4.7)
+Object.assign(I18N.en, { legendBtn: 'Legend', lgMastOn: 'Phone mast on air', lgMastBatt: 'Mast on battery', lgMastOff: 'Mast without power' });
+Object.assign(I18N.lt, { legendBtn: 'Legenda', lgMastOn: 'Ryšio bokštas veikia', lgMastBatt: 'Bokštas veikia iš baterijos', lgMastOff: 'Bokštas be elektros' });
+// presentation mode (UI_PLAN §5.2)
+Object.assign(I18N.en, { presentBtn: 'Present', presentExit: 'Exit presentation' });
+Object.assign(I18N.lt, { presentBtn: 'Pristatymas', presentExit: 'Baigti pristatymą' });
+// map views (UI_PLAN §4.1)
+Object.assign(I18N.en, {
+  view_forecast: 'Who loses signal', view_why: 'Why', view_crews: 'Crews respond', view_lt: 'Lithuania',
+  viewHint_forecast: 'Villages by chance of losing mobile signal, and mast power', viewHint_why: 'Power lines at risk, blocked roads and Sentinel-1 storm damage',
+  viewHint_crews: 'Crews drive generators to masts before batteries run out', viewHint_lt: 'Share of people without mobile signal in every municipality',
+  viewSub_forecast: 'Each dot is a village. Colour shows the chance it has no mobile signal at the chosen hour.',
+  viewSub_why: 'Darker lines are more likely to fail. Purple shows roads trees may block and forest damage seen by Sentinel-1.',
+  viewSub_crews: 'Fire-station crews drive generators to masts. Teal masts have a generator.',
+  viewSub_lt: 'Colour shows the share of people without mobile signal in each municipality at the chosen hour.',
+  viewMissing: 'No data for this view',
+});
+Object.assign(I18N.lt, {
+  view_forecast: 'Kas netenka ryšio', view_why: 'Kodėl', view_crews: 'Ekipažai', view_lt: 'Lietuva',
+  viewHint_forecast: 'Gyvenvietės pagal tikimybę netekti ryšio ir bokštų elektra', viewHint_why: 'Rizikingos elektros linijos, užblokuoti keliai ir Sentinel-1 audros žala',
+  viewHint_crews: 'Ekipažai veža generatorius į bokštus, kol neišsikrovė baterijos', viewHint_lt: 'Žmonių be ryšio dalis kiekvienoje savivaldybėje',
+  viewSub_forecast: 'Kiekvienas taškas – gyvenvietė. Spalva rodo tikimybę, kad pasirinktą valandą nebus ryšio.',
+  viewSub_why: 'Tamsesnės linijos labiau tikėtina nutrūks. Violetinė – keliai, kuriuos gali užversti medžiai, ir Sentinel-1 matoma miško žala.',
+  viewSub_crews: 'Gaisrinių ekipažai veža generatorius į bokštus. Žalsvi bokštai turi generatorių.',
+  viewSub_lt: 'Spalva rodo žmonių be ryšio dalį kiekvienoje savivaldybėje pasirinktą valandą.',
+  viewMissing: 'Šiam vaizdui nėra duomenų',
+});
+// crews table (UI_PLAN §7.4)
+Object.assign(I18N.en, { colCrew: 'Crew', colMast: 'Mast', colBattery: 'Battery empty', colMargin: 'Spare time', colGalileo: 'Galileo check' });
+Object.assign(I18N.lt, { colCrew: 'Ekipažas', colMast: 'Bokštas', colBattery: 'Baterija išsikraus', colMargin: 'Laiko atsarga', colGalileo: 'Galileo patikra' });
+Object.assign(I18N.en, { provLayers: 'data layers' }); Object.assign(I18N.lt, { provLayers: 'duomenų sluoksniai' });
+// village popup lead sentence (UI_PLAN §7.3): 112 works through any operator's mast
+Object.assign(I18N.en, { popLeadOne: 'Only 1 mast covers this village: when it loses power, the village loses mobile signal and with it 112 calls.', popLeadMany: '{n} masts cover this village. It loses mobile signal only when all of them are without power.' });
+Object.assign(I18N.lt, { popLeadOne: 'Šią gyvenvietę dengia tik 1 bokštas: jam netekus elektros, čia dingsta mobilusis ryšys, o kartu ir 112.', popLeadMany: 'Bokštų, dengiančių šią gyvenvietę: {n}. Ryšys dingsta tik tada, kai visi jie lieka be elektros.' });
+// roadblocks on the crews' way (detours.geojson, routes avoided_ids / crossed_ids)
+Object.assign(I18N.en, {
+  rbTitle: 'Road trees may block', rbCleared: 'Road cleared (model estimate)', rbPassed: 'Crew reached this road: the delay is in the plan',
+  rbNaive: 'Fastest road the crew did not take: trees may block it',
+  rsDetour: '{c} takes another road: the fastest one may be blocked by trees ({p} % chance), +{d} min.',
+  rsCross: '{c} reaches a road trees may block ({p} %): no faster way round, the expected delay is in the plan.',
+  lgRoadblock: 'Road trees may block (on a crew route)', lgNaive: 'Road not taken (may be blocked)', lgCleared: 'Road cleared or passed',
+});
+Object.assign(I18N.lt, {
+  rbTitle: 'Kelias, kurį gali užversti medžiai', rbCleared: 'Kelias išvalytas (modelio įvertis)', rbPassed: 'Ekipažas pasiekė šį kelią: vėlavimas įskaičiuotas į planą',
+  rbNaive: 'Greičiausias kelias, kuriuo ekipažas nevažiavo: jį gali užversti medžiai',
+  rsDetour: '{c} važiuoja kitu keliu: greičiausią gali užversti medžiai ({p} % tikimybė), +{d} min.',
+  rsCross: '{c} pasiekia kelią, kurį gali užversti medžiai ({p} %): greitesnio aplinkkelio nėra, tikėtinas vėlavimas įskaičiuotas.',
+  lgRoadblock: 'Kelias, kurį gali užversti medžiai (ekipažo maršrute)', lgNaive: 'Neparinktas kelias (gali būti užverstas)', lgCleared: 'Kelias išvalytas arba pravažiuotas',
+});
+Object.assign(I18N.en, { rbLabelOpen: 'Trees may block ({p} %)', rbLabelPassed: 'Crew got through', rbLabelCleared: 'Road cleared' });
+Object.assign(I18N.lt, { rbLabelOpen: 'Gali užversti medžiai ({p} %)', rbLabelPassed: 'Ekipažas pravažiavo', rbLabelCleared: 'Kelias išvalytas' });
+// auto tour (tour.js)
+Object.assign(I18N.en, { tourBtn: '▶ Auto tour', tourStop: '■ Stop tour' });
+Object.assign(I18N.lt, { tourBtn: '▶ Automatinis turas', tourStop: '■ Stabdyti turą' });
+// scenario switch: the August storm demo | today's weather forecast
+Object.assign(I18N.en, {
+  scenStorm: 'Storm of 22 Aug 2026', scenToday: "Today's forecast",
+  scenBanner: 'Forecast, not observed: weather forecast issued {i} UTC, strongest gust {g} m/s around {w} UTC. Batteries, crews and masts use the same assumptions as the storm demo.',
+  scenStorm1: 'The forecast reaches storm strength.', scenStorm0: 'No storm in the forecast: a calm map is the expected result.',
+});
+Object.assign(I18N.lt, {
+  scenStorm: '2026 m. rugpjūčio 22 d. audra', scenToday: 'Šiandienos prognozė',
+  scenBanner: 'Prognozė, ne stebėjimas: orų prognozė paskelbta {i} UTC, stipriausias gūsis {g} m/s apie {w} UTC. Baterijos, ekipažai ir bokštai – kaip audros pavyzdyje.',
+  scenStorm1: 'Prognozėje audros stiprumo vėjas.', scenStorm0: 'Prognozėje audros nėra: ramus žemėlapis ir yra laukiamas rezultatas.',
+});
+// operations: live forecast, status, action plan, resources editor (WP09 ops round)
+Object.assign(I18N.en, {
+  srcLiveGroup: 'Live forecast', srcLatest: 'Latest forecast', srcEarlier: 'Earlier run', srcPastGroup: 'Past event',
+  srcStorm: 'Storm of 22 Aug 2026 (validation case)', srcToday: "Today's forecast (district)", srcPlanGroup: 'Your saved plans',
+  srcPlanStorm: 'storm case', srcPlanForecast: 'forecast',
+  st_calm: 'Calm', st_watch: 'Watch', st_warning: 'Warning', stPast: 'Past event, not a forecast', stFrom: 'from',
+  stOfForecasts: 'of forecasts', stHelp: 'Warning: storm-strength gusts (20 m/s or more) expected within 48 h in at least half of the ensemble forecasts. Watch: possible later or less certain. Calm: no storm expected in the next 7 days.',
+  fcBanner: 'Forecast, not observed: weather forecast issued {i}, strongest gust in the window {g} m/s.',
+  fcBanner_calm: 'No storm is expected here, so a calm map is the expected result.',
+  fcBanner_watch: 'A storm is possible but not certain: plan ahead and check again after the next run.',
+  fcBanner_warning: 'A storm is likely within 48 h: prepare crews now.',
+  planBanner: 'Your re-plan with operator-entered resources (saved on this server).',
+  hitTitle: 'Municipalities hit first', hitSub: 'Lithuania, forecast issued {i}: {w} warning, {a} watch, {c} calm. Click a row to open it.',
+  hitNone: 'No municipality expects storm-strength wind in the next 7 days.', hitMuni: 'Municipality', hitStatus: 'Status',
+  hitOnset: 'Storm from', hitP: 'Chance', hitGust: 'Gust m/s', hitPeak: 'Peak people', hitFirstLoss: 'First village likely without signal',
+  hitEns: 'ensemble', hitNoVillage: 'no village likely', hitNotRun: 'calm, model not run',
+  tabOrders: 'Action plan', hOrders: 'Action plan: which crew goes where, and when',
+  ordSummaryText: '{c} crews, {j} jobs, {o} on time. First departure {t}. Expected to keep {k} people connected.',
+  ordNoneForecast: 'No crew jobs: the forecast does not expect masts to run out of battery.',
+  ordGoTo: 'Generator to mast', ordDepart: 'leave', ordArrive: 'arrive', ordBattery: 'battery empty', ordLatest: 'latest departure',
+  ordReturn: 'Back at the station about', ordDetour: 'route avoids {n} likely blocked road(s), +{m} min',
+  ordCrossed: '{n} road(s) on the way may be blocked by trees', ordPast: 'departure time passed', ordWithinHour: 'leave within 1 h',
+  ordInHours: 'leave in {n} h', ordTitle: 'Action plan', ordPrint: 'Print orders', ordCopy: 'Copy as text', ordCopied: 'Copied',
+  ordCopyFail: 'Copy not allowed', ordFooter: 'Model recommendation: confirm with the duty officer before sending crews.',
+  hOps: 'Your resources', opsSub: 'Enter the crews and generators each station really has today, then re-plan. The model runs again with your numbers (about 20 s).',
+  opsNoServer: 'To enter your own crews and generators and re-plan, run the operations server on this computer:',
+  opsDepot: 'Fire station', opsCrews: 'Crews', opsGens: 'Generators', opsMobilise: 'Crews can leave after (h)', opsFuel: 'Generator fuel (h)',
+  opsReplan: 'Re-plan with these resources', opsRefresh: 'Refresh forecast now', opsRunning: 'Re-planning…', opsRefreshing: 'Fetching the forecast and running all municipalities (about 5 min)…',
+  opsFailed: 'The model run failed; see the server log.', opsBusy: 'A model run is in progress',
+  opsCompareTitle: 'Your plan compared with the standard plan', opsCompareSub: 'Saved {t}. Same weather and model; only the resources differ.',
+  opsBefore: 'Standard', opsAfter: 'Yours', opsKept: 'People kept connected', opsPeak: 'Peak people without signal (with plan)',
+  opsOnTime: 'Masts reached in time', opsCrewsUsed: 'Crews available', opsBack: '← Back to the standard plan',
+  rankSortSoon: 'Soonest first', rankSortLikely: 'Most likely', inHoursShort: 'in {n} h', moreShow: 'Presentation', navOrders: 'Plan',
+});
+Object.assign(I18N.lt, {
+  srcLiveGroup: 'Prognozė', srcLatest: 'Naujausia prognozė', srcEarlier: 'Ankstesnė', srcPastGroup: 'Praėjęs įvykis',
+  srcStorm: '2026 m. rugpjūčio 22 d. audra (patikros atvejis)', srcToday: 'Šiandienos prognozė (rajonas)', srcPlanGroup: 'Jūsų išsaugoti planai',
+  srcPlanStorm: 'audros atvejis', srcPlanForecast: 'prognozė',
+  st_calm: 'Ramu', st_watch: 'Stebėti', st_warning: 'Įspėjimas', stPast: 'Praėjęs įvykis, ne prognozė', stFrom: 'nuo',
+  stOfForecasts: 'prognozių', stHelp: 'Įspėjimas: audros stiprumo gūsiai (20 m/s ir daugiau) per 48 val. bent pusėje ansamblio prognozių. Stebėti: galimi vėliau arba mažiau tikėtini. Ramu: per 7 dienas audros nesitikima.',
+  fcBanner: 'Prognozė, ne stebėjimas: orų prognozė paskelbta {i}, stipriausias gūsis lange {g} m/s.',
+  fcBanner_calm: 'Audros čia nesitikima, todėl ramus žemėlapis ir yra laukiamas rezultatas.',
+  fcBanner_watch: 'Audra galima, bet netikra: planuokite iš anksto ir patikrinkite po kitos prognozės.',
+  fcBanner_warning: 'Per 48 val. audra tikėtina: ruoškite ekipažus dabar.',
+  planBanner: 'Jūsų planas su įvestais ištekliais (išsaugotas šiame serveryje).',
+  hitTitle: 'Pirmiausia nukentės savivaldybės', hitSub: 'Lietuva, prognozė paskelbta {i}: įspėjimų {w}, stebėti {a}, ramu {c}. Spustelėkite eilutę.',
+  hitNone: 'Per 7 dienas nė vienoje savivaldybėje audros stiprumo vėjo nesitikima.', hitMuni: 'Savivaldybė', hitStatus: 'Būsena',
+  hitOnset: 'Audra nuo', hitP: 'Tikimybė', hitGust: 'Gūsis m/s', hitPeak: 'Daugiausia žmonių', hitFirstLoss: 'Pirma gyvenvietė, tikėtina be ryšio',
+  hitEns: 'ansamblis', hitNoVillage: 'nė vienos tikėtinos', hitNotRun: 'ramu, modelis nevykdytas',
+  tabOrders: 'Veiksmų planas', hOrders: 'Veiksmų planas: kuris ekipažas kur ir kada vyksta',
+  ordSummaryText: 'Ekipažų: {c}, užduočių: {j}, laiku: {o}. Pirmas išvykimas {t}. Tikimasi išlaikyti ryšį {k} žmonių.',
+  ordNoneForecast: 'Užduočių nėra: prognozė nenumato, kad bokštų baterijos išsikraus.',
+  ordGoTo: 'Generatorius bokštui', ordDepart: 'išvykti', ordArrive: 'atvykti', ordBattery: 'baterija išsikraus', ordLatest: 'vėliausias išvykimas',
+  ordReturn: 'Grįžta į stotį apie', ordDetour: 'maršrutas aplenkia tikėtinai užblokuotų kelių: {n}, +{m} min',
+  ordCrossed: 'kelyje medžiai gali užblokuoti kelių: {n}', ordPast: 'išvykimo laikas praėjo', ordWithinHour: 'išvykti per 1 val.',
+  ordInHours: 'išvykti po {n} val.', ordTitle: 'Veiksmų planas', ordPrint: 'Spausdinti užduotis', ordCopy: 'Kopijuoti tekstą', ordCopied: 'Nukopijuota',
+  ordCopyFail: 'Kopijuoti neleidžiama', ordFooter: 'Modelio rekomendacija: prieš siųsdami ekipažus pasitarkite su budinčiu pareigūnu.',
+  hOps: 'Jūsų ištekliai', opsSub: 'Įveskite, kiek ekipažų ir generatorių kiekviena stotis šiandien turi, ir perplanuokite. Modelis perskaičiuoja su jūsų skaičiais (apie 20 s).',
+  opsNoServer: 'Norėdami įvesti savo ekipažus ir generatorius bei perplanuoti, šiame kompiuteryje paleiskite operacijų serverį:',
+  opsDepot: 'Gaisrinė', opsCrews: 'Ekipažai', opsGens: 'Generatoriai', opsMobilise: 'Ekipažai gali išvykti po (val.)', opsFuel: 'Generatoriaus kuras (val.)',
+  opsReplan: 'Perplanuoti su šiais ištekliais', opsRefresh: 'Atnaujinti prognozę dabar', opsRunning: 'Perplanuojama…', opsRefreshing: 'Gaunama prognozė ir skaičiuojamos visos savivaldybės (apie 5 min.)…',
+  opsFailed: 'Modelio skaičiavimas nepavyko; žr. serverio žurnalą.', opsBusy: 'Vyksta modelio skaičiavimas',
+  opsCompareTitle: 'Jūsų planas, palygintas su standartiniu', opsCompareSub: 'Išsaugota {t}. Tie patys orai ir modelis; skiriasi tik ištekliai.',
+  opsBefore: 'Standartinis', opsAfter: 'Jūsų', opsKept: 'Žmonių, išlaikiusių ryšį', opsPeak: 'Daugiausia žmonių be ryšio (su planu)',
+  opsOnTime: 'Bokštų pasiekta laiku', opsCrewsUsed: 'Ekipažų yra', opsBack: '← Atgal į standartinį planą',
+  rankSortSoon: 'Anksčiausiai', rankSortLikely: 'Tikėtiniausiai', inHoursShort: 'po {n} val.', moreShow: 'Pristatymas', navOrders: 'Planas',
+});
+Object.assign(I18N.en, {
+  natFcTitle: 'forecast, next 7 days', natFcPeak: 'Sum of municipality peaks without mobile signal',
+  natFcNote: 'Municipalities peak at different times, so this sum is an upper bound.',
+  emptyHintForecast: 'Press play to step through the forecast hour by hour.',
+});
+Object.assign(I18N.lt, {
+  natFcTitle: 'prognozė, 7 dienos', natFcPeak: 'Savivaldybių didžiausių verčių suma be mobiliojo ryšio',
+  natFcNote: 'Savivaldybėse daugiausia žmonių be ryšio būna skirtingu metu, todėl ši suma yra viršutinė riba.',
+  emptyHintForecast: 'Spauskite paleisti ir peržiūrėkite prognozę valanda po valandos.',
+});
+// forecast now, All Lithuania, 7-day weather, accessibility labels (WP09 polish round)
+Object.assign(I18N.en, {
+  allLt: 'All Lithuania', fcNowBtn: '⟳ Forecast now',
+  fcNowTitle: 'Fetch the newest weather forecast for all of Lithuania now (Open-Meteo). With serve.py running it also re-runs the model.',
+  fcNowFetching: 'Fetching the weather forecast for Lithuania…', fcNowEnsemble: 'Fetching the 51 ensemble forecasts…',
+  fcNowDone: 'Weather updated {t}: {w} warning, {a} watch, {c} calm.', fcNowFail: 'The weather forecast could not be fetched: {e}',
+  fcNowModel: 'Weather updated. Running the blackout model for all municipalities on the server (about 5 min)…',
+  wxTitle: '7-day weather', wxSubMuni: '{m}: strongest gust, mean wind, rain and temperature per day (local time).',
+  wxSubLt: 'Every municipality: status and the windiest of the next 7 days. Click a row to open it.',
+  wxSrcRun: 'From the forecast run fetched {t}.',
+  wxSrcBrowser: 'Fetched in this browser {t}: weather and storm status only; villages and crews are from the last model run.',
+  wxNoEns: 'Ensemble not loaded: the status uses one forecast run.', wxDay: 'Day', wxGust: 'Gust m/s', wxWind: 'Wind m/s',
+  wxRain: 'Rain mm', wxTemp: 'Temp °C', wxPartial: 'part of the day', wxWindiest: 'Windiest day', wxRainSum: 'Rain, 7 days',
+  wxNone: 'No weather data yet. Press “Forecast now”.', wxStorm: 'storm-strength gusts (20 m/s or more)',
+  wxCredit: 'Weather data by Open-Meteo.com (CC BY 4.0)', wxLoading: 'Loading the weather forecast…',
+  st_unknown: 'Not evaluated', natNotModelled: 'Calm: not modelled in this run, weather only.',
+  staleRun: 'The newest model run is {n} h old.', lastAttemptFail: 'The last refresh failed: {e}',
+  allLtBanner: 'All of Lithuania. Choose a municipality on the map or in the list to see its villages, masts and crew plan.',
+  muniNotModelled: '{m} was not modelled in this run (calm forecast); showing all of Lithuania.',
+  keyboardHint: 'Keys: Space play · ←/→ step · P plan · S story · T tour · C crews · 1–4 map view · F present',
+  searchPlaceholderAny: 'Filter villages (e.g. {a}, {b})…', searchPlaceholderEmpty: 'Filter villages…',
+  ariaMuni: 'Municipality', ariaScenario: 'Data source', ariaMore: 'More options', ariaViews: 'Map view', ariaTabs: 'Details',
+  ariaSearch: 'Filter villages', ariaSort: 'Sort villages', ariaPlanSeg: 'Dispatch plan', tourTitle: 'Hands-free tour with subtitles (T)',
+  presentTitle: 'Projector view (F)', liveNodesBtn: 'Live nodes', liveNodesTitle: 'Poll http://127.0.0.1:8080/nodes',
+  langTitle: 'Toggle Lithuanian / English', storyCloseLabel: 'Close story caption', mapAria: 'Mobile signal blackout forecast map',
+  step1dForecast: 'Step through the forecast hour by hour.', opsTimeout: 'Stopped waiting for the server job; check the server log.', docTitle: 'Mobile Signal Blackout Forecaster', storyStorm: 'Story mode shows the storm case.',
+});
+Object.assign(I18N.lt, {
+  allLt: 'Visa Lietuva', fcNowBtn: '⟳ Prognozė dabar',
+  fcNowTitle: 'Dabar gauti naujausią orų prognozę visai Lietuvai (Open-Meteo). Kai veikia serve.py, modelis taip pat perskaičiuojamas.',
+  fcNowFetching: 'Gaunama Lietuvos orų prognozė…', fcNowEnsemble: 'Gaunamos 51 ansamblio prognozės…',
+  fcNowDone: 'Orai atnaujinti {t}: įspėjimų {w}, stebėti {a}, ramu {c}.', fcNowFail: 'Orų prognozės gauti nepavyko: {e}',
+  fcNowModel: 'Orai atnaujinti. Serveryje skaičiuojamas modelis visoms savivaldybėms (apie 5 min.)…',
+  wxTitle: 'Orai 7 dienoms', wxSubMuni: '{m}: stipriausias gūsis, vidutinis vėjas, krituliai ir temperatūra kiekvieną dieną (vietos laiku).',
+  wxSubLt: 'Visos savivaldybės: būsena ir vėjuočiausia iš 7 dienų. Spustelėkite eilutę.',
+  wxSrcRun: 'Iš prognozės, gautos {t}.',
+  wxSrcBrowser: 'Gauta šioje naršyklėje {t}: tik orai ir audros būsena; gyvenvietės ir ekipažai – iš paskutinio modelio skaičiavimo.',
+  wxNoEns: 'Ansamblis neįkeltas: būsena pagal vieną prognozę.', wxDay: 'Diena', wxGust: 'Gūsis m/s', wxWind: 'Vėjas m/s',
+  wxRain: 'Krituliai mm', wxTemp: 'Temp. °C', wxPartial: 'dalis dienos', wxWindiest: 'Vėjuočiausia diena', wxRainSum: 'Krituliai per 7 d.',
+  wxNone: 'Orų duomenų dar nėra. Spauskite „Prognozė dabar“.', wxStorm: 'audros stiprumo gūsiai (20 m/s ir daugiau)',
+  wxCredit: 'Orų duomenys: Open-Meteo.com (CC BY 4.0)', wxLoading: 'Įkeliama orų prognozė…',
+  st_unknown: 'Neįvertinta', natNotModelled: 'Ramu: šiame skaičiavime nemodeliuota, tik orai.',
+  staleRun: 'Naujausiam modelio skaičiavimui {n} val.', lastAttemptFail: 'Paskutinis atnaujinimas nepavyko: {e}',
+  allLtBanner: 'Visa Lietuva. Pasirinkite savivaldybę žemėlapyje arba sąraše, kad matytumėte jos gyvenvietes, bokštus ir ekipažų planą.',
+  muniNotModelled: '{m} šiame skaičiavime nemodeliuota (prognozė rami); rodoma visa Lietuva.',
+  keyboardHint: 'Klavišai: tarpas – paleisti · ←/→ žingsnis · P planas · S istorija · T turas · C ekipažai · 1–4 vaizdas · F pristatymas',
+  searchPlaceholderAny: 'Ieškoti gyvenvietės (pvz., {a}, {b})…', searchPlaceholderEmpty: 'Ieškoti gyvenvietės…',
+  ariaMuni: 'Savivaldybė', ariaScenario: 'Duomenų šaltinis', ariaMore: 'Daugiau parinkčių', ariaViews: 'Žemėlapio vaizdas', ariaTabs: 'Išsami informacija',
+  ariaSearch: 'Ieškoti gyvenvietės', ariaSort: 'Rikiuoti gyvenvietes', ariaPlanSeg: 'Ekipažų planas', tourTitle: 'Automatinis turas su subtitrais (T)',
+  presentTitle: 'Projektoriaus vaizdas (F)', liveNodesBtn: 'Gyvi mazgai', liveNodesTitle: 'Tikrinti http://127.0.0.1:8080/nodes',
+  langTitle: 'Perjungti lietuvių / anglų kalbą', storyCloseLabel: 'Uždaryti istorijos paaiškinimą', mapAria: 'Mobiliojo ryšio dingimo prognozės žemėlapis',
+  step1dForecast: 'Peržiūrėkite prognozę valanda po valandos.', opsTimeout: 'Nustota laukti serverio užduoties; žr. serverio žurnalą.', docTitle: 'Mobiliojo ryšio dingimo prognozė', storyStorm: 'Istorijos režimas rodo audros atvejį.',
+});

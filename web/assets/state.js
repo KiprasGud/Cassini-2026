@@ -12,6 +12,7 @@ export const state = {
   storyTimer: null,
   liveTimer: null,
   usePlan: false,
+  present: false, // presentation mode (app.js setPresent)
   lang: 'en',
   selectedVillageId: null,
   tab: 'villages', // open details tab: villages | crews | data
@@ -19,6 +20,9 @@ export const state = {
   villageQuery: '',
   base: 'data/', // where this view's files live: data/ (Varėna, default) or data/m/<slug>/
   muni: null, // slug of the municipality shown, null = the default Varėna district run
+  mode: 'storm', // data source (source.js): live | storm | plan | today
+  natBase: 'data/', // folder of national.json / municipalities.geojson / lt/ for this source
+  latest: null, runs: [], run: null, planInfo: null, server: null, rankSort: 'soon',
 };
 
 export const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

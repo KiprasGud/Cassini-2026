@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>112 Blackout Forecaster</title>
+<title>Mobile Signal Blackout Forecaster</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -16,19 +17,31 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">112</div>
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><rect x="3" y="15" width="3.5" height="6" rx="1"/><rect x="8.5" y="11" width="3.5" height="10" rx="1"/><rect x="14" y="7" width="3.5" height="14" rx="1"/><rect x="19.5" y="3" width="3.5" height="18" rx="1" opacity=".35"/></svg></div>
       <div>
-        <h1 id="titleText">112 Blackout Forecaster</h1>
+        <h1 id="titleText">Mobile Signal Blackout Forecaster</h1>
         <span class="sub" id="tagline">Will people still be able to call for help after the storm?</span>
       </div>
     </div>
     <div class="topbar-actions">
+      <span class="ops-status" id="opsStatus" role="status" hidden></span>
       <span class="scenario-chip" id="scenario">loading…</span>
+      <select id="scenarioPicker" class="scenario-picker" hidden aria-label="Scenario"></select>
       <select id="muniPicker" hidden aria-label="Municipality"></select>
-      <button id="storyBtn" type="button">▶ Story mode</button>
-      <button id="liveNodesBtn" type="button" title="Poll http://127.0.0.1:8080/nodes">Live nodes</button>
+      <button type="button" id="fcNowBtn" class="fc-now" title="Fetch the newest weather forecast for all of Lithuania now">⟳ Forecast now</button>
+      <button type="button" class="intro-open" id="introOpen" hidden>What is this?</button>
       <button id="langBtn" type="button" title="Toggle Lithuanian / English">LT</button>
-      <button id="themeBtn" type="button" aria-label="Toggle dark theme">◐</button>
+      <details class="more-menu">
+        <summary id="moreSummary" aria-label="More options">⋯</summary>
+        <div class="more-pop">
+          <span class="more-label" id="moreShow">Presentation</span>
+          <button id="tourBtn" type="button" aria-pressed="false" title="Hands-free tour with subtitles (T)">▶ Auto tour</button>
+          <button id="presentBtn" type="button" aria-pressed="false" title="Projector view (F)">Present</button>
+          <button id="storyBtn" type="button">▶ Story mode</button>
+          <button id="liveNodesBtn" type="button" title="Poll http://127.0.0.1:8080/nodes">Live nodes</button>
+          <button id="themeBtn" type="button" aria-label="Toggle dark theme">◐</button>
+        </div>
+      </details>
       <a id="reportBtn" class="btn-link primary" href="report.html" target="_blank" rel="noopener">Printable report</a>
     </div>
   </header>
@@ -37,7 +50,7 @@
     <section class="card intro" id="intro" aria-labelledby="introTitle">
       <div>
         <div class="eyebrow" id="introEyebrow">What is this?</div>
-        <h2 id="introTitle">See which villages could lose emergency calls (112) after a storm — and how repair crews can help.</h2>
+        <h2 id="introTitle">See which villages could lose mobile signal after a storm (and with it 112 emergency calls) — and how repair crews can help.</h2>
         <p class="lead" id="introLead">When a storm cuts power, phone masts run on batteries for a few hours. This tool predicts which villages go silent first and where to send generators.</p>
       </div>
       <ol class="steps">
@@ -48,16 +61,18 @@
     </section>
     <button type="button" class="intro-close" id="introClose" aria-label="Hide introduction">Hide</button>
   </div>
-  <button type="button" class="intro-open" id="introOpen" hidden>What is this?</button>
 
   <div id="statusBanner" class="status-banner" role="alert" hidden></div>
+  <div id="forecastBanner" class="forecast-banner" role="note" hidden></div>
+  <div id="fcNowMsg" class="fc-now-msg" role="status" aria-live="polite" hidden></div>
 
   <div class="main">
     <section class="card map-card" aria-label="Forecast map">
       <div class="map-head">
         <h2 id="mapTitle">Where will phones go silent?</h2>
-        <p id="mapSub">Each dot is a village. Colour shows the chance it has no 112 at the chosen hour.</p>
+        <p id="mapSub">Each dot is a village. Colour shows the chance it has no mobile signal at the chosen hour.</p>
       </div>
+      <div id="viewSeg" class="view-seg" role="group" aria-label="Map view"></div>
       <div class="map-wrap" id="mapWrap" tabindex="-1">
         <div id="map" aria-label="District blackout forecast map"></div>
         <div id="mapLoading" class="map-loading" role="status"><i class="spinner" aria-hidden="true"></i><span>Loading forecast…</span></div>
@@ -91,7 +106,7 @@
       <span id="lblPlanToggle" class="visually-hidden">Apply dispatch plan (generators arrive)</span>
 
       <div class="stats">
-        <div class="stat s-bad" id="sPeopleCard"><div class="v" id="sPeople">–</div><div class="l" id="lblPeople">People who may lose 112 calls</div><div class="h" id="hintPeople">at the chosen hour</div></div>
+        <div class="stat s-bad" id="sPeopleCard"><div class="v" id="sPeople">–</div><div class="l" id="lblPeople">People who may lose mobile signal</div><div class="h" id="hintPeople">at the chosen hour</div></div>
         <div class="stat s-bad"><div class="v" id="sVill">–</div><div class="l" id="lblVill">Villages likely cut off</div><div class="h" id="hintVill">more than 50% chance</div></div>
         <div class="stat"><div class="v" id="sMasts">–</div><div class="l" id="lblMasts">Phone masts without power</div><div class="h" id="hintMasts">expected, out of all studied</div></div>
         <div class="stat s-good"><div class="v" id="sCrews">–</div><div class="l" id="lblCrews">Repair crews arriving in time</div><div class="h" id="hintCrews">before batteries run out</div></div>
@@ -100,26 +115,33 @@
       <div class="plan-box" id="planBox"></div>
 
       <div class="card chart-card">
-        <h2 id="chartTitle">How many people lose 112 over time</h2>
-        <svg id="timelineSvg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Expected people without 112 over time"></svg>
-        <table id="timelineTable" class="visually-hidden"><caption>Expected people without 112 over time</caption><thead><tr><th>Hour</th><th>Without help</th><th>With plan</th></tr></thead><tbody></tbody></table>
+        <h2 id="chartTitle">How many people lose mobile signal over time</h2>
+        <svg id="timelineSvg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Expected people without mobile signal over time"></svg>
+        <table id="timelineTable" class="visually-hidden"><caption>Expected people without mobile signal over time</caption><thead><tr><th>Hour</th><th>Without help</th><th>With plan</th></tr></thead><tbody></tbody></table>
         <div id="chartLegend" class="chart-legend"></div>
       </div>
       <div id="srLive" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
-      <div class="kbd-hint">Keys: <code>Space</code> play · <code>←/→</code> step · <code>P</code> plan · <code>S</code> story</div>
+      <div class="kbd-hint">Keys: Space play · ←/→ step · P plan · S story · T tour · C crews · 1–4 map view · F present</div>
     </aside>
   </div>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="Details">
     <button type="button" role="tab" data-tab="villages" aria-selected="true" tabindex="0" id="tabVillages">Villages</button>
+    <button type="button" role="tab" data-tab="orders" aria-selected="false" tabindex="-1" id="tabOrders">Action plan</button>
     <button type="button" role="tab" data-tab="crews" aria-selected="false" tabindex="-1" id="tabCrews">Crews</button>
     <button type="button" role="tab" data-tab="data" aria-selected="false" tabindex="-1" id="tabData">Data</button>
   </div>
 
   <div class="lower">
+    <section id="hitFirst" class="card hit-first" hidden></section>
+    <section id="wxBox" class="card wx-box" aria-labelledby="wxTitle" hidden></section>
     <section class="card panel on" data-panel="villages">
       <h2 id="hRank">Villages cut off first</h2>
-      <p class="sub" id="rankSub">Sorted by how soon they are likely to lose 112. Tap one to zoom in and see its warning.</p>
+      <p class="sub" id="rankSub">Sorted by how soon they are likely to lose mobile signal. Tap one to zoom in and see its warning.</p>
+      <div class="seg rank-sort" role="group" aria-label="Sort villages">
+        <button type="button" id="rankSortSoon" aria-pressed="true">Soonest first</button>
+        <button type="button" id="rankSortLikely" aria-pressed="false">Most likely</button>
+      </div>
       <input id="villageSearch" class="search-input" type="search" placeholder="Filter villages (e.g. Merkine, Marcinkonys)…" aria-label="Search villages">
       <div id="rank" class="stack"></div>
       <div class="export-row" role="group" aria-label="Export villages">
@@ -131,6 +153,21 @@
       <a id="briefLink" class="btn-link brief-link" target="_blank" rel="noopener" hidden>Printable one-page briefing</a>
       <details class="explain"><summary id="ewssQ">What is EWSS?</summary>
         <p id="ewssA">Galileo's Emergency Warning Satellite Service can broadcast alerts straight to phones, even when mobile networks are down. Here the broadcast is simulated.</p></details>
+    </section>
+
+    <section class="card panel" data-panel="orders" id="ordersPanel">
+      <h2 id="hOrders">Action plan: which crew goes where, and when</h2>
+      <p class="sub" id="ordSummary"></p>
+      <div id="opsCompare" class="ops-compare" hidden></div>
+      <div id="orders" class="ord-list"></div>
+      <div class="export-row" role="group" aria-label="Action plan">
+        <button type="button" id="ordPrint">Print orders</button>
+        <button type="button" id="ordCopy">Copy as text</button>
+      </div>
+      <p class="sub ord-footer" id="ordFooter">Model recommendation: confirm with the duty officer before sending crews.</p>
+      <h2 id="hOps">Your resources</h2>
+      <p class="sub" id="opsSub">Enter the crews and generators each station really has today, then re-plan. The model runs again with your numbers (about 20 s).</p>
+      <div id="opsBox" class="ops-box"></div>
     </section>
 
     <section class="card panel" data-panel="crews">
@@ -156,9 +193,12 @@
   </div>
 </div>
 
+<div id="subtitle" class="subtitle" role="status" aria-live="polite" hidden><span class="sub-step"></span><p class="sub-text"></p></div>
+
 <nav class="bottomnav" id="bottomnav" aria-label="Sections">
   <button type="button" data-nav="map" aria-current="true">Map</button>
   <button type="button" data-nav="villages">Villages</button>
+  <button type="button" data-nav="orders">Plan</button>
   <button type="button" data-nav="crews">Crews</button>
   <button type="button" data-nav="data">Data</button>
 </nav>

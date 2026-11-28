@@ -4,6 +4,7 @@
 import { state, pick } from './state.js';
 import { tr } from './i18n.js';
 import { showAlert, showTab, zoomTo } from './panels.js';
+import { clock } from './clock.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -12,7 +13,7 @@ export const num = (x, d = 0) => (x === null || x === undefined || Number.isNaN(
   : (+x).toLocaleString(state.lang === 'lt' ? 'lt-LT' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (p) => `${num((p || 0) * 100)} %`;
 const hours = (h, d = 1) => (h === null || h === undefined || Number.isNaN(+h)) ? '–' : `${num(h, d)} ${tr('unitH')}`;
-const atHour = (h) => (h === null || h === undefined || Number.isNaN(+h)) ? '–' : `T+${num(h, 1)} ${tr('unitH')}`;
+const atHour = (h) => clock(h);
 
 /** Status badge for a provenance key in meta.json (or a literal status). */
 function badge(status, title) {
@@ -31,6 +32,7 @@ const provBadge = (key) => {
 export function popupHtml(c) {
   return `<div class="pop">`
     + `<div class="pop-head"><div><div class="pop-kind">${esc(c.kind)}</div><div class="pop-title">${esc(c.title)}</div></div>${c.badge}</div>`
+    + (c.lead ? `<p class="pop-lead">${esc(c.lead)}</p>` : '') // one plain sentence before the numbers (UI_PLAN §7.3)
     + `<div class="pop-big"><b>${c.big.value}</b><span>${esc(c.big.label)}</span></div>`
     + `<dl class="pop-rows">${c.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`
     + (c.note ? `<div class="pop-note">${esc(c.note)}</div>` : '')
@@ -49,6 +51,7 @@ export function villagePopup(p) {
     kind: `${tr('popVillage')} · ${placeName(p.place)}`,
     title: p.name,
     badge: provBadge('calibration'),
+    lead: p.baseline_no_coverage || !(Number(p.n_masts_covering) >= 1) ? '' : tr(Number(p.n_masts_covering) === 1 ? 'popLeadOne' : 'popLeadMany').replaceAll('{n}', num(p.n_masts_covering)),
     big: { value: pct(now), label: `${tr('popNo112At')} T+${state.t} ${tr('unitH')}${state.usePlan ? ' · ' + tr('popWithPlan') : ''}` },
     rows: [
       [tr('popResidents'), `${num(p.population)} ${tr('unitPeople')}`],

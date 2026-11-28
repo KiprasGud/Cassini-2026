@@ -3,8 +3,8 @@ import { state, OP_COLOR, ramp, pick } from './state.js';
 import { tr } from './i18n.js';
 import { setT, showAlert } from './panels.js';
 import { h } from './dom.js';
-import { buildNational, paintNational } from './national.js';
-import { buildResponseLayer, addResponseHud, paintResponse, responseRunning } from './response.js';
+import { buildNational, paintNational, LT_MAX_ZOOM } from './national.js';
+import { buildResponseLayer, addResponseHud, paintResponse, responseRunning, RB_ICONS as R_ICONS } from './response.js';
 import {
   villagePopup, mastPopup, depotPopup, linePopup, osnmaPopup, depotName, blockedPopup,
 } from './popup.js';
@@ -15,7 +15,7 @@ export const MAST_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect class
   + '<path class="glyph" d="M20 12 L14.5 29 M20 12 L25.5 29 M16.4 23 H23.6 M17.6 19 H22.4M13 8.5 A9 9 0 0 0 13 14 M27 8.5 A9 9 0 0 1 27 14"/>'
   + '<circle class="dotg" cx="20" cy="11" r="1.8"/><path class="slash" d="M9 31 L31 9"/></svg>';
 export const DEPOT_SVG = '<svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 50 C22 50 5 33 5 21 A17 17 0 0 1 39 21 C39 33 22 50 22 50Z" fill="#FFFFFF"/>'
-  + '<path d="M22 46 C22 46 8 32 8 21 A14 14 0 0 1 36 21 C36 32 22 46 22 46Z" fill="#B8472F"/>'
+  + '<path d="M22 46 C22 46 8 32 8 21 A14 14 0 0 1 36 21 C36 32 22 46 22 46Z" fill="#4A5560"/>'
   + '<path d="M22 10 C25 15 29 17 29 22 A7 7 0 0 1 15 22 C15 19 17 17 18.5 15.5 C19 18 20.5 18.5 21.5 18 C21.5 15 21 12.5 22 10Z" fill="#FFFFFF"/></svg>';
 export const CREW_SVG = (c) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#FFFFFF"/><circle cx="20" cy="20" r="14" fill="${c}"/>`
   + '<path d="M22.5 9 L14 22 H20 L18 31 L27 17.5 H21Z" fill="#FFFFFF"/></svg>';
@@ -26,11 +26,12 @@ export const svgIcon = (html, cls, w, h, anchorY) => L.divIcon({
   className: cls, html, iconSize: [w, h], iconAnchor: [w / 2, anchorY === undefined ? h / 2 : anchorY], popupAnchor: [0, -h / 2],
 });
 /** Power-line colour by p_fail (fitted model: most segments are below 0.05, the worst ~0.3). */
-export const lineColor = (p) => (p >= 0.1 ? '#8E2A20' : p >= 0.05 ? '#C2412F' : p >= 0.02 ? '#D9824F' : p >= 0.01 ? '#C9A227' : '#A89D8F');
+// greys, darker = more likely to fail: red and orange are kept for village risk (UI_PLAN §4.2)
+export const lineColor = (p) => (p >= 0.1 ? '#2B2622' : p >= 0.05 ? '#5E554C' : p >= 0.02 ? '#8C8174' : p >= 0.01 ? '#B3A898' : '#CFC6B8');
 /* Swatches for layer-control rows; each mirrors the symbol its layer draws on the map. */
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LG = {
-  lines: '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 11 H7" stroke="#A8352A" stroke-width="3"/><path d="M8 11 H14" stroke="#D9824F" stroke-width="2.5"/><path d="M15 11 H21" stroke="#A89D8F" stroke-width="1.5"/></svg>',
+  lines: '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 11 H7" stroke="#2B2622" stroke-width="3"/><path d="M8 11 H14" stroke="#8C8174" stroke-width="2.5"/><path d="M15 11 H21" stroke="#CFC6B8" stroke-width="1.5"/></svg>',
   villages: '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="3.5" cy="11" r="2.5" style="fill:var(--risk-1)"/><circle cx="10.5" cy="11" r="4" style="fill:var(--risk-3)"/><circle cx="17" cy="11" r="5" style="fill:var(--risk-5)"/></svg>',
   blocked: '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 11 H21" stroke="#6B3FA0" stroke-width="3" stroke-dasharray="4 3"/></svg>',
   damage: '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="5" cy="7" r="1.8" fill="#6B3FA0" fill-opacity=".65"/><circle cx="11" cy="15" r="1.8" fill="#6B3FA0" fill-opacity=".65"/><circle cx="17" cy="8" r="1.8" fill="#6B3FA0" fill-opacity=".65"/></svg>',
@@ -60,13 +61,19 @@ state.map = map;
 window.cassiniMap = map; // for screenshots and the browser console
 // CARTO requires an application key. Supply window.CASSINI_CARTO_KEY before this module loads.
 const tileKey = window.CASSINI_CARTO_KEY;
+// Without a key the map falls back to the OpenStreetMap standard tiles, muted by CSS (.osm-fallback) so they stay
+// quiet under the risk colours (UI_PLAN §4.6). Light demo use only: https://operations.osmfoundation.org/policies/tiles/
+// Set window.CASSINI_BASEMAP = 'none' for an offline demo with no basemap at all.
+const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 const baseTiles = tileKey ? L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${encodeURIComponent(tileKey)}`, {
-  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> © <a href="https://carto.com/attribution/">CARTO</a>',
+  attribution: `${OSM_ATTR} © <a href="https://carto.com/attribution/">CARTO</a>`,
   maxZoom: 18,
-}).addTo(map) : null;
+}).addTo(map) : window.CASSINI_BASEMAP === 'none' ? null : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: OSM_ATTR, maxZoom: 18, className: 'osm-fallback',
+}).addTo(map);
 if (!baseTiles) map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
 
-const offlineNote = L.control({ position: 'topright' });
+const offlineNote = L.control({ position: 'bottomright' }); // small, next to the attribution (UI_PLAN §4.6)
 offlineNote.onAdd = () => {
   const el = L.DomUtil.create('div', 'basemap-offline');
   el.hidden = true;
@@ -88,47 +95,79 @@ baseTiles?.on('tileload', () => {
   if (el) el.hidden = true;
 });
 
+/** Legend icon: our own constant SVG strings only, never data. */
+const lgIcon = (html, cls) => { const el = h('span', { className: `lg-icon ${cls || ''}`.trim(), 'aria-hidden': 'true' }); el.innerHTML = html; return el; };
+const lgRow = (icon, label) => h('div', { className: 'lg-row' }, icon, h('span', {}, label));
+const lgLine = (style) => { const sw = h('span', { className: 'lg-icon', 'aria-hidden': 'true' }); Object.assign(sw.style, { borderTop: style, height: '0', alignSelf: 'center' }); return sw; };
+
+/** Compact legend (UI_PLAN §4.7): only the symbols that are visible now, the risk scale as one bar, collapsible. */
 export function renderLegend() {
-  const { D } = state;
+  const { D, layers } = state;
   if (!state.legendControl) return;
   const el = state.legendControl.getContainer();
   if (!el) return;
-  const hasOps = D.masts && D.masts.features.some((f) => f.properties.operator && f.properties.operator !== 'unknown');
-  const row = (color, label) => { const dot = h('span', { className:'dot', 'aria-hidden':'true' }); dot.style.background = color; return h('div', {}, dot, label); };
-  const rows = [h('b', {}, tr('legendTitle')), ...[[0, '<5%'], [0.1, '5–25%'], [0.3, '25–50%'], [0.6, '50–75%'], [0.8, '>75%']].map(([p, s]) => row(ramp(p), s)), h('div', {}, tr('lgMast')), h('div', {}, tr('lgDepot')), h('div', {}, tr('lgCrew'))];
-  if (hasOps) rows.push(h('b', {}, tr('mapOperators')), ...['Telia', 'Bitė', 'Tele2'].map((op) => row(OP_COLOR[op], op)));
-  const kinds = new Set(((D.blocked || {}).features || []).map((f) => f.properties.kind || 'blocked'));
-  if (kinds.size) rows.push(h('b', {}, tr('lgBlocked')));
-  for (const k of ['forecast', 's1_candidate', 's1_confirmed', 'reported', 'manual', 'blocked']) {
-    if (!kinds.has(k)) continue;
-    const sw = h('span', { className: 'line-swatch', 'aria-hidden': 'true' });
-    Object.assign(sw.style, { display: 'inline-block', width: '18px', verticalAlign: 'middle',
-      borderTop: `3px ${BLOCK_STYLE[k].dashArray ? 'dashed' : 'solid'} ${BLOCK_STYLE[k].color}` });
-    rows.push(h('div', {}, sw, ' ', tr('bk_' + k)));
+  const on = (l) => Boolean(l && map.hasLayer(l));
+  const toggle = h('button', { type: 'button', className: 'lg-toggle', 'aria-expanded': String(!state.legendCollapsed) },
+    tr('legendBtn'), h('span', { 'aria-hidden': 'true' }, state.legendCollapsed ? ' ▸' : ' ▾'));
+  toggle.addEventListener('click', () => { state.legendCollapsed = !state.legendCollapsed; renderLegend(); });
+  el.classList.toggle('collapsed', Boolean(state.legendCollapsed));
+  if (state.legendCollapsed) { el.replaceChildren(toggle); return; }
+
+  const rows = [toggle];
+  if (on(layers.villages)) {
+    const steps = [[0, '<5%'], [0.1, '5–25%'], [0.3, '25–50%'], [0.6, '50–75%'], [0.8, '>75%']];
+    const bar = h('div', { className: 'lg-ramp', role: 'img', 'aria-label': `${tr('legendTitle')}: ${steps.map((x) => x[1]).join(', ')}` });
+    for (const [p, label] of steps) { const c = h('i', { title: label }); c.style.background = ramp(p); bar.append(c); }
+    rows.push(h('b', {}, tr('legendTitle')), bar, h('div', { className: 'lg-ends', 'aria-hidden': 'true' }, h('span', {}, '<5%'), h('span', {}, '50%'), h('span', {}, '>75%')));
   }
-  if (state.layers.municipalities) {
+  if (on(layers.masts)) {
+    rows.push(lgRow(lgIcon(MAST_SVG, 'lg-mast mast-icon'), tr('lgMastOn')),
+      lgRow(lgIcon(MAST_SVG, 'lg-mast mast-icon batt'), tr('lgMastBatt')),
+      lgRow(lgIcon(MAST_SVG, 'lg-mast mast-icon down'), tr('lgMastOff')));
+    const hasOps = D.masts && D.masts.features.some((f) => f.properties.operator && f.properties.operator !== 'unknown');
+    if (hasOps) {
+      const row = (color, label) => { const dot = h('span', { className: 'dot', 'aria-hidden': 'true' }); dot.style.background = color; return h('div', {}, dot, label); };
+      rows.push(h('b', {}, tr('mapOperators')), ...['Telia', 'Bitė', 'Tele2'].map((op) => row(OP_COLOR[op], op)));
+    }
+  }
+  if (on(layers.depots)) rows.push(lgRow(lgIcon(DEPOT_SVG), tr('lgDepot')));
+  if (on(layers.routes)) rows.push(lgRow(lgIcon(CREW_SVG('#2B746E')), tr('lgCrew')));
+  if (on(layers.routes) && R_ICONS && (D.blocked || {}).features && D.blocked.features.some((f) => f.properties.block_id)) {
+    rows.push(lgRow(lgIcon(R_ICONS.NO_ENTRY), tr('lgRoadblock')), lgRow(lgIcon(R_ICONS.CLEARED), tr('lgCleared')));
+    if ((D.detours || {}).features && D.detours.features.length) rows.push(lgRow(lgLine('3px dotted #6B3FA0'), tr('lgNaive')));
+  }
+  if (on(layers.lines)) rows.push(lgRow(lgIcon(LG.lines), tr('layerLines')));
+  if (on(layers.blocked)) {
+    const kinds = new Set(((D.blocked || {}).features || []).map((f) => f.properties.kind || 'blocked'));
+    for (const k of ['forecast', 's1_candidate', 's1_confirmed', 'reported', 'manual', 'blocked']) {
+      if (kinds.has(k)) rows.push(lgRow(lgLine(`3px ${BLOCK_STYLE[k].dashArray ? 'dashed' : 'solid'} ${BLOCK_STYLE[k].color}`), tr('bk_' + k)));
+    }
+  }
+  if (on(layers.s1)) rows.push(lgRow(lgIcon(LG.damage), tr('layerDamage')));
+  // the Lithuania-wide layers are only drawn when zoomed out past the district (national.js LT_MAX_ZOOM)
+  if (layers.municipalities && map.getZoom() < LT_MAX_ZOOM) {
     const ring = (fill, stroke) => { const d = h('span', { className: 'dot', 'aria-hidden': 'true' }); Object.assign(d.style, { background: fill, border: `2px solid ${stroke}`, boxSizing: 'border-box' }); return d; };
     rows.push(h('b', {}, tr('lgLithuania')), h('div', {}, tr('lgMunis')));
-    if (state.layers.lt_villages) rows.push(h('div', {}, tr('lgLtVillages')));
-    if (state.layers.lt_masts) rows.push(h('div', {}, ring('#FFFFFF', '#2F5E8C'), ' ', tr('lgLtMastOn')), h('div', {}, ring('#8E2A20', '#8E2A20'), ' ', tr('lgLtMastOff')));
-    if (state.layers.fireStations) rows.push(h('div', {}, ring('#B8472F', '#FFFFFF'), ' ', tr('natStations')));
-    if (state.layers.lt_routes) {
-      const sw = h('span', { 'aria-hidden': 'true' });
-      Object.assign(sw.style, { display: 'inline-block', width: '18px', verticalAlign: 'middle', borderTop: '3px solid #2B746E' });
-      rows.push(h('div', {}, sw, ' ', tr('lgLtRoutes')));
-    }
-    if (state.layers.ltS1) {
-      const sw = h('span', { className: 'dot', 'aria-hidden': 'true' }); sw.style.background = '#D62828';
-      rows.push(h('div', {}, sw, ' ', tr('lgLtS1')));
-    }
+    if (on(layers.lt_villages)) rows.push(h('div', {}, tr('lgLtVillages')));
+    if (on(layers.lt_masts)) rows.push(h('div', {}, ring('#FFFFFF', '#2F5E8C'), ' ', tr('lgLtMastOn')), h('div', {}, ring('#8E2A20', '#8E2A20'), ' ', tr('lgLtMastOff')));
+    if (on(layers.fireStations)) rows.push(h('div', {}, ring('#B8472F', '#FFFFFF'), ' ', tr('natStations')));
+    if (on(layers.lt_routes)) rows.push(lgRow(lgLine('3px solid #2B746E'), tr('lgLtRoutes')));
+    if (on(layers.ltS1)) { const sw = h('span', { className: 'dot', 'aria-hidden': 'true' }); sw.style.background = '#D62828'; rows.push(h('div', {}, sw, ' ', tr('lgLtS1'))); }
   }
   el.replaceChildren(...rows);
 }
 
 export function addLegend() {
+  if (state.legendCollapsed === undefined) state.legendCollapsed = window.innerWidth < 900;
   state.legendControl = L.control({ position: 'bottomleft' });
-  state.legendControl.onAdd = () => L.DomUtil.create('div', 'legend');
+  state.legendControl.onAdd = () => {
+    const el = L.DomUtil.create('div', 'legend');
+    L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el);
+    return el;
+  };
   state.legendControl.addTo(map);
+  // the legend lists only what is on the map, so follow layer switches and zoom
+  map.on('overlayadd overlayremove zoomend', () => renderLegend());
 }
 
 
@@ -190,6 +229,34 @@ const blockStyle = (p) => {
   return { ...st, opacity: p.kind === 'forecast' && Number.isFinite(pb) ? Math.max(0.25, Math.min(1, pb)) : 0.9 };
 };
 
+/* Names of the villages most likely to be cut off at the hour shown (UI_PLAN §4.4), so the audience can follow
+   the presenter without opening popups. At most LABEL_MAX labels, only villages at or above LABEL_MIN, and a label
+   that would overlap a higher-ranked one is skipped. */
+const LABEL_MAX = 5, LABEL_MIN = 0.25;
+const labelLayer = L.layerGroup();
+export function paintVillageLabels(t = state.t) {
+  const { layers } = state;
+  labelLayer.clearLayers();
+  if (!layers.villages || !map.hasLayer(layers.villages)) { labelLayer.remove(); return; }
+  if (!map.hasLayer(labelLayer)) labelLayer.addTo(map);
+  const ranked = layers.villages.getLayers()
+    .map((l) => ({ l, p: pick(l.feature.properties, 'p_series')[t] || 0 }))
+    .filter((x) => x.p >= LABEL_MIN)
+    .sort((a, b) => b.p - a.p || (b.l.feature.properties.population || 0) - (a.l.feature.properties.population || 0));
+  const placed = [];
+  for (const { l } of ranked) {
+    if (placed.length >= LABEL_MAX) break;
+    const pt = map.latLngToContainerPoint(l.getLatLng());
+    if (placed.some((q) => Math.abs(q.x - pt.x) < 110 && Math.abs(q.y - pt.y) < 22)) continue;
+    placed.push(pt);
+    const name = esc(l.feature.properties.name || '');
+    L.marker(l.getLatLng(), {
+      icon: L.divIcon({ className: 'village-label', html: `<span>${name}</span>`, iconSize: null, iconAnchor: [-12, 9] }),
+      interactive: false, keyboard: false, zIndexOffset: 2000,
+    }).addTo(labelLayer);
+  }
+}
+
 /** Colour village and mast markers for hour `t`. */
 export function paintMap(t) {
   const { layers } = state;
@@ -218,6 +285,7 @@ export function paintMap(t) {
       }
     });
   }
+  paintVillageLabels(t);
   if (!responseRunning()) { state.tf = t; paintResponse(t); }
 }
 
@@ -249,7 +317,7 @@ export function buildLayers(m) {
 
   if (D.s1) {
     layers.s1 = L.geoJSON(D.s1, {
-      pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 1.8, color: '#6B3FA0', weight: 0, fillOpacity: 0.65 }),
+      pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 1.4, color: '#6B3FA0', weight: 0, fillOpacity: 0.32 }), // thousands of points: keep them light
     });
   }
 
@@ -278,6 +346,7 @@ export function buildLayers(m) {
   layers.villages.on('add', () => setTimeout(() => setT(state.t), 0));
   const zoomClass = () => map.getContainer().classList.toggle('z-far', map.getZoom() < 11);
   map.on('zoomend', zoomClass); zoomClass();
+  map.on('zoomend overlayadd overlayremove', () => paintVillageLabels());
   try { map.fitBounds(layers.villages.getBounds().pad(0.08)); } catch { /* keep bbox view */ }
 
   // crews, their road routes and served masts are drawn and animated by response.js

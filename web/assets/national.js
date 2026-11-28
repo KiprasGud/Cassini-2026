@@ -2,29 +2,45 @@
    totals. Optional: the page works unchanged when web/data/national.json is absent (district mode). */
 import { state, ramp } from './state.js';
 import { tr } from './i18n.js';
-import { h } from './dom.js';
+import { h, onSelectCommit } from './dom.js';
 import { num } from './popup.js';
 import { getJson } from './state.js';
+import { DETAIL_SLUG, ALL_LT } from './source.js';
 
-export const DETAIL_SLUG = 'varenos-r';
+export { DETAIL_SLUG, ALL_LT };
 const CHORO_MAX_ZOOM = 9; // below this zoom the choropleth is filled; above it only outlines stay
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const byslug = () => Object.fromEntries(((state.D.national || {}).municipalities || []).map((r) => [r.slug, r]));
 
-/** Share of a municipality's people expected without 112 at the hour shown (falls back to the peak). */
+/** Share of a municipality's people expected without mobile signal at the hour shown (falls back to the peak). */
 function shareAt(row, t) {
   if (!row || !row.population) return null;
+  // live forecast: every municipality has its own T+0 (its storm onset), so colour by the forecast peak
+  if (row.forecast_status) return ((row.peak_people_without_112 || {})[state.usePlan ? 'plan' : 'no_plan'] || 0) / row.population;
   const s = row[state.usePlan ? 'expected_people_without_112_plan' : 'expected_people_without_112'];
   const v = s && s[t] !== undefined ? s[t] : (row.peak_people_without_112 || {}).no_plan;
   return v === undefined || v === null ? null : v / row.population;
 }
 
+/** True when the page can open this municipality: it was modelled in the data shown (or All Lithuania). */
+export function openable(slug) {
+  if (slug === ALL_LT) return true;
+  if (slug === DETAIL_SLUG && state.mode === 'storm') return true;
+  const row = byslug()[slug];
+  return Boolean(row && row.status === 'ok');
+}
+
+export const STATUS_FILL = { warning: '#C2412F', watch: '#D9A441', calm: '#9DB89A', unknown: '#BDB5AA' };
+const wxOf = (row) => (row && row.wx) || row || {};
+
 /** Reload the page on another municipality (every panel, chart and layer is built from one dataset). */
 export function selectMuni(slug) {
+  if (!openable(slug)) return;
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
-  if (!slug || slug === DETAIL_SLUG) q.delete('m'); else q.set('m', slug);
+  if (!slug || (slug === DETAIL_SLUG && state.mode !== 'live')) q.delete('m'); else q.set('m', slug);
   q.delete('v');
+  q.delete('t');
   location.hash = q.toString();
   location.reload();
 }
@@ -32,11 +48,18 @@ export function selectMuni(slug) {
 function muniTooltip(p, row) {
   const peak = row && row.peak_people_without_112 ? row.peak_people_without_112.no_plan : null;
   const share = shareAt(row, state.t);
+  const w = row && row.wx;
+  const st = w ? w.forecast_status : row && row.forecast_status;
+  const pAny = w ? w.p_storm_any : row && row.p_storm_any;
+  const gust = w ? w.forecast_peak_gust_ms : row && row.forecast_peak_gust_ms;
   return `<b>${esc(p.name)}</b>${p.detail ? ` · <i>${tr('natDetail')}</i>` : ''}<br>`
+    + (st ? `${tr('hitStatus')}: ${tr('st_' + st)}`
+      + (pAny != null ? ` · ${num(pAny * 100)} % ${tr('stOfForecasts')}` : '')
+      + (gust != null ? ` · ${tr('wxGust')} ${num(gust, 1)}` : '') + '<br>' : '')
     + (row && row.status === 'ok'
-      ? `${tr('natAtHour')} T+${state.t}: ${num(share === null ? 0 : share * 100, 1)} %<br>${tr('natPeak')}: ${num(peak)}`
-        + `<br>${tr('natMastsRisk')}: ${num(row.masts_at_risk)} / ${num(row.masts)}`
-      : tr('natNotRun'));
+      ? (row.forecast_status ? '' : `${tr('natAtHour')} T+${state.t}: ${num(share === null ? 0 : share * 100, 1)} %<br>`)
+        + `${tr('natPeak')}: ${num(peak)}<br>${tr('natMastsRisk')}: ${num(row.masts_at_risk)} / ${num(row.masts)}`
+      : tr(row && row.forecast_status ? 'natNotModelled' : 'natNotRun'));
 }
 
 /* ---------- Lithuania-wide layers (web/data/lt/*, national.json `layers`) ----------
@@ -44,11 +67,12 @@ function muniTooltip(p, row) {
    shows the same information. The open municipality is drawn by its detailed layers, so its copy here is
    left out. Hourly series are text, one character per hour: (code - 48) / 50 = probability. */
 const LT_MIN_ZOOM = { villages: 8, lines: 8, blocked: 9, masts: 0, routes: 8 };
+export const LT_MAX_ZOOM = 9; // the district view opens at zoom 9 (1366 and 1920 px wide)
 const seriesAt = (s, t) => (s && s.length > t ? (s.charCodeAt(t) - 48) / 50 : 0);
 const ltSeries = (p) => (state.usePlan && p.pp !== undefined ? p.pp : p.p);
-const own = (p) => p.slug === (state.muni || DETAIL_SLUG);
+const own = (p) => !state.allLt && p.slug === (state.muni || DETAIL_SLUG);
 const muniName = (slug) => ((byslug()[slug] || {}).name || slug || '').replace(' savivaldybė', '');
-const openLink = (slug) => `<br><a href="#" class="lt-open" data-slug="${esc(slug)}">${tr('natOpen')} ${esc(muniName(slug))} →</a>`;
+const openLink = (slug) => (openable(slug) ? `<br><a href="#" class="lt-open" data-slug="${esc(slug)}">${tr('natOpen')} ${esc(muniName(slug))} →</a>` : '');
 
 function ltPopup(kind, p) {
   const t = state.t;
@@ -115,13 +139,14 @@ async function loadLithuania() {
   const { map, layers } = state;
   const titles = { villages: 'natVillages', masts: 'natMasts', routes: 'natRoutes', lines: 'natLines', blocked: 'natBlocked' };
   await Promise.all(Object.entries(files).map(async ([kind, file]) => {
-    const fc = await getJson('data/' + file);
+    const fc = await getJson((state.natBase || 'data/') + file);
     if (!fc || !fc.features) return;
     const layer = ltLayer(kind, fc);
     layers['lt_' + kind] = layer;
     let auto = false; // true while zoom (not the user) is adding/removing the layer
     const fit = () => {
-      const want = map.getZoom() >= LT_MIN_ZOOM[kind] && !layer.userOff;
+      // above LT_MAX_ZOOM the view is the district: the rest of Lithuania would only add clutter (UI_PLAN §4.5)
+      const want = map.getZoom() >= LT_MIN_ZOOM[kind] && map.getZoom() < LT_MAX_ZOOM && !layer.userOff;
       auto = true;
       if (want && !map.hasLayer(layer)) layer.addTo(map); else if (!want && map.hasLayer(layer)) map.removeLayer(layer);
       auto = false;
@@ -144,6 +169,23 @@ function paintLithuania() {
   }
 }
 
+/** Show a Lithuania-wide layer only while zoomed out past the district (UI_PLAN §4.5). A layer the user
+    switches on or off in the layer control keeps that choice at every zoom. */
+function gateByZoom(layer) {
+  const map = state.map;
+  let auto = false;
+  const fit = () => {
+    const want = layer.userOn || (map.getZoom() < LT_MAX_ZOOM && !layer.userOff);
+    auto = true;
+    if (want && !map.hasLayer(layer)) layer.addTo(map); else if (!want && map.hasLayer(layer)) map.removeLayer(layer);
+    auto = false;
+  };
+  layer.on('remove', () => { if (!auto) { layer.userOff = true; layer.userOn = false; } });
+  layer.on('add', () => { if (!auto) { layer.userOff = false; layer.userOn = true; } });
+  map.on('zoomend', fit);
+  fit();
+}
+
 /** Sentinel-1 for all of Lithuania (download/get_s1_national.py): forest damage plus before/after images. */
 function s1Overlays() {
   const s = (state.D.national || {}).s1_images;
@@ -155,12 +197,12 @@ function s1Overlays() {
     [() => `${tr('natS1Pre')} (${d0})`, L.imageOverlay('data/' + s.pre, s.bounds, { opacity: 0.75 })],
     [() => `${tr('natS1Post')} (${d1})`, L.imageOverlay('data/' + s.post, s.bounds, { opacity: 0.75 })],
   ];
-  change.addTo(state.map);
+  gateByZoom(change);
   state.layers.ltS1 = change;
   return out;
 }
 
-/** Fill colour per municipality: share of people without 112 at hour t, on the village risk ramp
+/** Fill colour per municipality: share of people without mobile signal at hour t, on the village risk ramp
     (stretched x5, a municipality-wide share is much smaller than a village probability). */
 export function paintNational(t) {
   const L1 = state.layers.municipalities;
@@ -170,10 +212,12 @@ export function paintNational(t) {
   L1.eachLayer((l) => {
     const row = rows[l.feature.properties.slug];
     const s = shareAt(row, t);
-    const current = l.feature.properties.slug === (state.muni || DETAIL_SLUG);
+    const current = !state.allLt && l.feature.properties.slug === (state.muni || DETAIL_SLUG);
+    // no model numbers (calm, not run) but a forecast status: colour by the status, so a calm day is still a map
+    const st = s === null && (wxOf(row).forecast_status || (row && row.forecast_status));
     l.setStyle({
-      fillColor: s === null ? '#BDB5AA' : ramp(Math.min(1, s * 5)),
-      fillOpacity: far ? (s === null ? 0.15 : 0.6) : 0,
+      fillColor: st ? STATUS_FILL[st] || STATUS_FILL.unknown : s === null ? '#BDB5AA' : ramp(Math.min(1, s * 5)),
+      fillOpacity: far ? (st ? 0.45 : s === null ? 0.15 : 0.6) : 0,
       color: current ? '#2B2620' : '#6E655B',
       weight: current ? 2.5 : 0.8,
       opacity: far || current ? 0.9 : 0.5,
@@ -192,6 +236,16 @@ function renderNatBox(t) {
   const masts = (n.expected_masts_down || [])[t] ?? 0;
   const crews = ((state.D.fireStations || {}).features || []).reduce((a, f) => a + (Number(f.properties.crews) || 0), 0);
   const peak = n.peak_people_without_112 || {};
+  if (n.scope === 'forecast') {
+    // each municipality has its own T+0 (its storm onset): show the forecast status and peaks, not one hour
+    const c = (state.wx && state.wx.status_counts) || n.status_counts || {};
+    el.innerHTML = `<div class="l">${tr('lgLithuania')} · ${tr('natFcTitle')}${state.wx ? ` · ${tr('fcNowBtn').replace('⟳ ', '')}` : ''}</div>`
+      + `<div><span class="big">${num(c.warning || 0)}</span> ${tr('st_warning')} · <b>${num(c.watch || 0)}</b> ${tr('st_watch')} · ${num(c.calm || 0)} ${tr('st_calm')}</div>`
+      + `<div>${tr('natFcPeak')}: ${num(peak.no_plan)} → ${num(peak.plan)} ${tr('natWithPlan')}</div>`
+      + `<div class="sub">${tr('natFcNote')}</div>`;
+    el.hidden = false;
+    return;
+  }
   el.innerHTML = `<div class="l">${tr('lgLithuania')} · T+${t} h${state.usePlan ? ` · ${tr('planOn')}` : ''}</div>`
     + `<div><span class="big">${num(people)}</span> ${tr('natPeopleNow')}</div>`
     + `<div>${num(masts, 0)} / ${num(n.masts)} ${tr('natMastsNow')} · ${num(crews)} ${tr('natCrews')}</div>`
@@ -211,7 +265,12 @@ export function buildNational() {
       style: { weight: 0.8, fillOpacity: 0.6 },
       onEachFeature: (f, l) => {
         l.bindTooltip(() => muniTooltip(f.properties, rows[f.properties.slug]), { sticky: true });
-        l.on('click', () => { if (f.properties.slug !== (state.muni || DETAIL_SLUG)) selectMuni(f.properties.slug); });
+        l.on('click', (e) => {
+          const slug = f.properties.slug;
+          if (!state.allLt && slug === (state.muni || DETAIL_SLUG)) return;
+          if (openable(slug)) selectMuni(slug);
+          else L.popup().setLatLng(e.latlng).setContent(muniTooltip(f.properties, byslug()[slug])).openOn(map);
+        });
       },
     }).addTo(map);
     layers.municipalities.bringToBack();
@@ -237,24 +296,29 @@ export function buildNational() {
           + `<br>${tr('popCrews')}: ${num(p.crews)} · ${tr('popSource')}: ${esc(p.source)}`;
       }),
     });
-    layers.fireStations.addTo(map); // all of Lithuania, at every zoom
+    gateByZoom(layers.fireStations); // all of Lithuania, when zoomed out past the district
     overlays.push([() => tr('natStations'), layers.fireStations]);
   }
   return overlays;
 }
 
-function renderPicker() {
+export function renderPicker() {
   const sel = document.getElementById('muniPicker');
   if (!sel) return;
   const rows = [...state.D.national.municipalities].sort((a, b) => a.name.localeCompare(b.name, 'lt'));
-  sel.replaceChildren(...rows.map((r) => {
-    const o = h('option', { value: r.slug }, r.name.replace(' savivaldybė', '') + (r.slug === DETAIL_SLUG ? ` (${tr('natDetail')})` : ''));
-    if (r.status !== 'ok' && r.slug !== DETAIL_SLUG) o.disabled = true;
+  const all = h('option', { value: ALL_LT }, tr('allLt'));
+  sel.replaceChildren(all, ...rows.map((r) => {
+    const st = wxOf(r).forecast_status || r.forecast_status;
+    const o = h('option', { value: r.slug }, r.name.replace(' savivaldybė', '')
+      + (r.slug === DETAIL_SLUG && state.mode === 'storm' ? ` (${tr('natDetail')})` : '')
+      + (state.mode === 'live' && st && st !== 'calm' ? ` · ${tr('st_' + st)}` : ''));
+    if (!openable(r.slug)) o.disabled = true;
     return o;
   }));
-  sel.value = state.muni || DETAIL_SLUG;
+  sel.value = state.allLt ? ALL_LT : state.muni || DETAIL_SLUG;
+  sel.setAttribute('aria-label', tr('ariaMuni'));
   sel.hidden = false;
-  sel.onchange = () => selectMuni(sel.value);
+  onSelectCommit(sel, selectMuni);
 }
 
 /** One-line national summary under the scenario chip. */
@@ -266,6 +330,6 @@ export function renderNationalBox() {
   el.title = `${tr('natTitle')}: ${num(n.municipalities_run)} / ${num(n.municipalities_total)} ${tr('natMunis')} · `
     + `${tr('natPeak')} ${num(peak.no_plan)} (${tr('planOn')}: ${num(peak.plan)}) · `
     + `${tr('natMastShare')} ${num((n.peak_mast_share || 0) * 100, 1)} %`;
-  const detail = (state.muni || DETAIL_SLUG) === DETAIL_SLUG;
-  el.textContent = `${state.D.meta.area} · ${state.D.meta.storm}${detail ? ` · ${tr('natDetail')}` : ''}`;
+  const detail = state.mode === 'storm' && !state.allLt && (state.muni || DETAIL_SLUG) === DETAIL_SLUG;
+  el.textContent = `${state.allLt ? tr('allLt') : state.D.meta.area} · ${state.D.meta.storm}${detail ? ` · ${tr('natDetail')}` : ''}`;
 }

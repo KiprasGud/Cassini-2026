@@ -29,7 +29,7 @@ def depot_inventory(depots, path=None):
     JSON: {"source": "https://...", "depots": [{"name": str, "crews": int,
     "generators": int, "connectors": [str]}]}. Generator counts are total per depot.
     """
-    path = path or config.RAW / "osm" / "depot_inventory.json"
+    path = path or getattr(config, "DEPOT_INVENTORY", None) or config.RAW / "osm" / "depot_inventory.json"
     names = list(depots["name"])
     per = (depots["crews"].astype(int).tolist() if "crews" in depots  # by station kind (config.CREWS_BY_KIND)
            else [config.CREWS_PER_DEPOT] * len(names))
@@ -41,8 +41,9 @@ def depot_inventory(depots, path=None):
         return defaults
     data = json.loads(path.read_text(encoding="utf-8"))
     source = data.get("source", "")
-    if not isinstance(source, str) or not source.startswith(("https://", "http://")):
-        raise ValueError("depot inventory requires an http(s) source URL")
+    operator = isinstance(source, str) and source.startswith("operator input")  # serve.py re-plan form
+    if not isinstance(source, str) or not (operator or source.startswith(("https://", "http://"))):
+        raise ValueError("depot inventory requires an http(s) source URL or 'operator input ...'")
     entries = data.get("depots")
     if not isinstance(entries, list):
         raise ValueError("depot inventory requires a depots list")
@@ -58,8 +59,9 @@ def depot_inventory(depots, path=None):
             raise ValueError(f"{name}: connectors must be a list of nonempty strings")
         defaults[name] = {"crews": crews, "generators": generators, "connectors": connectors}
         seen.add(name)
-    note("depot_inventory", "INFERRED", source,
-         f"{len(seen)} depot inventories supplied; {len(set(names) - seen)} use simulated defaults; connector matches only where known")
+    note("depot_inventory", "INFERRED", "operator-entered inventory" if operator else source,
+         (f"{source}; " if operator else "")
+         + f"{len(seen)} depot inventories supplied; {len(set(names) - seen)} use simulated defaults; connector matches only where known")
     return defaults
 
 
@@ -227,6 +229,71 @@ def routing_graph(G, block):
     return H
 
 
+DETOUR_MIN_P = 0.2  # a forecast blockage counts as "avoided" from this p_block on (the map shows the same set)
+
+
+def block_pair_id(u, v) -> str:
+    """Stable id of a road between two graph nodes, independent of direction (matches blocked_roads.geojson)."""
+    a, b = sorted((int(u), int(v)))
+    return f"{a}-{b}"
+
+
+def path_time_s(G, path) -> float:
+    """Travel time (s) of a node path on G, taking the fastest parallel edge between each pair."""
+    return float(sum(min(d.get("travel_time", 0.0) for d in G[u][v].values()) for u, v in zip(path, path[1:])))
+
+
+def likely_blocks(block) -> dict:
+    """{block_pair_id: p} for roads that are hard-closed (p = 1) or forecast blocked with p >= DETOUR_MIN_P."""
+    if block is None or not len(block):
+        return {}
+    if isinstance(block, (list, tuple)):
+        return {block_pair_id(u, v): 1.0 for u, v, *_ in block}
+    worst = {}
+    for (u, v, _k), kind, p in zip(block.index, block["kind"], block["p_block"].astype(float)):
+        if kind in HARD_KINDS:
+            p = 1.0
+        elif kind != "forecast" or not np.isfinite(p) or p < DETOUR_MIN_P:
+            continue
+        key = block_pair_id(u, v)
+        worst[key] = max(worst.get(key, 0.0), float(p))
+    return worst
+
+
+def crossed_blocks(path, block) -> list[str]:
+    """Likely blocked roads the chosen path still uses (no faster way around): the expected delay is already in
+    the arrival time; on the ground the crew must clear or pass them."""
+    worst = likely_blocks(block)
+    return list(dict.fromkeys(k for k in (block_pair_id(u, v) for u, v in zip(path, path[1:])) if k in worst))
+
+
+def detour_info(G, path, block):
+    """Compare the chosen path with the naive fastest path on the unblocked graph G.
+
+    Returns None when the naive path is the chosen one or uses no blockage worth avoiding. Otherwise a dict:
+    avoided_blocks (roads on the naive path that are blocked: hard kinds, or forecast with p >= DETOUR_MIN_P),
+    avoided_p_max, avoided_ids (block_pair_id), detour_min (extra minutes on unblocked times) and naive_path.
+    "Avoided" means the planner expects a delay there (forecast p_block), not that the road is certainly closed."""
+    if block is None or not len(block) or len(path) < 2:
+        return None
+    if isinstance(block, (list, tuple)):  # plain edge list = hard closures (see routing_graph)
+        block = pd.DataFrame({"kind": "manual", "p_block": 1.0}, index=pd.MultiIndex.from_tuples(list(block)))
+    try:
+        naive = nx.shortest_path(G, path[0], path[-1], weight="travel_time")
+    except (nx.NetworkXNoPath, nx.NodeNotFound):
+        return None
+    if list(naive) == list(path):
+        return None
+    worst = likely_blocks(block)
+    chosen = {block_pair_id(u, v) for u, v in zip(path, path[1:])}
+    hit = [block_pair_id(u, v) for u, v in zip(naive, naive[1:])]
+    hit = list(dict.fromkeys(k for k in hit if k in worst and k not in chosen))
+    if not hit:
+        return None
+    return {"avoided_blocks": len(hit), "avoided_p_max": round(max(worst[k] for k in hit), 2), "avoided_ids": hit,
+            "detour_min": round((path_time_s(G, path) - path_time_s(G, naive)) / 60, 1), "naive_path": list(naive)}
+
+
 def load_osnma_status() -> dict | None:
     f = config.PROCESSED / "osnma_status.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
@@ -257,8 +324,9 @@ def osnma_crew_status(n_crews: int):
         real = "AUTHENTICATED (simulated)"
         note("osnma", "SIMULATED", "no OSNMA run yet", "run osnma/run_osnma.py --sample")
     status = [real] * n_crews
-    if n_crews > 1:
-        status[1] = "FAILED - simulated spoofing (demo scenario)"
+    # storm demo only: a forecast or an operator's own inventory must not silently lose a crew
+    if n_crews > 1 and not config.SCENARIO and not getattr(config, "DEPOT_INVENTORY", None):
+        status[1] ="FAILED - simulated spoofing (demo scenario)"
         note("osnma_spoof_demo", "SIMULATED", "hard-coded spoofing failure on crew C2",
              "demo scenario only; no spoofing was observed")
     return status
@@ -343,12 +411,20 @@ def dispatch(G, masts, villages, covers, depots, block, down=None, T=None):
         coords = [(H.nodes[n]["x"], H.nodes[n]["y"]) for n in path]
         if len(coords) < 2:
             coords = coords * 2
+        det = detour_info(G, path, block)
         legs.append({"crew": c["crew"], "depot": c["depot"], "seq": c["jobs"] + 1,
                      "mast_id": mid, "operator": tinfo.at[mid, "operator"],
                      "depart_h": round(c["t"], 2), "arrive_h": round(arrive, 2),
                      "deadline_h": float(tinfo.at[mid, "deadline_h"]), "on_time": bool(on_time),
                      "people_value": round(float(value_now), 1),
-                     "osnma": c["osnma"], "geometry": LineString(coords)})
+                     "osnma": c["osnma"],
+                     "avoided_blocks": det["avoided_blocks"] if det else 0,
+                     "avoided_p_max": det["avoided_p_max"] if det else None,
+                     "avoided_ids": ",".join(det["avoided_ids"]) if det else "",
+                     "detour_min": det["detour_min"] if det else 0.0,
+                     "crossed_ids": ",".join(crossed_blocks(path, block)),
+                     "naive_coords": [(G.nodes[n]["x"], G.nodes[n]["y"]) for n in det["naive_path"]] if det else None,
+                     "geometry": LineString(coords)})
         c.update(node=tnode[mid], t=arrive, jobs=c["jobs"] + 1)
         if T is not None:
             served_at[mast_positions[mid]] = min(int(np.searchsorted(T, arrive)), len(T) - 1)
