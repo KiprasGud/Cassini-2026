@@ -40,8 +40,9 @@ jobs:
           owners = {}
           for line in open("docs/PLAN.md", encoding="utf-8"):
               m = re.match(r"\|\s*(WP\d\d)\s*\|[^|]*\|([^|]*)\|", line)
-              if m:
-                  owners[m.group(1)] = re.findall(r"`([^`]+)`", m.group(2))
+              paths = re.findall(r"`([^`]+)`", m.group(2)) if m else []
+              if paths:  # first table with paths is the ownership table; later tables are milestones
+                  owners.setdefault(m.group(1), paths)
 
           def owns(w, path):
               if path == f"docs/handoff/{w}.md":
