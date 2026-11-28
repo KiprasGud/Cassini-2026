@@ -1,0 +1,13 @@
+# Normalize line endings to LF on commit, so Windows pipeline runs
+# don't show every web/data file as modified.
+* text=auto eol=lf
+*.tif binary
+*.tiff binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.gpkg binary
+*.sbf binary
