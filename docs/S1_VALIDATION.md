@@ -3,9 +3,27 @@
 Reproduce: `python -m blackout.s1_change --osm-dir data/raw/osm` → `data/processed/s1_validation.json`
 (all numbers below come from that file, run 2026-11-28 on the committed rasters).
 
+## Update 28 Nov: 20 m, three dates (committed rasters)
+The committed `pre.tif` / `post.tif` / `pre_early.tif` are now **Sentinel-1 RTC (radiometrically terrain-corrected
+gamma0, 10 m)** from Microsoft Planetary Computer (`python download/get_s1.py --planetary`, no login), averaged to
+**20 m**, cropped to the municipality (3533 × 3178 px, ~94 % valid). Dates: 15 Aug (S1C), 21 Aug (S1D), 27 Aug (S1C),
+all relative orbit 153 descending, read from the STAC item ids. `--check` passes.
+
+Results on the 20 m data (`data/processed/s1_validation.json`, `--osm-dir` pointing at the full OSM layers):
+- 3,889,233 forest pixels; median forest ratio **−0.48 dB** (std 1.13), same S1D→S1C bias as before.
+- Drop vs rise inside forest at 3 dB: **1.60 % vs 0.085 % (18.9 : 1)**; after removing the median bias 0.68 % vs
+  0.32 % (2.1 : 1). At 4 dB, bias-removed: 7.2 : 1. Drops cluster (45 % in patches ≥ 9 px, largest 705 px); rises
+  do not (3 %, largest 17 px).
+- Stability pair 15→21 Aug (both pre-storm): forest drops 0.05 % at 3 dB, rises 3.4 % (a wet/dry swing, not damage).
+  202,262 unstable forest pixels are excluded from detection.
+- Roads: 12 forest roads blocked at 3 dB (24 directed edges) before the pipeline's area/street filter; **0 after it**
+  (all 12 are residential or outside the municipality). Dispatch therefore runs on the full road graph.
+- Sections 1–5 below describe the earlier ~68 m Browser export and are kept for comparison.
+
 ## What the data is, and what it is not
 - **Pre:** 21 Aug 2026, Sentinel-1**D**. **Post:** 27 Aug 2026, Sentinel-1**C**. Both IW GRD, relative orbit 153,
-  descending (~04:42 UTC), **VV only**, Copernicus Browser export, EPSG:4326, **~68 m pixels** (2500 × 2368 px).
+  descending (~04:42 UTC), **VV only**. Earlier Browser export: EPSG:4326, ~68 m pixels (2500 × 2368 px); now 20 m RTC
+  (see the update above).
 - **The 27 Aug image is 5 days after the storm.** The S1 layer is *hindsight*: a post-event update that can
   confirm damage and blocked roads once the satellite has passed. It is **not** a forecast input, and must not
   be presented as one. Any forecast skill claim must come from the model without S1.
