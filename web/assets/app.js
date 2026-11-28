@@ -168,8 +168,12 @@ async function init() {
     state.muni = view0.m;
     state.base = `data/m/${view0.m}/`;
   }
-  [D.national, D.municipalities, D.fireStations] = await Promise.all(
-    ['national.json', 'municipalities.geojson', 'fire_stations.geojson'].map((f) => getData(f, true)));
+  // national layers only when the root meta.json says a national run exists (no 404s in district mode)
+  const rootMeta = await getData('meta.json', true);
+  if (rootMeta && rootMeta.national) {
+    [D.national, D.municipalities, D.fireStations] = await Promise.all(
+      ['national.json', 'municipalities.geojson', 'fire_stations.geojson'].map((f) => getData(f, true)));
+  }
   [D.meta, D.villages, D.masts, D.lines, D.routes, D.depots, D.blocked, D.s1, D.alerts, D.osnmaTrack, D.nodes] = await Promise.all([
     'meta.json',
     'villages.geojson',
