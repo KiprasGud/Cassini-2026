@@ -4,6 +4,7 @@ import { tr, ltPlural } from './i18n.js';
 import { map, paintMap } from './map.js';
 import { renderTimelineChart } from './chart.js';
 import { writeHash } from './urlstate.js';
+import { refreshOpenPopups } from './popup.js';
 
 /** Move the timeline to hour `nt` and redraw everything that depends on it. */
 export function setT(nt) {
@@ -28,6 +29,7 @@ export function setT(nt) {
   renderRank(vs);
   syncPlanUI();
   renderTimelineChart();
+  refreshOpenPopups();
   writeHash();
 }
 
