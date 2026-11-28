@@ -2,22 +2,22 @@
 
 ## 1. Line failure risk (per ~1 km segment)
 ```
-z = RISK_INTERCEPT (−4.1) + 3.0·forest + 0.20·(gust − 20 m/s) + 0.6·soil_wetness + 0.25·elevation_z
+z = RISK_INTERCEPT (−4.75) + 3.0·forest + 0.20·(gust − 20 m/s) + 0.6·soil_wetness + 0.25·elevation_z
 p_fail = sigmoid(z) × voltage_factor × length_factor
 ```
 - `forest`: share of the 30 m corridor that is forest (CLMS Tree Cover Density; OSM forest as fallback).
 - `gust`: ERA5 peak 10 m gust at the segment; the hour of the peak is the failure onset.
 - `voltage_factor`: LV/MV 1.0, MV 0.9, HV 0.25, EHV 0.1 — transmission corridors are wide and cleared.
 - Slopes are set by judgement; the intercept is calibrated so the peak expected share of masts off air is
-  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations, [LRT](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)). On the LHMT station-gust field
-  (below): intercept −4.5 → 9.8 %, **−4.1 → ≈13 %**, −4.0 → 14.0 %, −3.5 → 19.4 % (`python -m blackout.calibrate`).
-  It was −5.5 while the wind was a simulated uniform 28 m/s. **Next: backtest per municipality on ESO outage records.**
+  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations, [LRT](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)). On Copernicus ERA5 gusts: intercept −5.0 → 11.0 %, **−4.75 → ≈13 %**, −4.5 → 15.1 %, −4.0 → 20.3 %
+  (`python -m blackout.calibrate`). It was −4.1 on the LHMT station field and −5.5 on a simulated 28 m/s. **Next: backtest per municipality on ESO outage records.**
 - Post-storm correction: if Sentinel-1 shows > 3 dB change along > 30 % of a segment, p_fail ≥ 0.8.
   Change is **forest-masked VV drops only**: log-ratio(post/pre, 3×3 mean) < −3 dB on a rasterized OSM
   forest pixel. Windthrow removes canopy volume scattering, so VV falls; in late August harvested fields
   change ~12× more often than forest (unmasked |Δ| > 3 dB: 1.7 % of non-forest vs 0.14 % of forest pixels in
   the district) and rises inside forest are rare (~0.01 %, mostly wetness). Pre 21 Aug / post 27 Aug, same
-  orbit. Imagery is a ~70 m browser export; a 10–20 m re-export over the district only is still to do.
+  orbit. Imagery is Sentinel-1 RTC (terrain-corrected gamma0) from Microsoft Planetary Computer averaged to 20 m over
+  the municipality; a third pass (15 Aug) masks pixels that already changed between two pre-storm dates.
 
 ## 2. Masts
 - Sites (`blackout/masts.py`, WP03): OpenCelliD cells per operator clustered within 250 m; coverage radius
@@ -44,12 +44,12 @@ A **village is without 112** when *every* mast covering it — any operator — 
 
 Outputs per village: P(no 112) per hour, P(within 12 h / 24 h), median start hour, expected hours without
 112 (over the whole 0–48 h horizon). Priority = population × vulnerability (×2 near care homes/hospitals) ×
-P(24 h) ÷ start hour. Storm onset T+0 = 22 Aug 2026 10:00 UTC, the first hour the Varėna AMS station gust
-reached 15 m/s (LHMT, WP02). Until ERA5 is downloaded, the gust per segment is **interpolated from the
-LHMT stations that reported gusts** (inverse-distance weighting of each station's peak: Kaunas 25.9, Lazdijai
-24.3, Vilnius 21.2, Varėna 18.3 m/s → 18–24 m/s across the district) and the onset hour from each station's
-peak hour. These are real measurements but only four point stations, so the layer is PARTIAL; the uniform
-28 m/s fallback is used only if the station file is missing. Re-fit the intercept when ERA5 lands.
+P(24 h) ÷ start hour. Storm onset T+0 = 22 Aug 2026 09:00 UTC, the first hour the district-maximum ERA5 gust reached 20 m/s
+(LHMT's Varėna station first reached 15 m/s at 10:00). Gusts are **Copernicus ERA5** hourly 10 m gusts (fg10) and soil
+wetness **ERA5-Land** layer-1 moisture (spatial z-score, mean 21–23 Aug), both on the 0.25° grid, retrieved
+without a CDS account through the Open-Meteo archive API (`python download/get_era5.py --openmeteo`; a CDS
+download gives the same files). Peak gust per segment 23.4–24.5 m/s. Without ERA5 files the model falls back
+to gusts interpolated from the four LHMT stations (PARTIAL), then to a uniform simulated 28 m/s.
 
 Population per village: every Copernicus GHSL 2025 cell inside the municipality is assigned to its single
 nearest village point (≤ 3 km; farther cells are not counted, ~30 people), so neighbours never share people.
@@ -69,15 +69,15 @@ the town's cells (only Girežeris lies within 3.6 km).
   next to high-risk lines when no imagery).
   With Sentinel-1 a road is blocked when > 30 % of its sample points have a forest VV drop within 1 pixel
   (3×3; a fallen tree lies beside the road, not on it) and ≥ 50 % are within 1 pixel of forest. Not
-  field-validated; at ~70 m pixels this is an indication, not a road-by-road observation. The post image is
+  field-validated; at 20 m pixels this is an indication, not a road-by-road observation. The post image is
   from 27 Aug, five days after the storm: using it for a dispatch at T+2 h is hindsight, so read it as the
   "post-event update" mode of the tool, not as a forecast input. Without imagery, a random 50 % of forest
   roads next to high-risk lines is blocked and labelled SIMULATED. Counts are distinct roads (a two-way road
   is two graph edges).
   Only non-residential roads inside the municipality count: WP05's validation (docs/S1_VALIDATION.md) found
   that 40 of the 45 unfiltered hits were town streets in Alytus/Druskininkai, where a ~70 m pixel mixes
-  buildings, gardens and trees. **With that filter the current 70 m imagery blocks 0 roads** — so routing
-  in this demo is on the open network, and Sentinel-1 confirms no road closure until a 20 m export exists.
+  buildings, gardens and trees. **With that filter the 20 m imagery blocks 0 roads** (12 flagged before it) — so
+  routing in this demo is on the open network: Sentinel-1 confirms no road closure inside the district.
 - Galileo OSNMA (WP01): `osnma/run_osnma.py --sample` runs a real OSNMAlib cryptographic verification of
   OSNMAlib's bundled Septentrio recording (12 Dec 2025, 11 satellites authenticated, TTFAF 90 s). That is a
   real Galileo signal but **not a crew device**, so the crew flags are PARTIAL; they become REAL only with a

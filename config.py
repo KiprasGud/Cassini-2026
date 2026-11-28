@@ -19,7 +19,7 @@ METRIC_CRS = "EPSG:3346"  # LKS94 / Lithuania TM, metres
 
 # --- Storm scenario -----------------------------------------------------------
 STORM_NAME = "22 August 2026 storm"
-STORM_START_UTC = "2026-08-22T10:00:00"   # T+0: first hour Varena AMS gust >= 15 m/s (LHMT, docs/ENVIRONMENT.md)
+STORM_START_UTC = "2026-08-22T09:00:00"   # T+0: first hour the district-max ERA5 gust >= 20 m/s (Varena AMS station: 15 m/s at 10:00)
 # Sentinel-1 passes found in the CDSE catalogue: relative orbit 153, descending, ~04:42 UTC
 S1_PRE = ("2026-08-21", "2026-08-21")     # S1D, day before the storm
 S1_POST = ("2026-08-27", "2026-08-27")    # S1C, 5 days after (same geometry -> clean change detection)
@@ -31,10 +31,10 @@ FALLBACK_GUST_MS = 28.0                   # used when no ERA5 file is present
 # --- Model parameters (assumptions, documented in docs/MODEL.md) --------------
 SEED = 42
 # Line-risk intercept, calibrated so the peak expected share of masts off air (~13%) matches the
-# national figure for the 22 Aug 2026 storm (~800 of ~6,000 base stations, LRT). Fitted 28 Nov on the
-# LHMT station-gust field (sweep: -4.5 -> 9.8 %, -4.0 -> 14.0 %); was -5.5 on the simulated 28 m/s wind.
-# Recalibrate with ERA5/CLMS: python -m blackout.calibrate.
-RISK_INTERCEPT = -4.1
+# national figure for the 22 Aug 2026 storm (~800 of ~6,000 base stations, LRT). Fitted 28 Nov on Copernicus
+# ERA5 gusts (sweep: -5.0 -> 11.0 %, -4.5 -> 15.1 %); was -4.1 on LHMT station gusts, -5.5 on a simulated
+# uniform 28 m/s. Refit after any input change: python -m blackout.calibrate.
+RISK_INTERCEPT = -4.75
 N_SIMULATIONS = 300
 HORIZON_H = 48            # simulate 0..48 h after storm onset
 STEP_H = 0.5

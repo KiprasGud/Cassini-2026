@@ -7,7 +7,7 @@
   54.5
  ],
  "storm": "22 August 2026 storm",
- "storm_start_utc": "2026-08-22T10:00:00",
+ "storm_start_utc": "2026-08-22T09:00:00",
  "simulations": 300,
  "hours": [
   0,
@@ -53,85 +53,85 @@
   0,
   0,
   0,
-  7,
-  26,
-  60,
-  121,
-  190,
-  273,
-  383,
-  497,
-  673,
-  842,
-  1006,
-  989,
-  928,
-  896,
-  855,
-  815,
-  786,
-  752,
-  710,
-  653,
-  605,
-  548,
-  507,
-  476,
-  444,
-  419,
-  396,
-  367,
-  347,
-  321,
-  299,
-  283,
-  270
+  0,
+  13,
+  36,
+  70,
+  125,
+  193,
+  297,
+  410,
+  532,
+  686,
+  891,
+  1054,
+  1089,
+  1008,
+  968,
+  923,
+  889,
+  846,
+  801,
+  775,
+  723,
+  666,
+  631,
+  587,
+  561,
+  518,
+  499,
+  462,
+  424,
+  401,
+  385,
+  352,
+  347
  ],
  "expected_people_without_112_plan": [
   0,
   0,
   0,
   0,
-  1,
+  0,
   5,
-  12,
-  22,
+  15,
+  23,
   34,
-  40,
-  42,
-  52,
-  58,
+  47,
+  57,
+  63,
+  75,
+  84,
+  88,
+  88,
+  86,
+  82,
+  77,
+  75,
+  70,
   68,
-  71,
-  69,
-  66,
-  64,
-  59,
-  59,
+  63,
+  60,
   58,
-  54,
-  51,
-  51,
-  48,
+  55,
+  52,
+  47,
   45,
   39,
   37,
-  35,
+  34,
   31,
-  31,
-  28,
-  23,
-  22,
-  21,
-  18,
-  17
+  25,
+  25,
+  24,
+  24
  ],
  "peak_people_without_112": {
-  "no_plan": 1006,
-  "plan": 71
+  "no_plan": 1089,
+  "plan": 88
  },
- "people_hours_avoided_0_36": 15412,
- "people_kept_connected": 1098,
+ "people_hours_avoided_0_36": 16505,
+ "people_kept_connected": 1158,
  "villages": 324,
  "masts": 91,
  "line_segments": 1242,
@@ -148,7 +148,7 @@
  },
  "plan_range": [
   0,
-  944
+  1000
  ],
  "osnma": {
   "input": "OSNMAlib sample (Septentrio SBF)",
@@ -234,7 +234,7 @@
   "calibration": {
    "status": "INFERRED",
    "source": "WP06 calibration.json applied",
-   "detail": "RISK_INTERCEPT=-4.1, MOBILISE_H=2.0, TRAVEL_MULT=1.5, GEN_FAIL=0.2, REFUEL=True, FUEL_H=12.0"
+   "detail": "RISK_INTERCEPT=-4.75, MOBILISE_H=2.0, TRAVEL_MULT=1.5, GEN_FAIL=0.2, REFUEL=True, FUEL_H=12.0"
   },
   "power_lines": {
    "status": "PARTIAL",
@@ -247,19 +247,19 @@
    "detail": "replace with Copernicus Tree Cover Density in data/raw/clms/"
   },
   "wind": {
-   "status": "PARTIAL",
-   "source": "LHMT station gusts (api.meteo.lt, CC BY-SA 4.0), inverse-distance weighted",
-   "detail": "peak gust per station (m/s): Kauno 25.9, Lazdijų 24.3, Varėnos 18.3, Vilniaus 21.2; segment range 18.3-24.3 m/s; point stations, not a gridded field - replace with ERA5"
+   "status": "REAL",
+   "source": "Copernicus ERA5 hourly fg10 (10 m gust), nearest 0.25° cell",
+   "detail": "peak per segment 23.4-24.5 m/s; onset_h = hour of peak after 2026-08-22T09:00:00"
   },
   "soil": {
-   "status": "SIMULATED",
-   "source": "not used",
-   "detail": "download ERA5-Land soil moisture to include"
+   "status": "REAL",
+   "source": "Copernicus ERA5-Land swvl1, mean 21-23 Aug",
+   "detail": "spatial z-score across segments, clipped to -1..1"
   },
   "storm_onset": {
    "status": "REAL",
-   "source": "LHMT station observations (api.meteo.lt): Varėnos AMS",
-   "detail": "2026-08-22T10:00:00 UTC: first hour station gust >= 15 m/s; max 18.3 m/s at 2026-08-22 11:00 UTC"
+   "source": "Copernicus ERA5 fg10",
+   "detail": "2026-08-22T09:00:00 UTC: first hour district-max gust >= 20 m/s; peak 24.1 m/s"
   },
   "dem": {
    "status": "REAL",
@@ -269,7 +269,7 @@
   "s1_change": {
    "status": "REAL",
    "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 27 Aug 2026)",
-   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.12% of forest pixels, 0.013% of all pixels (unmasked |change| > 3.0 dB: 1.3%; ~68 m pixels)"
+   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.83% of forest pixels, 0.469% of all pixels (unmasked |change| > 3.0 dB: 2.5%; ~20 m pixels; must be stable 15->21 Aug (202262 unstable forest pixels excluded))"
   },
   "masts": {
    "status": "PARTIAL",
@@ -304,7 +304,7 @@
   "road_blockage": {
    "status": "INFERRED",
    "source": "Sentinel-1 change along forest roads",
-   "detail": "forest-masked S1 VV drop > 3 dB next to non-residential roads in the study area: 0 roads (of 45 before the area/street filter) blocked (~70 m pixels; not field-validated; post-event image of 27 Aug used as if known at dispatch time)"
+   "detail": "forest-masked S1 VV drop > 3 dB next to non-residential roads in the study area: 0 roads (of 12 before the area/street filter) blocked (~20 m pixels; not field-validated; post-event image of 27 Aug used as if known at dispatch time)"
   },
   "depots": {
    "status": "REAL",
@@ -329,13 +329,13 @@
   "ewss_alerts": {
    "status": "SIMULATED",
    "source": "village alerts with CAMF fields (EWSS not operational)",
-   "detail": "5 village alerts"
+   "detail": "23 village alerts"
   },
   "ewss_camf": {
    "status": "SIMULATED",
    "source": "EWSS Common Alert Message Format (CAMF) Issue 1.2, March 2026 (https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf)",
-   "detail": "5 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
+   "detail": "23 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T09:20:19.672744+00:00"
+ "generated_utc": "2026-11-28T09:52:23.940428+00:00"
 }
