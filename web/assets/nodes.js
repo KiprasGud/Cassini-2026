@@ -67,9 +67,9 @@ export function toggleLiveNodes() {
     if (Array.isArray(live)) {
       renderNodesLayer(live);
       renderSpaceChips(live);
-      btn.textContent = `${tr('liveBtn')} (${live.length})`;
+      btn.textContent = `${tr('liveBtn')} (${live.length ? live.length : tr('noNodes')})`;
     } else {
-      btn.textContent = `${tr('liveBtn')} (offline)`;
+      btn.textContent = `${tr('liveBtn')} (${tr('offline')})`;
     }
   };
   poll();

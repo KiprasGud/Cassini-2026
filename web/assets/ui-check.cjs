@@ -42,12 +42,58 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let ready = false;
   for (let i = 0; i < 100; i++) { await delay(100); try { ready = await evaluate("document.querySelectorAll('#rank .v-row').length > 0"); if (ready) break; } catch {} }
   assert.ok(ready, 'application failed to load');
+  const meta = await (await fetch('http://127.0.0.1:8765/data/meta.json')).json();
+  const peaks = meta.peak_people_without_112;
+  assert.ok((await evaluate("document.querySelector('#planBox').textContent")).includes(peaks.no_plan.toLocaleString()));
+  assert.ok((await evaluate("document.querySelector('#planBox').textContent")).includes(peaks.plan.toLocaleString()));
+  for (const [label, key] of [['Sentinel-1','s1_change'], ['DEM','dem'], ['GHSL','population'], ['OSNMA','osnma'], ['EWSS','ewss_alerts']]) {
+    const title = await evaluate(`Array.from(document.querySelectorAll('#spaceChips .chip')).find(x => x.textContent === ${JSON.stringify(label)}).title`);
+    assert.equal(title, `${label}: ${meta.provenance[key].status}`);
+  }
   assert.deepEqual(await evaluate("[+document.querySelector('#slider').value,document.querySelector('#planToggle').checked]"), [14, true]);
   await evaluate("document.querySelector('#stepFwd').click()");
   assert.equal(await evaluate("+document.querySelector('#slider').value"), 15);
   assert.ok((await evaluate('location.hash')).includes('t=15'));
   await evaluate("document.querySelector('#speedBtn').click()");
   assert.equal(await evaluate("document.querySelector('#speedBtn').textContent"), '2×');
+  await evaluate("document.querySelector('#planOff').click()");
+  assert.equal(await evaluate("document.querySelector('#planToggle').checked"), false);
+  await evaluate("document.querySelector('#planOn').click()");
+  assert.equal(await evaluate("document.querySelector('#planToggle').checked"), true);
+  await evaluate("document.querySelector('#slider').value='0'; document.querySelector('#slider').dispatchEvent(new Event('input',{bubbles:true}))");
+  const before = await evaluate("Array.from(document.querySelectorAll('.village-icon')).map(x=>x.style.getPropertyValue('--c')).join(',')");
+  await evaluate("document.querySelector('#slider').value='36'; document.querySelector('#slider').dispatchEvent(new Event('input',{bubbles:true}))");
+  const after = await evaluate("Array.from(document.querySelectorAll('.village-icon')).map(x=>x.style.getPropertyValue('--c')).join(',')");
+  assert.notEqual(before, after, 'village colours must change as the storm progresses');
+  await evaluate("document.querySelector('#play').click()"); await delay(650);
+  assert.notEqual(await evaluate("+document.querySelector('#slider').value"), 36);
+  await evaluate("document.querySelector('#play').click()");
+  for (const id of ['tabCrews','tabData','tabVillages']) {
+    await evaluate(`document.getElementById('${id}').click()`);
+    assert.equal(await evaluate(`document.getElementById('${id}').getAttribute('aria-selected')`), 'true');
+  }
+  const alertData = await evaluate("(async () => (await import('/assets/state.js')).state.D.alerts[0])()");
+  await evaluate(`(async () => { const {zoomTo} = await import('/assets/panels.js'); zoomTo(${JSON.stringify(alertData.area.village_id)}); })()`);
+  const alertText = await evaluate("document.querySelector('#alert').textContent");
+  assert.ok(alertText.includes(alertData.instruction_lt) && alertText.includes(alertData.instruction_en));
+  assert.ok(!alertData.camf_hex || alertText.includes(alertData.camf_hex));
+  await evaluate("document.querySelector('#langBtn').click()");
+  assert.equal(await evaluate('document.documentElement.lang'), 'lt');
+  await evaluate("document.querySelector('#langBtn').click()");
+  await evaluate("window.__qaFetch=window.fetch; window.fetch=(url,...args) => String(url).includes('127.0.0.1:8080/nodes') ? Promise.resolve(new Response('[]',{status:200,headers:{'Content-Type':'application/json'}})) : window.__qaFetch(url,...args); document.querySelector('#liveNodesBtn').click()");
+  await delay(100);
+  assert.ok((await evaluate("document.querySelector('#liveNodesBtn').textContent")).includes('no nodes'));
+  await evaluate("document.querySelector('#liveNodesBtn').click(); window.fetch=window.__qaFetch");
+  await evaluate("document.querySelector('#storyBtn').click()");
+  let storyDone = false;
+  for (let i = 0; i < 160; i++) { await delay(100); storyDone = await evaluate("document.querySelector('#storyStep').textContent.startsWith('4/4')"); if (storyDone) break; }
+  assert.ok(storyDone, 'story did not reach its final step');
+  const storyText = await evaluate("document.querySelector('#storyText').textContent");
+  assert.ok(storyText.includes(peaks.no_plan.toLocaleString()) && storyText.includes(peaks.plan.toLocaleString()));
+  assert.equal(await evaluate("document.querySelector('#planToggle').checked"), true);
+  await delay(4600);
+  assert.equal(await evaluate("(async () => (await import('/assets/state.js')).state.storyTimer === null)()"), true);
+  await evaluate("document.querySelector('#storyClose').click()");
   await evaluate("document.querySelector('#themeBtn').click()");
   assert.ok(['dark', 'light'].includes(await evaluate('document.documentElement.dataset.theme')));
   const injection = "<img src=x onerror=alert(1)>";
@@ -55,8 +101,12 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   assert.equal(await evaluate("document.querySelector('#rank img') === null"), true);
   assert.ok((await evaluate("document.querySelector('#rank').textContent")).includes(injection));
   await evaluate("(async () => { const {state} = await import('/assets/state.js'); const {zoomTo} = await import('/assets/panels.js'); zoomTo(state.D.villages.features[0].properties.village_id); })()");
+  for (let i = 0; i < 30; i++) {
+    if (await evaluate(`Array.from(document.querySelectorAll('.leaflet-popup-content')).some(x => x.textContent.includes(${JSON.stringify(injection)}))`)) break;
+    await delay(100);
+  }
   assert.equal(await evaluate("document.querySelector('.leaflet-popup-content img') === null"), true);
-  assert.ok((await evaluate("document.querySelector('.leaflet-popup-content').textContent")).includes(injection));
+  assert.ok(await evaluate(`Array.from(document.querySelectorAll('.leaflet-popup-content')).some(x => x.textContent.includes(${JSON.stringify(injection)}))`));
   await evaluate("(async () => { const {state} = await import('/assets/state.js'); const {setT} = await import('/assets/panels.js'); state.villageQuery = ''; setT(state.t); })()");
   await evaluate("document.querySelector('#tabVillages').focus(); document.querySelector('#tabVillages').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
   assert.equal(await evaluate("document.activeElement.id"), 'tabCrews');
@@ -76,6 +126,8 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let reportReady = false;
   for (let i = 0; i < 100; i++) { await delay(100); try { reportReady = await evaluate("document.querySelectorAll('#villList .v-row').length > 0"); if (reportReady) break; } catch {} }
   assert.ok(reportReady, 'report failed to load');
+  assert.ok((await evaluate("document.querySelector('#summaryText').textContent")).includes(peaks.no_plan.toLocaleString()));
+  assert.ok((await evaluate("document.querySelector('#summaryText').textContent")).includes(peaks.plan.toLocaleString()));
   assert.deepEqual(errors, [], `page errors: ${errors}`);
   console.log(`UI checks passed; screenshots: ${output}`);
   socket.close();

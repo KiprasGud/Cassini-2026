@@ -25,6 +25,12 @@ assumptions) and are model output, not observations. Checked 2026-11-28 unless n
 | F14 | EEA Financial Mechanism 2021–2028 funds a Lithuanian **Civil Protection Programme of €54 m** (public information, self-protection, crisis preparedness, crisis management and emergency response). | https://finmin.lrv.lt/en/news/almost-eur-118-million-to-lithuania-for-civil-protection-and-development-of-the-justice-system-DAbF | Ministry of Finance, 2 Dec 2025 | Programme page (https://finmin.lrv.lt/en/financial-assistance/the-european-economic-area-and-norway-grants/2021-2028-period/civil-protection-strengthening-and-development-programme/) says "Information is under preparation" (updated 9 Sep 2026): no call dates yet. |
 | F15 | Lithuania has **60 municipalities** (councils and mayors elected for 60 municipalities in 2023). | https://www.lrt.lt/en/news-in-english/19/1929492/lithuania-s-local-elections-results-summary | LRT English, Mar 2023 | Market-sizing count. |
 | F16 | Across the Baltics the storm (22–23 Aug) killed 2 people; >200,000 residents in Lithuania were without electricity on Sunday morning. | https://www.news4jax.com/news/2026/08/23/powerful-storm-hits-baltic-countries-killing-2-and-leaving-hundreds-of-thousands-without-power/ | AP via WJXT, 23 Aug 2026 | Shows the regional (Latvia, Estonia) scale for the "scale to the Baltics" slide. |
+| F17 | Horizon Europe Cluster 3 covers disaster-resilient societies and resilient infrastructure; the Commission publishes the 2026–27 work programme. | https://research-and-innovation.ec.europa.eu/funding/funding-opportunities/funding-programmes-and-open-calls/horizon-europe/cluster-3-civil-security-society_en | European Commission | Funding route to investigate; eligibility and call status must be checked separately. |
+| F18 | EUSPA lists the 2027 Galileo and Copernicus contribution to EU preparedness topic, `HORIZON-2027-EUSPA-SPACE-51`, including crisis dashboards and cross-sectoral response. | https://www.euspa.europa.eu/opportunities/horizon-europe | EUSPA | A potential fit, not an award or confirmation of eligibility; check the Funding & Tenders portal. |
+| F19 | The CASSINI Challenges 2026 competition is listed as closed. | https://www.euspa.europa.eu/opportunities/procurement-grants/prizes | EUSPA | Monitor for future editions; do not present the 2026 competition as open. |
+| F20 | Latvia has 42 local governments after its 2025 municipal elections. | https://www.varam.gov.lv/lv/pasvaldibas | Latvian Ministry of Smart Administration and Regional Development, updated 3 Sep 2026 | 35 county and 7 state-city municipalities. |
+| F21 | Estonia's administrative reform reduced the number of municipalities to 79. | https://fin.ee/en/administrative-territorial-reform | Estonian Ministry of Finance | Reform figure; check current boundaries before sizing a market. |
+| F22 | A Varėna local development strategy reports a 2021 census population of 21,137 for the municipality, citing Lithuania's official statistics portal. | https://varenosvvg.lt/wp-content/uploads/2024/10/3-priedas_VarenosVVG_strategija-_pataisyta-5-2.pdf | Varėna local action group, table 10 | Secondary reproduction of the census; a 2021 census count is not directly equivalent to the model's GHSL 2025 allocation. |
 
 ## 2. Competitors / adjacent products (for `docs/BUSINESS.md`)
 
@@ -34,7 +40,7 @@ assumptions) and are model output, not observations. Checked 2026-11-28 unless n
 | Overstory | Satellite/aerial vegetation intelligence for utilities (span/circuit risk). | https://overstory.com/utilities |
 | AiDash | Satellite + AI hazard-tree / vegetation management for utilities. | https://www.spacedaily.com/reports/AiDash_overhauls_utility_industrys_hazard_tree_identification_with_satellite_technology_and_AI_999.html |
 | Everbridge | Public Warning: multichannel alerting incl. cell broadcast and location-based SMS. | https://everbridge.com/products/public-warning/ |
-| CollectiveCrunch | Named in the WP10 brief; **no source found** in our search — not used until a URL is found (TODO). | — |
+| CollectiveCrunch | Its website describes satellite-based forest storm-damage detection and forest analytics. | https://www.collectivecrunch.com/ |
 
 ## 3. Claims removed or softened for lack of a source
 - "Cyclone Priska" as the official name → softened to "named Priska in Baltic insurer reporting" (F07).
@@ -44,17 +50,22 @@ assumptions) and are model output, not observations. Checked 2026-11-28 unless n
 - "86 segments" / "45 forest roads blocked (Sentinel-1)" → removed: WP05 validation (`docs/S1_VALIDATION.md` §4) found 40 of the 45 hits outside the district (town streets in Alytus/Druskininkai); after the area/street filter 0 roads are blocked (also at 20 m: 12 flagged, 0 inside the district) (meta `provenance.road_blockage`). Sentinel-1 is described as a post-event update with a forest damage signal only.
 - "OSNMA operational since 24 Jul 2025" → kept, now sourced (F09; it is the *Initial Service* declaration).
 - "Same failure chain affects Latvia, Estonia, Finland, Poland, Sweden" → only Latvia/Estonia storm impact is sourced (F16); Finland/Poland/Sweden are stated as *target markets*, not as sourced facts.
-- CollectiveCrunch → listed without claims (no URL).
+- CollectiveCrunch → vendor describes forest storm-damage detection; product claims have not been independently evaluated.
 
-## 4. Mentoring questions (Sat 11:30–13:30) — answers TODO for the team
+## 4. Mentoring questions (Sat 11:30–13:30) — no answers recorded
 Record answer, who said it, and time. Mentor statements are not public facts: cite them as
 "mentor conversation, 28 Nov 2026" and never as a URL.
 
 | # | Question | Asked to | Answer (TODO) |
 |---|---|---|---|
-| Q1 | Is any public mast / coverage dataset available (RRT coverage maps, site list)? | RRT | TODO |
-| Q2 | Would RRT require or facilitate cross-operator outage reporting (which masts are on battery)? | RRT | TODO |
-| Q3 | Would operators pay for a resilience audit toward the mid-2028 targets (F06)? | RRT | TODO |
-| Q4 | Can Teltonika lend a router (RUT956 or similar) for the demo? | Teltonika | TODO |
-| Q5 | Does the router's GNSS track Galileo, and does it expose raw navigation bits (OSNMA)? | Teltonika | TODO |
-| Q6 | What are the criteria for the Teltonika special prize? | Teltonika | TODO |
+| Q1 | Is any public mast / coverage dataset available (RRT coverage maps, site list)? | RRT | No answer recorded |
+| Q2 | Would RRT require or facilitate cross-operator outage reporting (which masts are on battery)? | RRT | No answer recorded |
+| Q3 | Would operators pay for a resilience audit toward the mid-2028 targets (F06)? | RRT | No answer recorded |
+| Q4 | Can Teltonika lend a router (RUT956 or similar) for the demo? | Teltonika | No answer recorded |
+| Q5 | Does the router's GNSS track Galileo, and does it expose raw navigation bits (OSNMA)? | Teltonika | No answer recorded |
+| Q6 | What are the criteria for the Teltonika special prize? | Teltonika | No answer recorded |
+
+## 5. Input spot-check status (issue #36)
+
+- The committed `web/data/meta.json` reports 19,812 GHSL people assigned to villages and 33 farther than the allocation radius; it also says OSM population tags fill villages where GHSL gives zero. The 324 exported village populations sum to 19,824, so the GHSL-assigned number and displayed village total are not identical. For context only, the 2021 municipality census count reproduced in [F22] is 21,137; year, spatial coverage and method differ, so their difference is not a measured model error.
+- The exported depot file contains eight point features, two named only `fire_station`; their real-world identity has not been independently verified. The exported mast records do not preserve original OSM object IDs, so those IDs must be recovered from the original OSM extract before a reliable imagery comparison. Do not claim the requested 10-village, 10-mast or eight-depot verification is complete.

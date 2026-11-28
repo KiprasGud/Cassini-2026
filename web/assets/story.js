@@ -41,15 +41,15 @@ export function startStory() {
   const steps = state.lang === 'lt'
     ? [
       { h: 0, plan: false, delay: 2200, label: '1/4 · Audros pradžia (T+0 val.)', text: `${D.meta.area}: prieš audrą stebima gyvenviečių – ${D.meta.villages}, ryšio bokštų – ${D.meta.masts}.` },
-      { h: Math.min(6, peakH), plan: false, delay: 2600, label: '2/4 · Senka pirmosios baterijos (T+6 val.)', text: `Miškingose vietose nutrūksta elektros linijos; be 112 lieka apie ${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()} gyv.` },
+      { h: Math.min(6, peakH), plan: false, delay: 2600, label: `2/4 · Senka pirmosios baterijos (T+${Math.min(6, peakH)} val.)`, text: `Miškingose vietose nutrūksta elektros linijos; be 112 lieka apie ${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()} gyv.` },
       { h: peakH, plan: false, delay: 3000, label: `3/4 · Pikas be plano (T+${peakH} val.)`, text: `Daugiausia be plano: apie ${peakNo.toLocaleString()} gyv. be 112 ryšio.` },
       { h: peakH, plan: true, delay: 4500, label: '4/4 · Taikomas generatorių planas', text: `Su generatorių planu pikas sumažėja: ${peakNo.toLocaleString()} → ${peakPlan.toLocaleString()} gyv. (ryšį išlaiko ${kept.toLocaleString()} gyv.).` },
     ]
     : [
       { h: 0, plan: false, delay: 2200, label: '1/4 · Storm onset (T+0 h)', text: `${D.meta.area}: monitoring ${D.meta.villages} settlements and ${D.meta.masts} mobile masts before landfall.` },
-      { h: Math.min(6, peakH), plan: false, delay: 2600, label: '2/4 · First batteries drain (T+6 h)', text: `Forested distribution feeders fail; expected people without 112 reaches ${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()}.` },
+      { h: Math.min(6, peakH), plan: false, delay: 2600, label: `2/4 · First batteries drain (T+${Math.min(6, peakH)} h)`, text: `Forested distribution feeders fail; expected people without 112 reaches ${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()}.` },
       { h: peakH, plan: false, delay: 3000, label: `3/4 · Unmitigated peak (T+${peakH} h)`, text: `Without dispatch, peak outage hits ${peakNo.toLocaleString()} people unable to reach 112.` },
-      { h: peakH, plan: true, delay: 4500, label: '4/4 · Generator dispatch plan ON', text: `With crews routed around Sentinel-1 road blocks: peak drops ${peakNo.toLocaleString()} → ${peakPlan.toLocaleString()} (${kept.toLocaleString()} kept connected).` },
+      { h: peakH, plan: true, delay: 4500, label: '4/4 · Generator dispatch plan ON', text: `With the generator plan: peak drops ${peakNo.toLocaleString()} → ${peakPlan.toLocaleString()} (${kept.toLocaleString()} kept connected).` },
     ];
 
   const banner = document.getElementById('storyBanner');

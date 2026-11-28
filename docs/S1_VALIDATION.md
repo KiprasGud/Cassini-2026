@@ -112,6 +112,8 @@ forest-share rule matters little. The adjacency rule matters a lot. The full 3 �
   54.35992, 24.64324; 54.35741, 24.85122 (Mokyklos g.); 54.35831, 24.85161.
 
 ## 5. Sample to hand-check (20 random blocked roads, seed = config.SEED)
+
+**Status for issue #37:** the table below belongs to the earlier ~68 m export; it is not a visual validation of the current 20 m RTC data. On this checkout `data/raw/osm/forest.gpkg` and the road graph are absent, so `python -m blackout.s1_change --osm-dir data/raw/osm --no-write` reports a missing forest mask and cannot regenerate the sample. No 20 m road or patch has been classified here. Obtain the OSM inputs, regenerate the report, and inspect the 12 pre-filter roads and 10 largest drop patches against suitable imagery before recording results.
 Open each point in Copernicus Browser (https://browser.dataspace.copernicus.eu, link format
 `?zoom=15&lat=…&lng=…`). Compare Sentinel-2 L2A true colour before (≤ 21 Aug) and after (≥ 23 Aug, cloud-free)
 2026, plus the S1 VV of 21 and 27 Aug. Record the outcome (fallen trees / clear-cut / no visible change /

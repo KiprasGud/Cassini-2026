@@ -29,13 +29,16 @@ We do not state prices, margins or revenue until a buyer conversation gives us a
   says "information under preparation": no call dates yet. Fit: crisis preparedness, public information.
 - **ESA BIC Lithuania** (Vilnius, Kaunas): €50,000 per incubated start-up [F13]. Fit: downstream use of
   Copernicus + Galileo.
-- Not yet researched (TODO): Horizon Europe civil-security calls, EUSPA downstream calls, CASSINI follow-ups.
+- **Horizon Europe Cluster 3** covers disaster-resilient societies and resilient infrastructure [F17].
+- **EUSPA / Horizon Europe:** `HORIZON-2027-EUSPA-SPACE-51` includes preparedness, crisis dashboards and response [F18]. Check official call dates, eligibility and consortium requirements before applying.
+- **CASSINI:** the 2026 Challenges competition is closed [F19]; monitor for a future edition rather than treating it as an open call.
 
 ## 4. Market sizing — only what we can source
 - Lithuania: 60 municipalities [F15]; ~6,000 mobile base stations [F03]; 3 mobile network operators (`docs/handoff/WP03.md`).
 - The August storm also hit Latvia and Estonia [F16]. Finland, Poland and the other Nordic countries are
   **target markets, not yet researched** (no sourced figures).
-- **No euro market size is claimed.** TODO: source number of municipalities and base stations for LV/EE.
+- Latvia: 42 local governments after the 2025 elections [F20]. Estonia: 79 municipalities following the administrative reform [F21]; verify the current count before use.
+- **No euro market size is claimed.** Comparable, dated LV/EE base-station counts remain unverified.
 
 ## 5. Competitors and adjacent products
 
@@ -45,7 +48,7 @@ We do not state prices, margins or revenue until a buyer conversation gives us a
 | Overstory | Vegetation intelligence for utilities | Line risk | Same as above; we target civil protection, not vegetation budgets | https://overstory.com/utilities |
 | AiDash | Satellite + AI hazard-tree management for utilities | Line risk | Same as above | https://www.spacedaily.com/reports/AiDash_overhauls_utility_industrys_hazard_tree_identification_with_satellite_technology_and_AI_999.html |
 | Everbridge | Public warning (cell broadcast, location SMS) | Warning delivery | Cell broadcast needs a working mast; we predict where masts fail and plan for the satellite channel (EWSS, under development [F10]) | https://everbridge.com/products/public-warning/ |
-| CollectiveCrunch | Named in brief; **no source found yet** | — | — | TODO |
+| CollectiveCrunch | Vendor describes satellite-based forest storm-damage detection | Post-event forest damage | We also model mobile coverage and dispatch | https://www.collectivecrunch.com/ |
 
 ## 6. Risks
 - **Data access:** operator mast/battery data and ESO feeders are not public; the model needs them (pilot ask).

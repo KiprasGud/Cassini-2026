@@ -6,16 +6,10 @@ import { map, buildLayers, addLegend, renderLegend } from './map.js';
 import { renderTimelineChart } from './chart.js';
 import { renderDispatch, renderCrewStat } from './dispatch.js';
 import { renderNodesLayer, renderSpaceChips, toggleLiveNodes } from './nodes.js';
-<<<<<<< HEAD
 import { startStory, stopStory, stopPlay, togglePlay } from './story.js';
 import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox } from './panels.js';
 import { readHash, writeHash } from './urlstate.js';
 import { wirePopupActions } from './popup.js';
-=======
-import { startStory, stopStory, togglePlay } from './story.js';
-import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox } from './panels.js';
-import { readHash, writeHash } from './urlstate.js';
->>>>>>> 32b7411 (WP09: shareable view state in the URL hash (#63))
 
 function applyLang() {
   const { D } = state;
@@ -34,6 +28,13 @@ function applyLang() {
   document.getElementById('play').textContent = state.playTimer ? tr('pauseBtn') : tr('playBtn');
   document.getElementById('villageSearch').placeholder = tr('searchPlaceholder');
   document.getElementById('langBtn').textContent = state.lang === 'en' ? 'LT' : 'EN';
+  document.querySelector('.skip-link').textContent = tr('skipMap');
+  for (const [id, key] of [['themeBtn','themeLabel'], ['map','mapLabel'], ['slider','sliderLabel'], ['stepBack','stepBackLabel'], ['stepFwd','stepFwdLabel'], ['speedBtn','speedLabel']]) document.getElementById(id).setAttribute('aria-label', tr(key));
+  document.querySelector('#timelineTable caption').textContent = tr('chartCaption');
+  const headers = document.querySelectorAll('#timelineTable th');
+  [tr('chartHour'), tr('chartNoPlan'), tr('chartPlan')].forEach((label, i) => { headers[i].textContent = label; });
+  document.querySelectorAll('#keyMoments button').forEach((button) => { button.textContent = `${tr(button.dataset.label)} · T+${button.dataset.hour}`; });
+  document.querySelectorAll('#timelineMarks option').forEach((option) => { option.label = tr(option.dataset.label); });
   document.querySelector('#bottomnav [data-nav="map"]').textContent = tr('navMap');
   [['villages', 'tabVillages'], ['crews', 'tabCrews'], ['data', 'tabData']].forEach(([k, kk]) => {
     document.querySelector(`#bottomnav [data-nav="${k}"]`).textContent = tr(kk);
@@ -80,12 +81,12 @@ function wireControls() {
   const peak = people.length ? people.indexOf(Math.max(...people)) : 0;
   const first = state.D.villages.features.reduce((best, f) => { const i = (f.properties.p_series || []).findIndex((p) => p > .5); return i < 0 ? best : Math.min(best, i); }, Infinity);
   const batteries = state.D.masts.features.map((f) => Number(f.properties.battery_h)).filter((n) => Number.isFinite(n) && n >= 0);
-  for (const [label, hour] of [['Onset', 0], ['First silent', first], ['Peak', peak], ['Battery', batteries.length ? Math.round(Math.min(...batteries)) : Infinity]]) {
+  for (const [label, hour] of [['kmOnset', 0], ['kmFirst', first], ['kmPeak', peak], ['kmBattery', batteries.length ? Math.round(Math.min(...batteries)) : Infinity]]) {
     if (!Number.isFinite(hour) || hour > maxHour()) continue;
-    const button = document.createElement('button'); button.type = 'button'; button.className = 'km-btn'; button.textContent = `${label} · T+${hour}`;
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'km-btn'; button.dataset.label = label; button.dataset.hour = hour; button.textContent = `${tr(label)} · T+${hour}`;
     button.addEventListener('click', () => { stopStory(); stopPlay(); setT(hour); });
     document.getElementById('keyMoments').appendChild(button);
-    const option = document.createElement('option'); option.value = hour; option.label = label; document.getElementById('timelineMarks').appendChild(option);
+    const option = document.createElement('option'); option.value = hour; option.dataset.label = label; option.label = tr(label); document.getElementById('timelineMarks').appendChild(option);
   }
   document.getElementById('planOff').addEventListener('click', () => setPlan(false));
   document.getElementById('planOn').addEventListener('click', () => setPlan(true));
@@ -205,18 +206,6 @@ async function init() {
   renderPlanBox(m);
   wireControls();
   wirePopupActions();
-
-  // restore a shared view from the URL hash (#63)
-  const view = readHash();
-  if (view.lang) state.lang = view.lang;
-  const chk = document.getElementById('planToggle');
-  if (view.plan !== undefined && !chk.disabled) {
-    chk.checked = view.plan;
-    state.usePlan = view.plan;
-  }
-  if (view.tab) showTab(view.tab);
-  const village = view.village && D.villages.features.some((f) => f.properties.village_id === view.village) ? view.village : null;
-  if (village) state.selectedVillageId = village;
 
   // restore a shared view from the URL hash (#63)
   const view = readHash();
