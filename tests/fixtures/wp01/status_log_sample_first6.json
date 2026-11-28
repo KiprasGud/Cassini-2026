@@ -1,0 +1,685 @@
+[
+ {
+  "metadata": {
+   "GST_subframe": [
+    1372,
+    480090
+   ],
+   "input_module": "SBF",
+   "OSNMAlib_status": "WARM_START"
+  },
+  "OSNMA_status": {
+   "nma_status": {
+    "nmas": null,
+    "cid": null,
+    "cpks": null
+   },
+   "tesla_chain_in_force": null,
+   "public_key_in_force": null
+  },
+  "authenticated_nav_data": {
+   "ADKD0": {},
+   "ADKD4": {},
+   "ADKD12": {}
+  }
+ },
+ {
+  "metadata": {
+   "GST_subframe": [
+    1372,
+    480120
+   ],
+   "input_module": "SBF",
+   "OSNMAlib_status": "WARM_START"
+  },
+  "OSNMA_status": {
+   "nma_status": {
+    "nmas": null,
+    "cid": null,
+    "cpks": null
+   },
+   "tesla_chain_in_force": null,
+   "public_key_in_force": null
+  },
+  "authenticated_nav_data": {
+   "ADKD0": {},
+   "ADKD4": {},
+   "ADKD12": {}
+  }
+ },
+ {
+  "metadata": {
+   "GST_subframe": [
+    1372,
+    480150
+   ],
+   "input_module": "SBF",
+   "OSNMAlib_status": "WARM_START"
+  },
+  "OSNMA_status": {
+   "nma_status": {
+    "nmas": null,
+    "cid": null,
+    "cpks": null
+   },
+   "tesla_chain_in_force": null,
+   "public_key_in_force": null
+  },
+  "authenticated_nav_data": {
+   "ADKD0": {},
+   "ADKD4": {},
+   "ADKD12": {}
+  }
+ },
+ {
+  "metadata": {
+   "GST_subframe": [
+    1372,
+    480180
+   ],
+   "input_module": "SBF",
+   "OSNMAlib_status": "STARTED"
+  },
+  "OSNMA_status": {
+   "nma_status": {
+    "nmas": "OPERATIONAL",
+    "cid": 0,
+    "cpks": "NOMINAL"
+   },
+   "tesla_chain_in_force": {
+    "pkid": 2,
+    "cidkr": 0,
+    "hf": "SHA_256",
+    "mf": "HMAC_SHA_256",
+    "ks": 128,
+    "ts": 40,
+    "maclt": 34,
+    "maclt_sequence": [
+     [
+      "00S",
+      "FLX",
+      "04S",
+      "FLX",
+      "12S",
+      "00E"
+     ],
+     [
+      "00S",
+      "FLX",
+      "00E",
+      "12S",
+      "00E",
+      "12E"
+     ]
+    ]
+   },
+   "public_key_in_force": {
+    "npkid": 2,
+    "npkt": "ECDSA_P256",
+    "mid": 1
+   }
+  },
+  "authenticated_nav_data": {
+   "ADKD0": {
+    "19": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480150
+     ],
+     "acc_length": 80
+    },
+    "23": {
+     "iod": "0000100100",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480150
+     ],
+     "acc_length": 120
+    },
+    "29": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480150
+     ],
+     "acc_length": 80
+    },
+    "27": {
+     "iod": "0000100001",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480150
+     ],
+     "acc_length": 400
+    },
+    "4": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480150
+     ],
+     "acc_length": 80
+    },
+    "21": {
+     "iod": "0000100001",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480150
+     ],
+     "acc_length": 320
+    },
+    "30": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480150
+     ],
+     "acc_length": 80
+    },
+    "15": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480150
+     ],
+     "acc_length": 80
+    },
+    "34": {
+     "iod": "0000100000",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480150
+     ],
+     "acc_length": 240
+    }
+   },
+   "ADKD4": {},
+   "ADKD12": {}
+  }
+ },
+ {
+  "metadata": {
+   "GST_subframe": [
+    1372,
+    480210
+   ],
+   "input_module": "SBF",
+   "OSNMAlib_status": "STARTED"
+  },
+  "OSNMA_status": {
+   "nma_status": {
+    "nmas": "OPERATIONAL",
+    "cid": 0,
+    "cpks": "NOMINAL"
+   },
+   "tesla_chain_in_force": {
+    "pkid": 2,
+    "cidkr": 0,
+    "hf": "SHA_256",
+    "mf": "HMAC_SHA_256",
+    "ks": 128,
+    "ts": 40,
+    "maclt": 34,
+    "maclt_sequence": [
+     [
+      "00S",
+      "FLX",
+      "04S",
+      "FLX",
+      "12S",
+      "00E"
+     ],
+     [
+      "00S",
+      "FLX",
+      "00E",
+      "12S",
+      "00E",
+      "12E"
+     ]
+    ]
+   },
+   "public_key_in_force": {
+    "npkid": 2,
+    "npkt": "ECDSA_P256",
+    "mid": 1
+   }
+  },
+  "authenticated_nav_data": {
+   "ADKD0": {
+    "19": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 120
+    },
+    "23": {
+     "iod": "0000100100",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 200
+    },
+    "29": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 120
+    },
+    "27": {
+     "iod": "0000100001",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 600
+    },
+    "4": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 120
+    },
+    "21": {
+     "iod": "0000100001",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 480
+    },
+    "30": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 120
+    },
+    "15": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 120
+    },
+    "34": {
+     "iod": "0000100000",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 360
+    }
+   },
+   "ADKD4": {
+    "19": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    },
+    "29": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    },
+    "4": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    },
+    "30": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    },
+    "15": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    }
+   },
+   "ADKD12": {}
+  }
+ },
+ {
+  "metadata": {
+   "GST_subframe": [
+    1372,
+    480240
+   ],
+   "input_module": "SBF",
+   "OSNMAlib_status": "STARTED"
+  },
+  "OSNMA_status": {
+   "nma_status": {
+    "nmas": "OPERATIONAL",
+    "cid": 0,
+    "cpks": "NOMINAL"
+   },
+   "tesla_chain_in_force": {
+    "pkid": 2,
+    "cidkr": 0,
+    "hf": "SHA_256",
+    "mf": "HMAC_SHA_256",
+    "ks": 128,
+    "ts": 40,
+    "maclt": 34,
+    "maclt_sequence": [
+     [
+      "00S",
+      "FLX",
+      "04S",
+      "FLX",
+      "12S",
+      "00E"
+     ],
+     [
+      "00S",
+      "FLX",
+      "00E",
+      "12S",
+      "00E",
+      "12E"
+     ]
+    ]
+   },
+   "public_key_in_force": {
+    "npkid": 2,
+    "npkt": "ECDSA_P256",
+    "mid": 1
+   }
+  },
+  "authenticated_nav_data": {
+   "ADKD0": {
+    "19": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480210
+     ],
+     "acc_length": 160
+    },
+    "23": {
+     "iod": "0000100100",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480210
+     ],
+     "acc_length": 280
+    },
+    "29": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480210
+     ],
+     "acc_length": 160
+    },
+    "27": {
+     "iod": "0000100001",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480210
+     ],
+     "acc_length": 760
+    },
+    "4": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480210
+     ],
+     "acc_length": 160
+    },
+    "21": {
+     "iod": "0000100001",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480210
+     ],
+     "acc_length": 600
+    },
+    "30": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480210
+     ],
+     "acc_length": 160
+    },
+    "15": {
+     "iod": "0000100101",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480210
+     ],
+     "acc_length": 160
+    },
+    "34": {
+     "iod": "0000100000",
+     "start_gst": [
+      1372,
+      480120
+     ],
+     "last_gst": [
+      1372,
+      480210
+     ],
+     "acc_length": 480
+    }
+   },
+   "ADKD4": {
+    "19": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    },
+    "29": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    },
+    "4": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    },
+    "30": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    },
+    "15": {
+     "iod": null,
+     "start_gst": [
+      1372,
+      480180
+     ],
+     "last_gst": [
+      1372,
+      480180
+     ],
+     "acc_length": 40
+    }
+   },
+   "ADKD12": {}
+  }
+ }
+]
