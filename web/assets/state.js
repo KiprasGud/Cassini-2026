@@ -16,7 +16,7 @@ export const state = {
   villageQuery: '',
 };
 
-export const normText = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+export const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export const OP_COLOR = {
   Telia: '#7B5EA7',
