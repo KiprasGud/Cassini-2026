@@ -22,6 +22,25 @@ export function dataBase() {
   return BASE_RE.test(b) ? b : 'data/';
 }
 
+/** Return to the map dataset used by this report. Village IDs are local to each municipality. */
+export function reportMapHref(lang, villageId) {
+  const [, folder, id, , municipality] = dataBase().split('/');
+  const q = new URLSearchParams({ src: 'storm', lang });
+  if (folder === 'm') q.set('m', id);
+  if (folder === 'forecast') {
+    q.set('src', 'live');
+    q.set('run', id);
+    q.set('m', municipality);
+  }
+  if (folder === 'plans') {
+    q.set('src', 'plan');
+    q.set('op', id);
+  }
+  if (folder === 'scenarios') q.set('src', 'today');
+  if (villageId) q.set('v', villageId);
+  return 'index.html#' + q.toString();
+}
+
 /** Fetch every data file into `D` (in place) and parse list-valued properties written as JSON text. */
 export async function loadData(D, keys = Object.keys(FILES)) {
   const base = dataBase();

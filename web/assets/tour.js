@@ -147,8 +147,8 @@ function buildSteps() {
   }
   if (f.masts) {
     add({ ms: 10000, run: () => showPanel('crews'), done: () => showPanel(null),
-      en: 'Every crew is listed with its arrival time and spare time before the battery runs out. Galileo OSNMA checks that each crew\'s position is genuine; a crew that cannot be verified is not sent.',
-      lt: 'Kiekvienas ekipažas pateiktas su atvykimo laiku ir laiko atsarga iki baterijos išsikrovimo. Galileo OSNMA tikrina, ar ekipažo padėtis tikra; nepatikrintas ekipažas nesiunčiamas.' });
+      en: 'Each crew card shows its arrival time, time left on the battery, and the source of its Galileo check. A sample recording demonstrates the check.',
+      lt: 'Ekipažo kortelėje rodomas atvykimo laikas, kiek laiko dar veiks baterija, ir „Galileo“ patikros šaltinis. Pavyzdinis įrašas parodo, kaip veikia patikra.' });
   }
   add({ ms: 9000, run: () => showPanel('data'), done: () => showPanel(null),
     en: `Every data layer says what it is: ${f.prov.real} measured, ${f.prov.partial} partly measured, ${f.prov.inferred} inferred by the model and ${f.prov.sim} simulated.`,
