@@ -40,7 +40,9 @@ jobs:
           owners = {}
           for line in open("docs/PLAN.md", encoding="utf-8"):
               m = re.match(r"\|\s*(WP\d\d)\s*\|[^|]*\|([^|]*)\|", line)
-              paths = re.findall(r"`([^`]+)`", m.group(2)) if m else []
+              # "(not `x`)" in a row is an exclusion note, not an owned path
+              cell = re.sub(r"\(not [^)]*\)", "", m.group(2)) if m else ""
+              paths = re.findall(r"`([^`]+)`", cell)
               if paths:  # first table with paths is the ownership table; later tables are milestones
                   owners.setdefault(m.group(1), paths)
 
@@ -56,7 +58,9 @@ jobs:
 
           changed = [p for p in open("changed.txt").read().split() if p]
           if wp == "WP00":
-              bad = [p for p in changed if any(owns(w, p) for w in owners if w != "WP00")]
+              # an explicit WP00 entry (e.g. a hand-off file WP00 was asked to commit) wins over a wildcard
+              bad = [p for p in changed if not owns("WP00", p)
+                     and any(owns(w, p) for w in owners if w != "WP00")]
           else:
               bad = [p for p in changed if not owns(wp, p)]
           print(f"{wp}: {len(changed)} changed file(s)")
