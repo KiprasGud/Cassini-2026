@@ -30,8 +30,9 @@ A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, m
    The model is built to be cross-operator, but **all 91 masts have operator "unknown"** (OSM; OpenCelliD import
    pending). **`2,651` people in `98` villages have no mapped mast within 5 km**: their coverage is unknown and
    they are **not counted** in the figures below [`people_without_mapped_coverage`, `baseline_no_coverage_villages`].
-3. **Resilience dispatch.** Generator crews from `8` OSM fire stations are routed around `45` forest roads
-   that Sentinel-1 suggests are blocked (INFERRED, not field-validated) [`provenance.road_blockage`].
+3. **Resilience dispatch.** Generator crews from `8` OSM fire stations are routed on the OSM road graph.
+   Sentinel-1 is a **post-event update** (27 Aug image), not a forecast input. At ~70 m, Sentinel-1 shows forest damage signals (forest VV drops 17:1 over rises; about 6:1 after removing a calibration bias) but confirms no road closure inside the district; a 20 m export is the next step
+   [`provenance.road_blockage`, `docs/S1_VALIDATION.md`].
    **Galileo OSNMA:** we ran OSNMAlib on its bundled Septentrio recording from 2025-12-12 — a real Galileo
    signal, **not a crew device** — and authenticated `11` satellites from `155` subframes, first authenticated
    fix after `90 s` [`osnma`, `docs/OSNMA.md`]. In the demo this sample result is applied to every crew
@@ -50,16 +51,16 @@ A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, m
 
 **Headline (model output, INFERRED, not validated against observed outages).** Without action, the model
 expects **1,217** people without 112 at the peak, `T+14 h` after onset [`peak_people_without_112.no_plan`].
-Eight crews delivering generators to 24 masts cut that peak to **107** [`peak_people_without_112.plan`] under
+Eight crews delivering generators to 24 masts cut that peak to **155** [`peak_people_without_112.plan`] under
 realistic assumptions: generators refuelled, 20 % generator failure, crews leave at T+2 h, travel time ×1.5,
 OSNMA-failed crew not counted [`plan_assumptions`]. Across WP06's alternative assumptions the plan peak ranges
 from **1 to 1,170** [`plan_range`]; without refuelling most of the benefit is lost (`docs/VALIDATION.md`).
-The plan avoids **18,662 people-hours** without 112 in the first 36 h [`people_hours_avoided_0_36`].
+The plan avoids **17,491 people-hours** without 112 in the first 36 h [`people_hours_avoided_0_36`].
 
 ## EU Space Data and Services Used
 | Programme | Asset | Use | Status |
 |---|---|---|---|
-| Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (relative orbit 153, `config.py`) | Forest-masked VV drop > 3 dB → damage and `45` blocked forest roads | imagery REAL, blockage INFERRED |
+| Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (relative orbit 153, `config.py`) | Post-event update (27 Aug): forest-masked VV drop > 3 dB → forest damage signal; road check finds 0 closures inside the district at ~70 m | imagery REAL, road blockage INFERRED (none) |
 | Copernicus | DEM GLO-30 | Terrain exposure along lines | REAL |
 | Copernicus | GHSL population grid (2025) | Settlement population | REAL |
 | Copernicus | ERA5 / ERA5-Land, CLMS Tree Cover Density | Gusts, soil wetness, forest | loaders built, **not yet used** (wind SIMULATED) |
@@ -84,7 +85,7 @@ OSNMAlib, OpenStreetMap / `osmnx`, GeoPandas, Leaflet, Teltonika RutOS `Data to 
 - **Partial:** OSM power lines (`1,007 km`), OSM forest, OSM masts (91, operator unknown), OSNMA (real
   verification of OSNMAlib's sample recording, not a crew device).
 - **Inferred:** feeders (41 of 91 masts on a mapped grid path, rest nearest-line fallback), Sentinel-1 road
-  blockage (45 roads; the 27 Aug image is used as if known at dispatch time), calibration, dispatch effect.
+  check (0 roads blocked inside the district at ~70 m; post-event image), calibration, dispatch effect.
 - **Simulated:** uniform `28 m/s` wind, soil wetness not used, `2–12 h` batteries, C2 spoofing alert, crew
   track on the map (OSNMAlib sample status replayed on a demo route), EWSS alerts, CAMF encoding (draft) and broadcast, node telemetry.
 - **Not counted:** 2,651 people in 98 villages with no mapped mast within 5 km.

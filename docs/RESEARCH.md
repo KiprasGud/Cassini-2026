@@ -41,6 +41,7 @@ assumptions) and are model output, not observations. Checked 2026-11-28 unless n
 - "~800 of ~6,000 base stations **off the grid**" → "out of service" (the LRT wording, F03).
 - "122-bit CAMF" → first removed; reinstated after WP07's encoder was wired (commit 2554173), only in the form
   "122-bit message following the CAMF Issue 1.2 field layout, structured draft, broadcast simulated" (F11).
+- "86 segments" / "45 forest roads blocked (Sentinel-1)" → removed: WP05 validation (`docs/S1_VALIDATION.md` §4) found 40 of the 45 hits outside the district (town streets in Alytus/Druskininkai); after the area/street filter 0 roads are blocked at ~70 m (meta `provenance.road_blockage`). Sentinel-1 is described as a post-event update with a forest damage signal only.
 - "OSNMA operational since 24 Jul 2025" → kept, now sourced (F09; it is the *Initial Service* declaration).
 - "Same failure chain affects Latvia, Estonia, Finland, Poland, Sweden" → only Latvia/Estonia storm impact is sourced (F16); Finland/Poland/Sweden are stated as *target markets*, not as sourced facts.
 - CollectiveCrunch → listed without claims (no URL).
