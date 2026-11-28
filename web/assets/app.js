@@ -1,4 +1,5 @@
 /* Mobile Signal Blackout Forecaster - Web Command Center (WP09). Entry module: loads web/data, wires the UI. */
+import { areaName, stormName } from './labels.js';
 import { state, maxHour, getJson } from './state.js';
 import { status, getData, renderStatus, finishLoading, REQUIRED } from './status.js';
 import { tr, setText } from './i18n.js';
@@ -284,7 +285,8 @@ function allLtData(D) {
     // a forecast has no common T+0 across municipalities: no national series (the national box shows the counts)
     expected_people_without_112: live ? hours.map(() => 0) : n.expected_people_without_112 || hours.map(() => 0),
     ...(live ? {} : { expected_people_without_112_plan: n.expected_people_without_112_plan, peak_people_without_112: n.peak_people_without_112,
-      people_kept_connected: n.people_kept_connected, people_hours_avoided_0_36: n.people_hours_avoided_0_36 }),
+      people_kept_connected: n.people_kept_connected, people_hours_avoided_0_36: n.people_hours_avoided_0_36
+        ?? (n.municipalities || []).reduce((a, r) => a + (r.people_hours_avoided_0_36 || 0), 0) }),
     storm_start_utc: live ? String(n.issued_utc || '').replace(/Z$/, '') : n.storm_start_utc,
     ...(live ? { scenario: { kind: 'forecast', status: c.warning ? 'warning' : c.watch ? 'watch' : 'calm', issued_utc: n.issued_utc } } : {}),
   };
@@ -429,7 +431,7 @@ async function init() {
 
   const m = D.meta;
   document.getElementById('scenario').textContent =
-    `${m.area} · ${m.storm}`;
+    `${areaName(m.area)} · ${stormName(m.storm)}`;
   document.getElementById('scenario').title = `${m.simulations} Monte Carlo runs · ${m.villages} villages, ${m.masts} masts`;
   renderNationalBox(); // replaces the chip text and title when national data exists
   renderSourcePicker();

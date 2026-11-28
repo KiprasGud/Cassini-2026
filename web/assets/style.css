@@ -647,7 +647,7 @@ body.tour-lower .lower .panel.tour-focus { display: block !important; }
 #tourBtn[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
 
 /* scenario switch and forecast banner */
-.scenario-picker { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 8px 10px; font: inherit; font-weight: 600; }
+.scenario-picker, #muniPicker { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 8px 10px; font: inherit; font-weight: 600; }
 .forecast-banner { margin: 0 0 12px; padding: 10px 16px; border-radius: 12px; background: #E7EEF8; color: #1F3B66; border: 1px solid #B9CBE6; font-weight: 600; }
 :root[data-theme="dark"] .forecast-banner { background: #1d2a3d; color: #cfe0ff; border-color: #34507a; }
 body.present .forecast-banner { margin: 0 0 8px; }
@@ -760,3 +760,5 @@ body.all-lt.mode-live .timeline, body.all-lt.mode-live .chart-card, body.all-lt.
 @media (max-width: 480px) { .scenario-picker { flex: 1 1 100%; } }
 .topbar-actions { min-width: 0; max-width: 100%; }
 @media (max-width: 480px) { .scenario-picker { width: 100%; } }
+/* a long storm status (weekday, time, share of forecasts) wraps on narrow phones */
+@media (max-width: 480px) { .ops-status { max-width: 100%; box-sizing: border-box; white-space: normal; } }

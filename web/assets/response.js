@@ -2,6 +2,7 @@
    to generator power on arrival, and a map panel counts crews, generators and people protected. Plays as a replay
    ("Watch crews respond") and follows the normal hourly timeline otherwise. Only shows what the dispatch plan says;
    positions between depot and mast are interpolated at constant speed along the road route. */
+import { fmtN } from './labels.js';
 import { state } from './state.js';
 import { tr } from './i18n.js';
 import { h } from './dom.js';
@@ -161,7 +162,7 @@ function buildEvents() {
   ev.push({ t: start, kind: 'go', text: tr('rsLeave').replaceAll('{n}', R.crews.length).replaceAll('{s}', stations) });
   R.held.forEach((c) => ev.push({ t: start, kind: 'held', text: tr('rsHeld').replaceAll('{c}', c.crew) }));
   legs.forEach((l) => ev.push({ t: l.p.arrive_h, kind: l.p.on_time ? 'ok' : 'late', leg: l,
-    text: tr(l.p.on_time ? 'rsArrive' : 'rsArriveLate').replaceAll('{c}', l.p.crew).replaceAll('{m}', l.p.mast_id).replaceAll('{p}', Math.round(l.p.people_value || 0).toLocaleString())
+    text: tr(l.p.on_time ? 'rsArrive' : 'rsArriveLate').replaceAll('{c}', l.p.crew).replaceAll('{m}', l.p.mast_id).replaceAll('{p}', fmtN(Math.round(l.p.people_value || 0)))
       .replaceAll('{b}', Math.abs(l.p.deadline_h - l.p.arrive_h).toFixed(1)) }));
   const fmt1 = (v) => Number(v).toLocaleString(state.lang === 'lt' ? 'lt-LT' : 'en-GB', { maximumFractionDigits: 1 });
   legs.filter((l) => Number(l.p.avoided_blocks) > 0).forEach((l) => ev.push({ t: l.p.depart_h + 0.02, kind: 'detour', leg: l,
@@ -340,7 +341,7 @@ function renderHud(tf) {
   const seen = R.events.filter((e) => e.t <= tf + 1e-6).slice(-3).reverse();
   if (seen.length) kids.push(h('ol', { className: 'rs-feed', 'aria-live': R.raf ? 'off' : 'polite' }, ...seen.map((e, i) => h('li', { className: `rs-ev ${e.kind}${i === 0 ? ' new' : ''}` }, h('time', {}, clock(e.t)), h('span', {}, e.text)))));
   const final = arrived.length === R.legs.length && state.D.meta && state.D.meta.people_kept_connected != null;
-  if (final) kids.push(h('p', { className: 'rs-note' }, tr('rsModel').replaceAll('{k}', Number(state.D.meta.people_kept_connected).toLocaleString())));
+  if (final) kids.push(h('p', { className: 'rs-note' }, tr('rsModel').replaceAll('{k}', fmtN(state.D.meta.people_kept_connected))));
   R.hudBody.replaceChildren(...kids);
 }
 

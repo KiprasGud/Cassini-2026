@@ -1,5 +1,6 @@
 /* National view (PLAN_V2 A7): municipality choropleth, municipality picker, Lithuania-wide fire stations and
    totals. Optional: the page works unchanged when web/data/national.json is absent (district mode). */
+import { areaName, stormName } from './labels.js';
 import { state, ramp } from './state.js';
 import { tr } from './i18n.js';
 import { h, onSelectCommit } from './dom.js';
@@ -331,5 +332,5 @@ export function renderNationalBox() {
     + `${tr('natPeak')} ${num(peak.no_plan)} (${tr('planOn')}: ${num(peak.plan)}) · `
     + `${tr('natMastShare')} ${num((n.peak_mast_share || 0) * 100, 1)} %`;
   const detail = state.mode === 'storm' && !state.allLt && (state.muni || DETAIL_SLUG) === DETAIL_SLUG;
-  el.textContent = `${state.allLt ? tr('allLt') : state.D.meta.area} · ${state.D.meta.storm}${detail ? ` · ${tr('natDetail')}` : ''}`;
+  el.textContent = `${state.allLt ? tr('allLt') : areaName(state.D.meta.area)} · ${stormName(state.D.meta.storm)}${detail ? ` · ${tr('natDetail')}` : ''}`;
 }
