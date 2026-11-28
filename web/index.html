@@ -33,12 +33,14 @@
     <button id="liveNodesBtn" type="button" title="Poll http://127.0.0.1:8080/nodes">Live nodes</button>
     <a id="reportBtn" class="btn-link" href="report.html" target="_blank" rel="noopener">Printable report</a>
   </div>
+  <div id="spaceChips" class="chip-strip" aria-label="Space data status"></div>
 
   <div class="clock">
     <button id="play" type="button" aria-label="Play or pause timeline">▶</button>
     <b id="tlabel">T+0 h</b>
     <input id="slider" type="range" min="0" max="36" value="0" step="1" aria-label="Forecast hour">
   </div>
+  <div class="sub kbd-hint">Keys: <code>Space</code> play · <code>←/→</code> step · <code>P</code> plan · <code>S</code> story</div>
 
   <div class="chart-box">
     <div id="chartLegend" class="chart-legend"></div>
@@ -46,7 +48,7 @@
   </div>
 
   <div class="stats">
-    <div class="stat"><div class="v" id="sPeople">–</div><div class="l" id="lblPeople">people expected without 112</div></div>
+    <div class="stat" id="sPeopleCard"><div class="v" id="sPeople">–</div><div class="l" id="lblPeople">people expected without 112</div></div>
     <div class="stat"><div class="v" id="sVill">–</div><div class="l" id="lblVill">villages &gt;50% likely silent</div></div>
     <div class="stat"><div class="v" id="sMasts">–</div><div class="l" id="lblMasts">masts expected off air</div></div>
     <div class="stat"><div class="v" id="sCrews">–</div><div class="l" id="lblCrews">crew jobs on time</div></div>
@@ -59,6 +61,7 @@
   <div class="stat" id="planBox" style="display:none;margin-top:8px"></div>
 
   <h2 id="hRank">Villages going silent first</h2>
+  <input id="villageSearch" class="search-input" type="search" placeholder="Filter villages (e.g. Merkine, Marcinkonys)…" aria-label="Search villages">
   <table id="rank">
     <thead>
       <tr>

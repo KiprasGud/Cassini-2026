@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>112 Blackout Forecaster — Summary Report</title>
+<style>
+  :root { --text:#111827; --muted:#4b5563; --line:#d1d5db; --bg:#ffffff; --card:#f9fafb; }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:960px; padding:24px; background:var(--bg); color:var(--text);
+         font:13.5px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #111827; padding-bottom:10px; }
+  h1 { font-size:21px; margin:0 0 2px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:18px 0 6px; }
+  .sub { color:var(--muted); font-size:12px; }
+  .actions { display:flex; gap:8px; }
+  button, a.btn { background:#111827; color:#fff; border:0; border-radius:6px; padding:7px 12px; font-size:12.5px; cursor:pointer; text-decoration:none; }
+  a.btn.sec { background:#e5e7eb; color:#111827; }
+  .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:10px; }
+  .kpi .v { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .kpi .l { font-size:11.5px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:4px; }
+  th, td { padding:5px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:var(--card); color:var(--muted); font-weight:600; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .badge { display:inline-block; font-size:10px; padding:1px 6px; border-radius:9px; font-weight:700; }
+  .REAL { background:#dcfce7; color:#166534; }
+  .PARTIAL { background:#fef3c7; color:#92400e; }
+  .INFERRED { background:#dbeafe; color:#1e40af; }
+  .SIMULATED { background:#fee2e2; color:#991b1b; }
+  @media print {
+    .actions { display:none; }
+    body { padding:8mm; max-width:none; }
+    h2 { break-after:avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>112 Blackout Forecaster — Operational Summary</h1>
+    <div id="metaSub" class="sub">Loading scenario…</div>
+  </div>
+  <div class="actions">
+    <a class="btn sec" href="index.html">Back to Map</a>
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<div class="grid2">
+  <section>
+    <h2>Top-10 Priority Villages</h2>
+    <table id="villTable">
+      <thead><tr><th>Village</th><th class="num">Pop.</th><th class="num">Silent in</th><th class="num">P(24h)</th><th class="num">Priority</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Dispatch Schedule (Generators)</h2>
+    <table id="routeTable">
+      <thead><tr><th>Crew</th><th>Mast</th><th class="num">Arrive</th><th class="num">Deadline</th><th>OSNMA</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</div>
+
+<section id="nodesSection" style="display:none">
+  <h2>Village Resilience Nodes</h2>
+  <table id="nodesTable">
+    <thead><tr><th>Node</th><th>Village</th><th>Mains</th><th class="num">Battery</th><th>Timestamp</th><th>Tag</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Data Provenance &amp; Honesty Ledger</h2>
+  <table id="provTable">
+    <thead><tr><th>Layer</th><th>Status</th><th>Source &amp; Detail</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<script>
+const get = async (f) => { try { const r = await fetch('data/' + f, { cache: 'no-store' }); return r.ok ? r.json() : null; } catch { return null; } };
+(async () => {
+  const [meta, villages, routes, nodes] = await Promise.all([
+    get('meta.json'), get('villages.geojson'), get('routes.geojson'), get('nodes.json'),
+  ]);
+  if (!meta) { document.getElementById('metaSub').textContent = 'No data/meta.json found.'; return; }
+  document.getElementById('metaSub').textContent =
+    `${meta.area} · ${meta.storm} · ${meta.simulations} runs · Generated ${String(meta.generated_utc || '').slice(0, 19).replace('T', ' ')} UTC`;
+
+  const peakNo = meta.peak_people_without_112 ? meta.peak_people_without_112.no_plan : Math.max(...(meta.expected_people_without_112 || [0]));
+  const peakPlan = meta.peak_people_without_112 ? meta.peak_people_without_112.plan : '–';
+  document.getElementById('kpis').innerHTML = [
+    [peakNo.toLocaleString(), 'Peak people without 112 (no plan)'],
+    [typeof peakPlan === 'number' ? peakPlan.toLocaleString() : peakPlan, 'Peak without 112 (with plan, INFERRED)'],
+    [(meta.people_kept_connected ?? 0).toLocaleString(), 'People kept connected (model)'],
+    [`${meta.villages} / ${meta.masts}`, 'Villages / masts modelled'],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  if (villages && villages.features) {
+    const top10 = villages.features.map((f) => f.properties).sort((a, b) => b.priority - a.priority).slice(0, 10);
+    document.querySelector('#villTable tbody').innerHTML = top10.map((p) => (
+      `<tr><td>${p.name}</td><td class="num">${p.population}</td>`
+      + `<td class="num">${p.median_silent_start_h == null ? '–' : p.median_silent_start_h.toFixed(1) + ' h'}</td>`
+      + `<td class="num">${(p.p_silent_24h * 100).toFixed(0)}%</td><td class="num">${p.priority}</td></tr>`
+    )).join('');
+  }
+
+  if (routes && routes.features) {
+    document.querySelector('#routeTable tbody').innerHTML = routes.features.map((f) => f.properties).slice(0, 12).map((r) => (
+      `<tr><td>${r.crew}</td><td>${r.mast_id}</td><td class="num">T+${r.arrive_h}</td>`
+      + `<td class="num">T+${r.deadline_h} ${r.on_time ? '✔' : '✖'}</td><td>${r.osnma}</td></tr>`
+    )).join('');
+  }
+
+  if (Array.isArray(nodes) && nodes.length) {
+    document.getElementById('nodesSection').style.display = 'block';
+    document.querySelector('#nodesTable tbody').innerHTML = nodes.map((n) => (
+      `<tr><td>${n.node_id}</td><td>${n.village_name || n.village_id || '–'}</td>`
+      + `<td>${n.mains ? 'ON' : 'OFF'}</td><td class="num">${n.battery_pct}%</td><td>${n.ts_utc}</td>`
+      + `<td><span class="badge ${n.simulated ? 'SIMULATED' : 'REAL'}">${n.simulated ? 'SIMULATED' : 'REAL'}</span></td></tr>`
+    )).join('');
+  }
+
+  document.querySelector('#provTable tbody').innerHTML = Object.entries(meta.provenance || {}).map(([k, v]) => (
+    `<tr><td>${k}</td><td><span class="badge ${v.status}">${v.status}</span></td>`
+    + `<td>${v.source}${v.detail ? ' — ' + v.detail : ''}</td></tr>`
+  )).join('');
+})();
+</script>
+</body>
+</html>
