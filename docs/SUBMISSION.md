@@ -19,10 +19,11 @@ which villages will lose 112 next, or where a generator saves the most people.**
 A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, municipalities), the regulator
 (RRT) and operators, demonstrated on Varėna district:
 1. **Grid failure forecast.** `1,242` ~1 km power-line segments [`line_segments`] are scored from
-   forest-corridor exposure, terrain (Copernicus DEM) and storm timing. Storm onset is **real**: LHMT station
-   observations put it at 22 Aug 10:00 UTC at Varėna AMS (max station gust 18.3 m/s) [`provenance.storm_onset`].
-   The model wind field is **interpolated from the four LHMT stations that reported gusts** (18–24 m/s across the district, PARTIAL) and soil wetness is **not used**; ERA5 /
-   ERA5-Land loaders are built, download pending [`provenance.wind`, `provenance.soil`].
+   forest-corridor exposure, terrain (Copernicus DEM) and storm timing. Storm wind and soil are **real**
+   Copernicus ERA5 hourly 10 m gusts (23.4–24.5 m/s per segment) and ERA5-Land soil moisture, 0.25° grid,
+   retrieved through the public Open-Meteo archive API [`provenance.wind`, `provenance.soil`]. Storm onset
+   22 Aug 09:00 UTC, the first hour the district-max ERA5 gust reached 20 m/s [`provenance.storm_onset`];
+   LHMT's Varėna station confirms the timing (15 m/s at 10:00 UTC).
 2. **Time-to-silence for every village.** `300` Monte Carlo runs [`simulations`] simulate mast battery
    countdowns for `91` mobile masts [`masts`; 35 non-mobile, broadcast or foreign OSM towers removed] and `324`
    settlements (`19,824` people) [`villages`, `people_in_area_model`]. Because a phone can place an emergency
@@ -50,12 +51,12 @@ A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, m
    Lithuanian text cannot be encoded, only CAMF instruction codes.
 
 **Headline (model output, INFERRED, not validated against observed outages).** Without action, the model
-expects **1,006** people without 112 at the peak, `T+14 h` after onset [`peak_people_without_112.no_plan`].
-Eight crews delivering generators to 24 masts cut that peak to **71** [`peak_people_without_112.plan`] under
+expects **1,089** people without 112 at the peak, `T+16 h` after onset [`peak_people_without_112.no_plan`].
+Eight crews delivering generators to 24 masts cut that peak to **88** [`peak_people_without_112.plan`] under
 realistic assumptions: generators refuelled, 20 % generator failure, crews leave at T+2 h, travel time ×1.5,
 OSNMA-failed crew not counted [`plan_assumptions`]. Across WP06's alternative assumptions the plan peak ranges
-from **0 to 944** [`plan_range`]; without refuelling most of the benefit is lost (`docs/VALIDATION.md`).
-The plan avoids **15,412 people-hours** without 112 in the first 36 h [`people_hours_avoided_0_36`].
+from **0 to 1,000** [`plan_range`]; without refuelling most of the benefit is lost (`docs/VALIDATION.md`).
+The plan avoids **16,505 people-hours** without 112 in the first 36 h [`people_hours_avoided_0_36`].
 
 ## EU Space Data and Services Used
 | Programme | Asset | Use | Status |
@@ -81,12 +82,12 @@ OSNMAlib, OpenStreetMap / `osmnx`, GeoPandas, Leaflet, Teltonika RutOS `Data to 
 
 ## What Is Real and What Is Simulated (from `meta.json.provenance`)
 - **Real:** Sentinel-1 imagery, Copernicus DEM, GHSL population, OSM study area, facilities and fire-station
-  depots, storm onset from LHMT stations.
+  depots, Copernicus ERA5 wind and storm onset, ERA5-Land soil moisture.
 - **Partial:** OSM power lines (`1,007 km`), OSM forest, OSM masts (91, operator unknown), OSNMA (real
   verification of OSNMAlib's sample recording, not a crew device).
 - **Inferred:** feeders (41 of 91 masts on a mapped grid path, rest nearest-line fallback), Sentinel-1 road
   check (0 roads blocked inside the district at ~70 m; post-event image), calibration, dispatch effect.
-- **Simulated:** soil wetness not used, `2–12 h` batteries, C2 spoofing alert, crew
+- **Simulated:** `2–12 h` batteries, C2 spoofing alert, crew
   track on the map (OSNMAlib sample status replayed on a demo route), EWSS alerts, CAMF encoding (draft) and broadcast, node telemetry.
 - **Not counted:** 2,651 people in 98 villages with no mapped mast within 5 km.
 - **Data security:** the demo uses only public OSM data; in the pilot, operator and ESO asset data stays
