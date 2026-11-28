@@ -313,10 +313,18 @@ function applyWx(wx) {
   renderWeather();
 }
 
-async function loadWx(ensemble, progress = () => {}) {
+let pendingWeather;
+function loadWx() {
+  if (!pendingWeather) pendingWeather = fetchWeather().finally(() => { pendingWeather = null; });
+  return pendingWeather;
+}
+
+async function fetchWeather() {
   const fc = state.D.municipalities || await getJson('data/municipalities.geojson');
   if (!fc || !fc.features) throw new Error('municipalities.geojson missing');
-  const wx = await forecastNow(fc, { ensemble, onProgress: progress });
+  const wx = await forecastNow(fc, { onProgress: (phase) => {
+    if (wxBusy) wxMsg(tr(phase === 'ensemble' ? 'fcNowEnsemble' : 'fcNowFetching'));
+  } });
   storeWx(wx);
   applyWx(wx);
   return wx;
@@ -330,7 +338,7 @@ async function forecastNowClick() {
   btn.disabled = true;
   try {
     wxMsg(tr('fcNowFetching'));
-    const wx = await loadWx(true, (k) => wxMsg(tr(k === 'ensemble' ? 'fcNowEnsemble' : 'fcNowFetching')));
+    const wx = await loadWx();
     const c = wx.status_counts;
     wxMsg(tr('fcNowDone').replace('{t}', clockNow()).replace('{w}', c.warning).replace('{a}', c.watch).replace('{c}', c.calm));
     if (state.server) {
@@ -357,7 +365,7 @@ async function autoWx() {
   if (fresh || state.mode === 'plan') return;
   state.wxLoading = true;
   renderWeather();
-  try { await loadWx(true); } catch { /* offline: the weather card says there is no data yet */ }
+  try { await loadWx(); } catch { /* offline: the weather card says there is no data yet */ }
   state.wxLoading = false;
   renderWeather();
 }

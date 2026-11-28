@@ -6,6 +6,7 @@ import { tr } from './i18n.js';
 import { h } from './dom.js';
 import { clock, hoursFromNow } from './clock.js';
 import { isForecast } from './source.js';
+import { crewAuth } from './crew-auth.js';
 
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v).toLocaleString(state.lang === 'lt' ? 'lt-LT' : 'en-GB', { maximumFractionDigits: d }) : '–');
 const ids = (s) => String(s || '').split(',').filter(Boolean);
@@ -76,12 +77,12 @@ export function renderOrders() {
       .replace('{k}', num((state.D.meta || {}).people_kept_connected));
   }
   el.replaceChildren(...crews.map((c) => {
-    const bad = String(c.osnma || '').startsWith('FAILED');
+    const auth = crewAuth(c.osnma);
     return h('article', { className: 'ord-card' },
       h('header', { className: 'ord-head' },
         h('b', {}, c.crew), h('span', { className: 'sub' }, ` · ${c.depot}`),
         leaveChip(c.jobs[0].depart_h),
-        h('span', { className: `badge ${bad ? 'SIMULATED' : 'REAL'}`, title: c.osnma || '' }, bad ? tr('unverified') : tr('verified'))),
+        h('span', { className: `badge ${auth.badge}`, title: c.osnma || '' }, auth.label)),
       h('ol', { className: 'ord-jobs' }, ...c.jobs.map(jobRow)),
       c.return_h != null ? h('div', { className: 'sub ord-return' }, `${tr('ordReturn')} ${clock(c.return_h)}`) : null);
   }));

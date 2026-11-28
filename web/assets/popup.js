@@ -5,6 +5,7 @@ import { state, pick } from './state.js';
 import { tr } from './i18n.js';
 import { showAlert, showTab, zoomTo } from './panels.js';
 import { clock } from './clock.js';
+import { crewAuth } from './crew-auth.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -43,7 +44,6 @@ export function popupHtml(c) {
 
 const placeName = (place) => tr('place_' + place) === 'place_' + place ? place : tr('place_' + place);
 export const depotName = (name) => (!name || name === 'fire_station') ? tr('lgDepot') : name;
-const osnmaOk = (s) => !String(s || '').startsWith('FAILED');
 
 export function villagePopup(p) {
   const now = pick(p, 'p_series')[state.t] || 0;
@@ -106,7 +106,7 @@ export function depotPopup(props) {
 }
 
 export function crewPopup(p) {
-  const ok = osnmaOk(p.osnma);
+  const auth = crewAuth(p.osnma);
   return popupHtml({
     kind: `${tr('cCrew')} · ${tr('popJob')} ${num(p.seq)}`,
     title: `${p.crew} → ${p.mast_id}`,
@@ -116,7 +116,7 @@ export function crewPopup(p) {
       [tr('popDepot'), esc(depotName(p.depot))],
       [tr('popBatteryUntil'), atHour(p.deadline_h)],
       [tr('popStatus'), p.on_time ? `${tr('onTime')} ✔` : `${tr('late')} ✖`],
-      [tr('popLocation'), `<span title="${esc(p.osnma)}">${ok ? tr('popVerified') : tr('popUnverified')}</span>`],
+      ['Galileo OSNMA', `<span title="${esc(p.osnma)}">${esc(auth.label)}</span>`],
     ],
     action: { label: tr('popShowCrews'), name: 'crews' },
   });

@@ -42,6 +42,15 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   let ready = false;
   for (let i = 0; i < 100; i++) { await delay(100); try { ready = await evaluate("document.querySelectorAll('#rank .v-row').length > 0"); if (ready) break; } catch {} }
   assert.ok(ready, 'application failed to load');
+  const authCases = await evaluate(`(async () => {
+    const { crewAuth } = await import('/assets/crew-auth.js');
+    return [
+      ['AUTHENTICATED', 'REAL'], ['AUTHENTICATED (OSNMAlib sample recording, not crew device)', 'PARTIAL'],
+      ['AUTHENTICATED (simulated)', 'SIMULATED'], ['FAILED - simulated spoofing (demo scenario)', 'REAL'],
+      ['NOT AUTHENTICATED', 'PARTIAL'], [null, 'REAL']
+    ].map(([raw, source]) => { const a = crewAuth(raw, source); return [a.verified, a.badge]; });
+  })()`);
+  assert.deepEqual(authCases, [[true, 'REAL'], [false, 'PARTIAL'], [false, 'SIMULATED'], [false, 'SIMULATED'], [false, 'PARTIAL'], [false, 'UNKNOWN']]);
   const intervalFixture = { peak_no_plan:{p10:1,p50:2,p90:3}, peak_plan:{p10:0,p50:1,p90:2}, people_hours_avoided_0_36:{p10:0,p50:1,p90:2}, people_kept_connected:{p10:0,p50:1,p90:2} };
   await evaluate(`(async () => { const {state} = await import('/assets/state.js'); const {renderPlanBox} = await import('/assets/panels.js'); state.D.meta.headline_intervals = ${JSON.stringify(intervalFixture)}; renderPlanBox(state.D.meta); })()`);
   assert.ok((await evaluate("document.querySelector('#planBox').textContent")).includes('1 / 2 / 3'));
@@ -55,12 +64,15 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     assert.equal(title, `${label}: ${meta.provenance[key].status}`);
   }
   assert.deepEqual(await evaluate("[+document.querySelector('#slider').value,document.querySelector('#planToggle').checked]"), [14, true]);
+  await evaluate("window.qaRow = document.querySelector('#timelineTable tbody tr'); window.qaCurve = document.querySelector('#timelineSvg polyline'); window.qaX = document.querySelector('#timelineSvg circle').getAttribute('cx')");
   await evaluate("document.querySelector('#stepFwd').click()");
+  assert.ok(await evaluate("window.qaRow === document.querySelector('#timelineTable tbody tr') && window.qaCurve === document.querySelector('#timelineSvg polyline') && window.qaX !== document.querySelector('#timelineSvg circle').getAttribute('cx')"), 'moving the cursor preserves the table and curves');
   assert.equal(await evaluate("+document.querySelector('#slider').value"), 15);
   assert.ok((await evaluate('location.hash')).includes('t=15'));
   await evaluate("document.querySelector('#speedBtn').click()");
   assert.equal(await evaluate("document.querySelector('#speedBtn').textContent"), '2×');
   await evaluate("document.querySelector('#planOff').click()");
+  assert.equal(await evaluate("document.querySelector('#timelineSvg circle').getAttribute('fill')"), 'var(--bad)');
   assert.equal(await evaluate("document.querySelector('#planToggle').checked"), false);
   await evaluate("document.querySelector('#planOn').click()");
   assert.equal(await evaluate("document.querySelector('#planToggle').checked"), true);
@@ -263,6 +275,20 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   assert.equal(await evaluate("document.getElementById('briefing').hidden"), false);
   assert.equal(await evaluate("document.getElementById('districtView').hidden"), true);
   assert.ok((await evaluate("document.getElementById('bfHeadline').textContent")).includes(exp.name));
+  const municipalBase = 'data/m/akmenes-r/';
+  const reportArea = await evaluate(`fetch('${municipalBase}meta.json').then(r => r.json()).then(m => m.area)`);
+  await evaluate(`location.hash = new URLSearchParams({ base: '${municipalBase}', lang: 'en' }).toString()`);
+  let areaChanged = false;
+  for (let i = 0; i < 100; i++) {
+    await delay(100);
+    try { areaChanged = await evaluate(`document.querySelector('#metaSub').textContent.includes(${JSON.stringify(reportArea)})`); } catch {}
+    if (areaChanged) break;
+  }
+  assert.ok(areaChanged, 'changing report area reloads its data');
+  await evaluate("document.querySelector('#langBtn').click()");
+  const back = new URL(await evaluate("document.querySelector('#backBtn').href"));
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(back.hash.slice(1))), { src: 'storm', lang: 'lt', m: 'akmenes-r' });
+  assert.ok(await evaluate("location.hash.includes('lang=lt')"), 'language survives a report reload');
   assert.deepEqual(errors, [], `page errors: ${errors}`);
   console.log(`UI checks passed; screenshots: ${output}`);
   socket.close();

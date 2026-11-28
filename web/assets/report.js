@@ -1,10 +1,11 @@
 /* Printable A4 storm summary (web/report.html) sharing state, data loader, i18n, and timeline chart. */
 import { state, ramp } from './state.js';
-import { loadData } from './data.js';
+import { dataBase, loadData, reportMapHref } from './data.js';
 import { renderTimelineChart } from './chart.js';
 import { h } from './dom.js';
 import { compareVillages } from './export.js';
 import { dataCredits } from './credits.js';
+import { crewAuth } from './crew-auth.js';
 
 /** Village id from #v=… (set by the map's "printable briefing" link). */
 let briefId = null;
@@ -111,7 +112,7 @@ const STR = {
 
 const t = (k) => (STR[state.lang] || STR.en)[k] || STR.en[k] || k;
 const badge = (v) => { const status = ['REAL','PARTIAL','INFERRED','SIMULATED'].includes(v.status) ? v.status : 'SIMULATED'; return h('span', { className:`badge ${status}` }, cap(status)); };
-const hourLabel = (x) => (x == null ? '–' : `T+${Math.round(x)} ${t('bfHours')}`);
+const hourLabel = (x) => (x == null ? '–' : `T+${Number(x).toLocaleString(state.lang, { maximumFractionDigits: 1 })} ${t('bfHours')}`);
 const pct = (x) => `${Math.round((Number(x) || 0) * 100)}%`;
 const cap = (s) => String(s).charAt(0) + String(s).slice(1).toLowerCase();
 
@@ -227,15 +228,15 @@ function render() {
   renderTimelineChart();
   renderMapSnapshot();
 
-  const top10 = vs.slice().sort((a, b) => b.priority - a.priority || b.population - a.population).slice(0, 10);
+  const top10 = vs.slice().sort(compareVillages).slice(0, 10);
   document.getElementById('villList').replaceChildren(...top10.map((p, i) => {
     const bar = h('span', { className:'bar' }); bar.style.background = ramp(p.p_silent_24h);
-    return h('div', { className:'v-row' }, h('span', { className:'rank' }, String(i + 1)), bar, h('span', { className:'v-main' }, h('b', {}, String(p.name || '')), h('span', { className:'sub' }, `${p.population.toLocaleString()} ${t('people')}`)), h('span', { className:'v-when' }, h('b', {}, p.median_silent_start_h == null ? '–' : `T+${Math.round(p.median_silent_start_h)} h`), h('span', { className:'sub' }, `${(p.p_silent_24h * 100).toFixed(0)}%`)));
+    return h('div', { className:'v-row' }, h('span', { className:'rank' }, String(i + 1)), bar, h('span', { className:'v-main' }, h('b', {}, String(p.name || '')), h('span', { className:'sub' }, `${p.population.toLocaleString()} ${t('people')}`)), h('span', { className:'v-when' }, h('b', {}, hourLabel(p.median_silent_start_h)), h('span', { className:'sub' }, `${(p.p_silent_24h * 100).toFixed(0)}%`)));
   }));
 
   const cards = legs.map((p) => {
-    const bad = String(p.osnma || '').startsWith('FAILED');
-    return h('div', { className:'crew' }, h('div', { className:'crew-head' }, h('span', {}, `${p.crew} → ${p.mast_id}`), h('span', { className:`badge ${bad ? 'SIMULATED' : 'REAL'}` }, bad ? t('unverified') : t('verified'))), h('div', { className:'sub' }, `${t('arrives')} T+${p.arrive_h} h · ${t('battery')} T+${p.deadline_h} h · ${p.on_time ? t('onTime') : t('late')}`));
+    const auth = crewAuth(p.osnma);
+    return h('div', { className:'crew' }, h('div', { className:'crew-head' }, h('span', {}, `${p.crew} → ${p.mast_id}`), h('span', { className:`badge ${auth.badge}`, title:p.osnma || '' }, auth.label)), h('div', { className:'sub' }, `${t('arrives')} T+${p.arrive_h} h · ${t('battery')} T+${p.deadline_h} h · ${p.on_time ? t('onTime') : t('late')}`));
   });
   document.getElementById('crewList').replaceChildren(...(cards.length ? cards : [h('div', { className:'sub' }, t('noDispatch'))]));
 
@@ -251,7 +252,7 @@ function render() {
   const bv = briefId ? vs.find((p) => p.village_id === briefId) : null;
   document.getElementById('districtView').hidden = !!bv;
   document.getElementById('briefing').hidden = !bv;
-  document.getElementById('backBtn').href = bv ? `index.html#v=${encodeURIComponent(bv.village_id)}&lang=${state.lang}` : 'index.html';
+  document.getElementById('backBtn').href = reportMapHref(state.lang, bv?.village_id);
   if (bv) renderBriefing(bv, vs, legs);
   else if (briefId) document.getElementById('metaSub').textContent += ` · ${t('bfNotFound')}`;
 }
@@ -316,9 +317,17 @@ function renderBriefing(p, vs, legs) {
 (async () => {
   initLang();
   // a hash-only change (e.g. another village's briefing link) does not reload the page
-  window.addEventListener('hashchange', () => { initLang(); render(); });
+  const loadedBase = dataBase();
+  window.addEventListener('hashchange', () => {
+    if (dataBase() !== loadedBase) { location.reload(); return; }
+    initLang();
+    render();
+  });
   document.getElementById('langBtn').addEventListener('click', () => {
     state.lang = state.lang === 'en' ? 'lt' : 'en';
+    const q = new URLSearchParams(location.hash.slice(1));
+    q.set('lang', state.lang);
+    history.replaceState(null, '', '#' + q.toString());
     try { localStorage.setItem('lang', state.lang); } catch { /* ignore */ }
     render();
   });

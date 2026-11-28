@@ -1,6 +1,7 @@
 /* Client-side exports of the ranked village list and the dispatch plan (CSV and GeoJSON). Files carry provenance. */
 import { state } from './state.js';
 import { tr } from './i18n.js';
+import { crewAuth } from './crew-auth.js';
 
 /** Shared ranking used by the village panel, the report and the CSV/GeoJSON exports: priority, then population. */
 export const compareVillages = (a, b) => (b.priority - a.priority) || (b.population - a.population);
@@ -74,7 +75,7 @@ export function dispatchRows() {
       on_time: p.on_time ? 'yes' : 'no',
       people_value: p.people_value,
       osnma,
-      verified: osnma.startsWith('FAILED') ? 'no' : 'yes',
+      verified: crewAuth(osnma).verified ? 'yes' : 'no',
       plan_status: planStatus,
     };
   });

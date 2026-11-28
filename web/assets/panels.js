@@ -2,7 +2,7 @@
 import { state, normText, ramp, pick } from './state.js';
 import { tr, ltPlural } from './i18n.js';
 import { map, paintMap } from './map.js';
-import { renderTimelineChart } from './chart.js';
+import { updateTimelineCursor } from './chart.js';
 import { writeHash } from './urlstate.js';
 import { compareVillages } from './export.js';
 import { refreshOpenPopups } from './popup.js';
@@ -47,7 +47,7 @@ export function setT(nt) {
 
   renderRank(vs);
   syncPlanUI();
-  renderTimelineChart();
+  updateTimelineCursor();
   refreshOpenPopups();
   writeHash();
 }
