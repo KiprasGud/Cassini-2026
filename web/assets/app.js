@@ -32,6 +32,7 @@ const I18N = {
     nodesTitle: 'Village resilience nodes',
     osnmaTitle: 'Galileo OSNMA track',
     legendTitle: 'P(village has no 112)',
+    searchPlaceholder: 'Filter villages (e.g. Merkine, Marcinkonys)…',
   },
   lt: {
     title: '112 Ryšio Nutrūkimų Prognozė',
@@ -65,8 +66,12 @@ const I18N = {
     nodesTitle: 'Kaimų atsparumo mazgai',
     osnmaTitle: 'Galileo OSNMA trasa',
     legendTitle: 'P(kaimas be 112)',
+    searchPlaceholder: 'Ieškoti gyvenvietės (pvz. Merkinė, Žiūrai)…',
   },
 };
+
+const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let villageQuery = '';
 
 const OP_COLOR = {
   Telia: '#a855f7',
@@ -139,8 +144,10 @@ function applyLang() {
   document.getElementById('cMast').textContent = tr('cMast');
   document.getElementById('cArrive').textContent = tr('cArrive');
   document.getElementById('cDeadline').textContent = tr('cDeadline');
+  document.getElementById('villageSearch').placeholder = tr('searchPlaceholder');
   document.getElementById('langBtn').textContent = lang === 'en' ? 'LT' : 'EN';
   updateFooter();
+  renderSpaceChips();
   renderLegend();
   if (D.meta) {
     renderTimelineChart();
@@ -155,6 +162,33 @@ function updateFooter() {
   );
   document.getElementById('footerText').textContent =
     tr('footerBase') + (hasOcid ? ' ' + tr('footerOcid') : '');
+}
+
+function renderSpaceChips(nodesOverride = null) {
+  const el = document.getElementById('spaceChips');
+  if (!el || !D.meta) return;
+  const prov = D.meta.provenance || {};
+  const dotColor = {
+    REAL: '#2fbf71',
+    PARTIAL: '#f2a93b',
+    INFERRED: '#4ea1ff',
+    SIMULATED: '#e5484d',
+  };
+  const nodeList = nodesOverride || D.nodes;
+  const chips = [
+    ['Sentinel-1', prov.s1_change ? prov.s1_change.status : 'SIMULATED'],
+    ['DEM', prov.dem ? prov.dem.status : 'SIMULATED'],
+    ['GHSL', prov.population ? prov.population.status : 'SIMULATED'],
+    ['OSNMA', prov.osnma ? prov.osnma.status : 'SIMULATED'],
+    ['EWSS', prov.ewss_alerts ? prov.ewss_alerts.status : 'SIMULATED'],
+  ];
+  if (Array.isArray(nodeList) && nodeList.length) {
+    const anyReal = nodeList.some((n) => !n.simulated);
+    chips.push([`Nodes (${nodeList.length})`, anyReal ? 'REAL' : 'SIMULATED']);
+  }
+  el.innerHTML = chips.map(([lbl, st]) => (
+    `<span class="chip" title="${lbl}: ${st}"><span class="chip-dot" style="background:${dotColor[st] || '#94a3b8'}"></span>${lbl}</span>`
+  )).join('');
 }
 
 function renderLegend() {
@@ -277,13 +311,17 @@ function setT(nt) {
     });
   }
 
-  document.getElementById('sPeople').textContent = (pick(D.meta, 'expected_people_without_112')[t] ?? 0).toLocaleString();
+  const peopleVal = pick(D.meta, 'expected_people_without_112')[t] ?? 0;
+  document.getElementById('sPeople').textContent = peopleVal.toLocaleString();
+  document.getElementById('sPeopleCard').classList.toggle('critical', peopleVal >= 500);
   const vs = D.villages.features.map((f) => f.properties);
   document.getElementById('sVill').textContent = vs.filter((p) => (pick(p, 'p_series')[t] || 0) > 0.5).length;
   document.getElementById('sMasts').textContent =
     `${Math.round(D.masts.features.reduce((a, f) => a + (pick(f.properties, 'p_down_series')[t] || 0), 0))} / ${D.masts.features.length}`;
 
-  const rank = vs.filter((p) => p.p_silent_24h > 0.05).sort((a, b) => b.priority - a.priority).slice(0, 12);
+  const q = normText(villageQuery.trim());
+  const pool = q ? vs.filter((p) => normText(p.name).includes(q)) : vs.filter((p) => p.p_silent_24h > 0.05);
+  const rank = pool.sort((a, b) => b.priority - a.priority || b.population - a.population).slice(0, 12);
   document.querySelector('#rank tbody').innerHTML = rank.map((p) => (
     `<tr class="click" data-id="${p.village_id}">
       <td>${p.name}${p.vulnerability > 1 ? ' <span class="badge PARTIAL">care</span>' : ''}</td>
@@ -320,11 +358,12 @@ function showAlert(id) {
     ? `<div class="camf-box"><b>CAMF hex (122-bit EWSS):</b> ${a.camf_hex}</div>`
     : '';
   el.innerHTML =
-    `<div><span class="badge SIMULATED">SIMULATED</span> severity <b>${a.severity}</b> · onset ${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC</div>`
-    + `<p style="margin:8px 0 4px">🇱🇹 ${a.instruction_lt}</p>`
+    `<div class="ewss-phone-head"><span><span class="badge SIMULATED">SIMULATED</span> <b>EWSS</b> · ${a.severity.toUpperCase()}</span>`
+    + `<span class="sub">${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC</span></div>`
+    + `<p style="margin:6px 0 4px">🇱🇹 ${a.instruction_lt}</p>`
     + `<p style="margin:0" class="sub">🇬🇧 ${a.instruction_en}</p>`
     + camfHtml
-    + `<p class="sub" style="margin:6px 0 0">Broadcast via Galileo EWSS - works when mobile masts are down. Sender: ${a.sender}</p>`;
+    + `<p class="sub" style="margin:6px 0 0">Broadcast via Galileo EWSS · Sender: ${a.sender}</p>`;
 }
 
 function stopPlay() {
@@ -414,6 +453,7 @@ function toggleLiveNodes() {
     const live = await getJson('http://127.0.0.1:8080/nodes');
     if (Array.isArray(live)) {
       renderNodesLayer(live);
+      renderSpaceChips(live);
       btn.textContent = `${tr('liveBtn')} (${live.length})`;
     } else {
       btn.textContent = `${tr('liveBtn')} (offline)`;
@@ -624,6 +664,10 @@ function toggleLiveNodes() {
   document.getElementById('langBtn').addEventListener('click', () => {
     lang = lang === 'en' ? 'lt' : 'en';
     applyLang();
+  });
+  document.getElementById('villageSearch').addEventListener('input', (ev) => {
+    villageQuery = ev.target.value;
+    setT(t);
   });
 
   document.getElementById('timelineSvg').addEventListener('click', (ev) => {
