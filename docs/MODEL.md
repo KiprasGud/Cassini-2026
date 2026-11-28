@@ -16,7 +16,8 @@ p_fail = sigmoid(z) × voltage_factor × length_factor
   forest pixel. Windthrow removes canopy volume scattering, so VV falls; in late August harvested fields
   change ~12× more often than forest (unmasked |Δ| > 3 dB: 1.7 % of non-forest vs 0.14 % of forest pixels in
   the district) and rises inside forest are rare (~0.01 %, mostly wetness). Pre 21 Aug / post 27 Aug, same
-  orbit. Imagery is a ~70 m browser export; a 10–20 m re-export over the district only is still to do.
+  orbit. Imagery is Sentinel-1 RTC (terrain-corrected gamma0) from Microsoft Planetary Computer averaged to 20 m over
+  the municipality; a third pass (15 Aug) masks pixels that already changed between two pre-storm dates.
 
 ## 2. Masts
 - Sites (`blackout/masts.py`, WP03): OpenCelliD cells per operator clustered within 250 m; coverage radius
@@ -68,15 +69,15 @@ the town's cells (only Girežeris lies within 3.6 km).
   next to high-risk lines when no imagery).
   With Sentinel-1 a road is blocked when > 30 % of its sample points have a forest VV drop within 1 pixel
   (3×3; a fallen tree lies beside the road, not on it) and ≥ 50 % are within 1 pixel of forest. Not
-  field-validated; at ~70 m pixels this is an indication, not a road-by-road observation. The post image is
+  field-validated; at 20 m pixels this is an indication, not a road-by-road observation. The post image is
   from 27 Aug, five days after the storm: using it for a dispatch at T+2 h is hindsight, so read it as the
   "post-event update" mode of the tool, not as a forecast input. Without imagery, a random 50 % of forest
   roads next to high-risk lines is blocked and labelled SIMULATED. Counts are distinct roads (a two-way road
   is two graph edges).
   Only non-residential roads inside the municipality count: WP05's validation (docs/S1_VALIDATION.md) found
   that 40 of the 45 unfiltered hits were town streets in Alytus/Druskininkai, where a ~70 m pixel mixes
-  buildings, gardens and trees. **With that filter the current 70 m imagery blocks 0 roads** — so routing
-  in this demo is on the open network, and Sentinel-1 confirms no road closure until a 20 m export exists.
+  buildings, gardens and trees. **With that filter the 20 m imagery blocks 0 roads** (12 flagged before it) — so
+  routing in this demo is on the open network: Sentinel-1 confirms no road closure inside the district.
 - Galileo OSNMA (WP01): `osnma/run_osnma.py --sample` runs a real OSNMAlib cryptographic verification of
   OSNMAlib's bundled Septentrio recording (12 Dec 2025, 11 satellites authenticated, TTFAF 90 s). That is a
   real Galileo signal but **not a crew device**, so the crew flags are PARTIAL; they become REAL only with a

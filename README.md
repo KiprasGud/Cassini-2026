@@ -45,7 +45,7 @@ This project is built by ~10 parallel work packages that do not coordinate direc
 
 | Programme | Data / service | Role | Status in demo |
 |---|---|---|---|
-| Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (orbit 153) | windthrow, blocked roads | **real** (forest-masked, ~70 m) |
+| Copernicus | Sentinel-1 RTC (IW GRD, terrain-corrected), 15, 21 & 27 Aug 2026 (orbit 153) | windthrow, blocked roads | **real** (forest-masked, 20 m) |
 | Copernicus | Copernicus DEM GLO-30 | terrain exposure | **real** |
 | Copernicus | GHSL population grid 2025 | people per village | **real** |
 | Copernicus | ERA5 gusts, ERA5-Land soil moisture | storm forcing, uprooting risk, storm onset | **real** (0.25° grid, via the Open-Meteo archive API; `get_era5.py --openmeteo`); storm onset 22 Aug 09:00 UTC (first hour district-max gust ≥ 20 m/s), cross-checked with LHMT stations |
@@ -102,8 +102,9 @@ Small area-cropped inputs are committed so everyone can run the demo immediately
 
 | File | What |
 |---|---|
-| `data/raw/s1/pre.tif` | Sentinel-1D IW GRD, VV, **21 Aug 2026** 04:42 UTC, relative orbit 153 descending (Copernicus Browser export, ~70 m) |
-| `data/raw/s1/post.tif` | Sentinel-1C IW GRD, VV, **27 Aug 2026**, same orbit and grid |
+| `data/raw/s1/pre.tif` | Sentinel-1D RTC gamma0 VV, **21 Aug 2026** 04:42 UTC, relative orbit 153 descending, 20 m, municipality crop (`download/get_s1.py --planetary`, Microsoft Planetary Computer) |
+| `data/raw/s1/post.tif` | Sentinel-1C RTC VV, **27 Aug 2026**, same orbit and grid |
+| `data/raw/s1/pre_early.tif` | Sentinel-1C RTC VV, **15 Aug 2026**, same orbit and grid (pre-storm stability check) |
 | `data/raw/dem/copernicus_dem_area.tif` | Copernicus DEM GLO-30 merged and cropped to the box |
 | `data/raw/ghsl/ghsl_pop_2025_area.tif` | GHSL population 2025, 3 arc-second, cropped |
 

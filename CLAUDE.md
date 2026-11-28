@@ -32,8 +32,8 @@ paths break numpy wheels. Scripts call `sys.stdout.reconfigure(encoding="utf-8")
 crash the default console codec.
 
 Account-based downloads (`download/get_s1.py`, `get_era5.py`, `get_cells.py`) read keys from `.env` /
-`%USERPROFILE%\.cdsapirc`; see `docs/DATA.md`. They have not been exercised end-to-end yet — the committed
-Sentinel-1 files came from manual Copernicus Browser exports.
+`%USERPROFILE%\.cdsapirc`; see `docs/DATA.md`. The committed Sentinel-1 files come from
+`get_s1.py --planetary` (Microsoft Planetary Computer, no account); ERA5 came via `get_era5.py --openmeteo`.
 
 ## Architecture (the big picture)
 `run_pipeline.py` is the only orchestrator; it runs these stages in order:
