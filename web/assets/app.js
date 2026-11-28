@@ -1,5 +1,6 @@
 /* 112 Blackout Forecaster - Web Command Center (WP09). Entry module: loads web/data, wires the UI. */
-import { state, getJson, maxHour } from './state.js';
+import { state, maxHour } from './state.js';
+import { status, getData, renderStatus, finishLoading, REQUIRED } from './status.js';
 import { tr, setText } from './i18n.js';
 import { map, buildLayers, addLegend, renderLegend } from './map.js';
 import { renderTimelineChart } from './chart.js';
@@ -29,6 +30,7 @@ function applyLang() {
   [['villages', 'tabVillages'], ['crews', 'tabCrews'], ['data', 'tabData']].forEach(([k, kk]) => {
     document.querySelector(`#bottomnav [data-nav="${k}"]`).textContent = tr(kk);
   });
+  renderStatus();
   updateFooter();
   renderSpaceChips();
   renderLegend();
@@ -116,7 +118,7 @@ function wireControls() {
   });
 }
 
-(async () => {
+async function init() {
   const { D } = state;
   [D.meta, D.villages, D.masts, D.lines, D.routes, D.depots, D.blocked, D.s1, D.alerts, D.osnmaTrack, D.nodes] = await Promise.all([
     'meta.json',
@@ -130,10 +132,15 @@ function wireControls() {
     'alerts.json',
     'osnma_track.geojson',
     'nodes.json',
-  ].map((f) => getJson('data/' + f)));
+  ].map(getData));
 
   if (!D.meta || !D.villages || !D.masts) {
-    document.getElementById('scenario').textContent = 'No data yet - run python run_pipeline.py';
+    status.fatal = true;
+    // a required file that loaded as empty (not missing) still needs a line in the list
+    for (const [f, key] of Object.entries(REQUIRED)) {
+      if (!D[key] && !status.issues.some((i) => i.file === f)) status.issues.push({ file: f, reason: 'Invalid' });
+    }
+    document.getElementById('scenario').textContent = '–';
     return;
   }
 
@@ -162,4 +169,10 @@ function wireControls() {
   applyLang();
   setT(0);
   requestAnimationFrame(() => map.invalidateSize());
-})();
+}
+
+init().catch((err) => {
+  console.error(err);
+  status.fatal = true;
+  if (!status.issues.length) status.issues.push({ file: 'data/*', reason: 'Invalid' });
+}).finally(finishLoading);

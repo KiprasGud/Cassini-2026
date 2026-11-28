@@ -47,6 +47,8 @@
   </div>
   <button type="button" class="intro-open" id="introOpen" hidden>What is this?</button>
 
+  <div id="statusBanner" class="status-banner" role="alert" hidden></div>
+
   <div class="main">
     <section class="card map-card" aria-label="Forecast map">
       <div class="map-head">
@@ -55,6 +57,7 @@
       </div>
       <div class="map-wrap">
         <div id="map" aria-label="District blackout forecast map"></div>
+        <div id="mapLoading" class="map-loading" role="status"><i class="spinner" aria-hidden="true"></i><span>Loading forecast…</span></div>
         <div id="storyBanner" class="story-banner" role="status" aria-live="polite">
           <div>
             <div id="storyStep" class="story-step"></div>

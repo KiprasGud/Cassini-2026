@@ -33,7 +33,15 @@ function renderRank(vs) {
   const q = normText(state.villageQuery.trim());
   const pool = q ? vs.filter((p) => normText(p.name).includes(q)) : vs.filter((p) => p.p_silent_24h > 0.05);
   const rank = pool.sort((a, b) => b.priority - a.priority || b.population - a.population).slice(0, 12);
-  document.getElementById('rank').innerHTML = rank.map((p) => (
+  const rankEl = document.getElementById('rank');
+  if (!rank.length) {
+    const empty = document.createElement('div');
+    empty.className = 'rank-empty';
+    empty.textContent = tr(q ? 'rankNoMatch' : 'rankEmpty');
+    rankEl.replaceChildren(empty);
+    return;
+  }
+  rankEl.innerHTML = rank.map((p) => (
     `<button type="button" class="v-row" data-id="${p.village_id}">
       <span class="risk-bar" style="background:${ramp(p.p_silent_24h)}"></span>
       <span class="v-main"><b>${p.name}${p.vulnerability > 1 ? `<span class="care">${tr('careTag')}</span>` : ''}</b>
