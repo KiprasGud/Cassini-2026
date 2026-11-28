@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    ports: ["8000:8000"]
+    volumes:
+      - ./web/data:/app/web/data
+  pipeline:
+    build: .
+    profiles: ["pipeline"]
+    command: ["python", "run_pipeline.py"]
+    volumes:
+      - ./data:/app/data
+      - ./web/data:/app/web/data
+  node:
+    build: .
+    profiles: ["node"]
+    command: ["python", "-m", "node.server", "--host", "0.0.0.0"]
+    environment:
+      NODE_KEYS_JSON: ${NODE_KEYS_JSON:-}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - ./data/processed:/app/data/processed

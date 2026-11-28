@@ -15,7 +15,18 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python -m pytest -q
+      - run: python -m pytest -q --durations=10
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.11.13
+      - run: ruff check --select E9,F63,F7,F82 .
+      - run: ruff format --check node/server.py
 
   ui-smoke:
     runs-on: ubuntu-latest
@@ -24,7 +35,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: npm install --no-save playwright && npx playwright install chromium
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.53.2
+      - run: npm install --no-save playwright@1.53.2 && npx playwright install --with-deps chromium
       - run: node tests/ui_smoke.mjs
 
   ownership:

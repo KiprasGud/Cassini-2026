@@ -128,6 +128,8 @@ def test_forest_from_tcd(era5_dir):
     np.testing.assert_allclose(env.forest_fraction(seg), [0.8, 0.0])
     mask, tr, crs = env.forest_raster()
     assert mask.shape == (20, 20) and mask.sum() == 200 and str(crs) == "EPSG:3346"
+    from blackout.s1_change import _forest_mask
+    np.testing.assert_array_equal(_forest_mask(mask.shape, tr, crs), mask)
 
 
 def _load_get_era5():

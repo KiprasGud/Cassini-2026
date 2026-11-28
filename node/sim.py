@@ -135,11 +135,14 @@ def simulate_storm(
 
 def post_message(url: str, msg: dict[str, Any], timeout: float = 5.0) -> dict[str, Any]:
     """POST one C08 JSON telemetry message to a node server endpoint."""
-    body = json.dumps(msg, ensure_ascii=False).encode("utf-8")
+    payload = {k: v for k, v in msg.items() if k != "simulated" or v is not False}
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    keys = json.loads(os.environ.get("NODE_KEYS_JSON", "{}"))
+    token = keys.get(msg.get("node_id"), os.environ.get("NODE_TOKEN", ""))
     req = urllib.request.Request(
         url,
         data=body,
-        headers={"Content-Type": "application/json", "Authorization": f"Bearer {os.environ.get('NODE_TOKEN', '')}"},
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
         method="POST",
     )
     try:

@@ -100,7 +100,17 @@ def _detect(ratio, ok, forest, thresh=THRESH_DB, stable=None):
 
 
 def _forest_mask(shape, transform, crs, forest_gdf=None) -> np.ndarray:
-    """Rasterize OSM forest polygons onto the S1 grid (all-False if no forest layer)."""
+    """Prefer CLMS tree density; otherwise rasterize OSM polygons onto the S1 grid."""
+    from blackout.environment import forest_raster
+    from rasterio.warp import reproject, Resampling
+    if forest_gdf is None:
+        tree_cover = forest_raster()
+        if tree_cover is not None:
+            mask, source_transform, source_crs = tree_cover
+            result = np.zeros(shape, dtype="uint8")
+            reproject(mask.astype("uint8"), result, src_transform=source_transform, src_crs=source_crs,
+                      dst_transform=transform, dst_crs=crs, resampling=Resampling.nearest)
+            return result.astype(bool)
     from rasterio.features import rasterize
     f = _osm("forest") if forest_gdf is None else forest_gdf
     if f is None or not len(f):
@@ -148,9 +158,11 @@ def change_raster():
     changed = _detect(ratio, ok, forest, THRESH_DB, stable)
     extra = "" if stable is None else \
         f"; must be stable {config.S1_EARLY[0]}->{config.S1_PRE[0]} ({int((~stable & forest).sum())} unstable forest pixels excluded)"
-    note("s1_change", "REAL", "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked "
+    from blackout.environment import forest_raster
+    mask_source = "Copernicus CLMS tree cover density" if forest_raster() is not None else "OSM forest polygons"
+    note("s1_change", "INFERRED", "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked "
          f"(post-event image {config.S1_POST[0]})",
-         f"VV drop > {THRESH_DB} dB on OSM forest pixels: {changed.sum() / max(forest.sum(), 1) * 100:.2f}% "
+         f"VV drop > {THRESH_DB} dB on {mask_source} pixels: {changed.sum() / max(forest.sum(), 1) * 100:.2f}% "
          f"of forest pixels, {changed.mean() * 100:.3f}% of all pixels "
          f"(unmasked |change| > {THRESH_DB} dB: {(np.abs(ratio[ok]) > THRESH_DB).mean() * 100:.1f}%; "
          f"~{_pixel_m(transform, crs, ratio.shape[0]):.0f} m pixels{extra})")
@@ -349,8 +361,12 @@ def validation_report(osm_dir=None, write: bool = True, n_sample: int = 20) -> d
 
     ratio, ok, transform, crs = _pair(pre, post)
     shape = ratio.shape
+    from blackout.environment import forest_raster
     forest_gdf = gpkg("forest")
-    forest = (_forest_mask(shape, transform, crs, forest_gdf) & ok) if forest_gdf is not None else np.zeros(shape, dtype=bool)
+    if forest_raster() is not None:
+        forest = _forest_mask(shape, transform, crs) & ok
+    else:
+        forest = (_forest_mask(shape, transform, crs, forest_gdf) & ok) if forest_gdf is not None else np.zeros(shape, dtype=bool)
     if not forest.any():
         detail = "No usable forest mask overlaps valid Sentinel-1 pixels; validation unavailable."
         warnings.warn(detail, RuntimeWarning, stacklevel=2)

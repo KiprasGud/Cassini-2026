@@ -28,7 +28,9 @@ Accepted gust names: `fg10`, `i10fg` (instantaneous gust), `gust`, `p10fg`.
   ≥ 20 m/s; if never reached, first hour ≥ 15 m/s (and the note says so); else time of the peak.
   Without ERA5 it uses the LHMT stations inside `config.BBOX` the same way.
 - `forest_fraction(seg)` / `forest_raster()`: mean TCD/100 along the line (points every 100 m);
-  mask TCD ≥ 30 %. None without the raster.
+  mask TCD ≥ 30 %. None without the raster. Sentinel-1 change detection and validation prefer the
+  CLMS raster reprojected to the S1 grid; without it they use the available OSM forest polygons.
+  Change detections are inferred from satellite observations, not verified field damage.
 
 ## Storm onset evidence (22 Aug 2026) — real observations, fetched 2026-11-28
 `python download/get_era5.py --lhmt` → `data/raw/era5/lhmt_obs.json` (13 stations within BBOX ± 0.5°;

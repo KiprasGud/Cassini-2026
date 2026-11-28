@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import geopandas as gpd
 import pytest
+from hypothesis import given, settings, strategies as st
 from shapely.geometry import LineString, Point
 
 import config
@@ -53,6 +54,39 @@ def test_line_risk_monotone_in_forest():
 def test_line_risk_monotone_in_gust():
     p = _risk(6, gust=np.linspace(10, 35, 6))
     assert (np.diff(p) > 0).all()
+
+
+@given(st.floats(min_value=-20, max_value=80, allow_nan=False, allow_infinity=False),
+       st.floats(min_value=0, max_value=40, allow_nan=False, allow_infinity=False))
+@settings(max_examples=40, deadline=None)
+def test_line_risk_property_bounds_and_gust(gust, increase):
+    p = _risk(2, gust=[gust, gust + increase])
+    assert 0 <= p[0] <= p[1] <= 1
+
+
+def test_feeder_mapping_empty_and_hv_only():
+    masts = _masts([(0, 0)])
+    mapped, feeders = model.map_masts_to_feeders(masts, _segs([]))
+    assert feeders == [[]] and not mapped.feeder_mapped.iloc[0]
+    mapped, feeders = model.map_masts_to_feeders(_masts([]), _segs(["HV"]))
+    assert len(mapped) == 0 and feeders == []
+    mapped, feeders = model.map_masts_to_feeders(masts, _segs(["HV"]), k=1)
+    assert feeders == [[0]] and mapped.feeder_mapped.iloc[0]
+
+
+@given(st.integers(min_value=0, max_value=24), st.integers(min_value=0, max_value=24))
+@settings(max_examples=25, deadline=None)
+def test_simulation_determinism_battery_and_plan_properties(battery_a, battery_b):
+    seg = _segs(["LV/MV"])
+    low, high = sorted((battery_a, battery_b))
+    masts = _masts([(0, 0)], battery_h=[float(low)], battery_fixed=[True])
+    T, down, _ = model.simulate(seg, np.array([0.7]), np.array([1.]), masts, [[0]])
+    assert np.array_equal(down, model.simulate(seg, np.array([0.7]), np.array([1.]), masts, [[0]])[1])
+    longer = masts.assign(battery_h=float(high))
+    other = model.simulate(seg, np.array([0.7]), np.array([1.]), longer, [[0]])[1]
+    assert np.all(other <= down)
+    plan = model.apply_plan(down, T, masts, pd.DataFrame({"mast_id": ["M1"], "arrive_h": [2.]}))
+    assert np.all(plan <= down)
 
 
 def test_line_risk_hv_factor_and_unknown_class():
