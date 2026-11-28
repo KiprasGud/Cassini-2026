@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+<a class="skip-link" id="skipLink" href="#mapWrap">Skip to map</a>
 <div class="page">
 
   <header class="topbar">
@@ -26,6 +27,7 @@
       <button id="storyBtn" type="button">▶ Story mode</button>
       <button id="liveNodesBtn" type="button" title="Poll http://127.0.0.1:8080/nodes">Live nodes</button>
       <button id="langBtn" type="button" title="Toggle Lithuanian / English">LT</button>
+      <button id="themeBtn" type="button" aria-label="Toggle dark theme">◐</button>
       <a id="reportBtn" class="btn-link primary" href="report.html" target="_blank" rel="noopener">Printable report</a>
     </div>
   </header>
@@ -37,10 +39,10 @@
         <h2 id="introTitle">See which villages could lose emergency calls (112) after a storm — and how repair crews can help.</h2>
         <p class="lead" id="introLead">When a storm cuts power, phone masts run on batteries for a few hours. This tool predicts which villages go silent first and where to send generators.</p>
       </div>
-      <ol class="steps" style="list-style:none;margin:0;padding:0">
-        <li class="step"><span class="n">1</span><b id="step1h">Press play</b><span id="step1d">Watch the storm unfold hour by hour.</span></li>
-        <li class="step"><span class="n">2</span><b id="step2h">Read the map</b><span id="step2d">Darker colour = more likely to be cut off.</span></li>
-        <li class="step"><span class="n">3</span><b id="step3h">Compare plans</b><span id="step3d">Switch on the repair-crew plan to see the difference.</span></li>
+      <ol class="steps">
+        <li class="step"><span class="n" aria-hidden="true">1</span><b id="step1h">Press play</b><span id="step1d">Watch the storm unfold hour by hour.</span></li>
+        <li class="step"><span class="n" aria-hidden="true">2</span><b id="step2h">Read the map</b><span id="step2d">Darker colour = more likely to be cut off.</span></li>
+        <li class="step"><span class="n" aria-hidden="true">3</span><b id="step3h">Compare plans</b><span id="step3d">Switch on the repair-crew plan to see the difference.</span></li>
       </ol>
     </section>
     <button type="button" class="intro-close" id="introClose" aria-label="Hide introduction">Hide</button>
@@ -53,7 +55,7 @@
         <h2 id="mapTitle">Where will phones go silent?</h2>
         <p id="mapSub">Each dot is a village. Colour shows the chance it has no 112 at the chosen hour.</p>
       </div>
-      <div class="map-wrap">
+      <div class="map-wrap" id="mapWrap" tabindex="-1">
         <div id="map" aria-label="District blackout forecast map"></div>
         <div id="storyBanner" class="story-banner" role="status" aria-live="polite">
           <div>
@@ -65,9 +67,14 @@
       </div>
       <div class="timeline">
         <button id="play" type="button" aria-label="Play or pause timeline">▶ Play storm</button>
-        <input id="slider" type="range" min="0" max="36" value="0" step="1" aria-label="Hours after the storm">
+        <button id="stepBack" type="button" class="tl-btn" aria-label="Previous hour">−1</button>
+        <input id="slider" type="range" min="0" max="36" value="0" step="1" list="timelineMarks" aria-label="Hours after the storm">
+        <datalist id="timelineMarks"></datalist>
+        <button id="stepFwd" type="button" class="tl-btn" aria-label="Next hour">+1</button>
+        <button id="speedBtn" type="button" class="tl-btn" aria-label="Playback speed">1×</button>
         <b id="tlabel">T+0 h</b>
       </div>
+      <div id="keyMoments" class="key-moments"></div>
     </section>
 
     <aside class="side">
@@ -90,16 +97,22 @@
       <div class="card chart-card">
         <h2 id="chartTitle">How many people lose 112 over time</h2>
         <svg id="timelineSvg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Expected people without 112 over time"></svg>
+        <table id="timelineTable" class="visually-hidden">
+          <caption id="chartTableCap">Expected people without 112 over time</caption>
+          <thead><tr><th id="srThHour">Hour</th><th id="srThNoPlan">Without help</th><th id="srThPlan">With plan</th></tr></thead>
+          <tbody></tbody>
+        </table>
         <div id="chartLegend" class="chart-legend"></div>
       </div>
+      <div id="srLive" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
       <div id="kbdHint" class="kbd-hint">Keys: <code>Space</code> play · <code>←/→</code> step · <code>P</code> plan · <code>S</code> story</div>
     </aside>
   </div>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="Details">
-    <button type="button" role="tab" data-tab="villages" aria-selected="true" id="tabVillages">Villages</button>
-    <button type="button" role="tab" data-tab="crews" aria-selected="false" id="tabCrews">Crews</button>
-    <button type="button" role="tab" data-tab="data" aria-selected="false" id="tabData">Data</button>
+    <button type="button" role="tab" data-tab="villages" aria-selected="true" tabindex="0" id="tabVillages">Villages</button>
+    <button type="button" role="tab" data-tab="crews" aria-selected="false" tabindex="-1" id="tabCrews">Crews</button>
+    <button type="button" role="tab" data-tab="data" aria-selected="false" tabindex="-1" id="tabData">Data</button>
   </div>
 
   <div class="lower">
@@ -125,8 +138,8 @@
         </select>
       </div>
       <div id="rank" class="stack"></div>
-      <h2 id="hAlert" style="margin-top:8px">Warning sent to residents</h2>
-      <div id="alert" class="alert">Click a village to preview its Galileo EWSS warning.</div>
+      <h2 id="hAlert" class="alert-heading">Warning sent to residents</h2>
+      <div id="alert" class="alert" tabindex="-1">Click a village to preview its Galileo EWSS warning.</div>
       <details class="explain"><summary id="ewssQ">What is EWSS?</summary>
         <p id="ewssA">Galileo's Emergency Warning Satellite Service can broadcast alerts straight to phones, even when mobile networks are down. Here the broadcast is simulated.</p></details>
     </section>
