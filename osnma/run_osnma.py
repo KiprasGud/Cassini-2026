@@ -330,11 +330,15 @@ def main(argv: list[str] | None = None) -> dict[str, Any] | None:
     ap.add_argument("--galmon-interval", type=int, default=30)
     ap.add_argument("--pubkey", default="OSNMA_PublicKey_2.xml")
     ap.add_argument("--out", default=str(OUT), help="status summary path (C01 osnma_status.json)")
-    ap.add_argument("--track-out", default=str(TRACK_OUT), help="track path (C01 osnma_track.geojson)")
+    ap.add_argument("--track-out", default=None,
+                    help="track path (C01 osnma_track.geojson); default data/processed/osnma_track.geojson, "
+                         "except --status-log which writes no track unless this is given")
     ap.add_argument("--spoof-replay", type=float, default=None,
                     help="demo only: offset track & mark FAILED after N minutes (flagged simulated=true)")
     a = ap.parse_args(argv)
-    out, track_out = Path(a.out), Path(a.track_out)
+    out = Path(a.out)
+    # Re-summarising an old log must not silently replace the track of a real run.
+    track_out = Path(a.track_out) if a.track_out else (None if a.status_log else TRACK_OUT)
 
     if a.galmon:
         run_galmon_live(a.galmon_host, a.galmon_port, a.pubkey, a.galmon_interval, out)
@@ -361,10 +365,11 @@ def main(argv: list[str] | None = None) -> dict[str, Any] | None:
     else:
         ap.error("give --gnsslogger FILE, --sample, --status-log FILE or --galmon")
 
-    track = build_track(status_file, fixes=fixes, spoof_after_min=a.spoof_replay, out_path=track_out)
     print(json.dumps(s, indent=1))
     print(f"-> {out}")
-    print(f"-> {track_out} ({len(track['features'])} track points)")
+    if track_out is not None:
+        track = build_track(status_file, fixes=fixes, spoof_after_min=a.spoof_replay, out_path=track_out)
+        print(f"-> {track_out} ({len(track['features'])} track points)")
     return s
 
 
