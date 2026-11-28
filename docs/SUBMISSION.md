@@ -41,8 +41,12 @@ A forecasting, dispatch and last-mile warning tool for civil protection (PAGD, m
    (`docs/NODE.md`), **hardware test pending**. The pipeline can let a live (non-simulated) node on battery set
    the battery time of nearby masts; no live node fed this run.
 5. **Last-mile warning.** `5` at-risk villages get a Lithuanian/English alert pointing to the nearest help point,
-   in CAMF-like fields [`provenance.ewss_alerts`]; a **CAMF-structured message draft is in progress** (WP07).
-   Galileo EWSS is still under development [F10], so **EWSS delivery is simulated**.
+   [`provenance.ewss_alerts`]. Each alert is also encoded as a 122-bit message following the field layout of the
+   published Galileo EWSS Common Alert Message Format (CAMF Issue 1.2, March 2026,
+   https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf). This is a structured
+   draft: the provider ID and library version are placeholders, and there is no official test message to check
+   it against. EWSS is not operational [F10], so the broadcast is simulated [`provenance.ewss_camf`]. Free
+   Lithuanian text cannot be encoded, only CAMF instruction codes.
 
 **Headline (model output, INFERRED, not validated against observed outages).** Without action, the model
 expects **1,217** people without 112 at the peak, `T+14 h` after onset [`peak_people_without_112.no_plan`].
@@ -60,7 +64,7 @@ The plan avoids **18,662 people-hours** without 112 in the first 36 h [`people_h
 | Copernicus | GHSL population grid (2025) | Settlement population | REAL |
 | Copernicus | ERA5 / ERA5-Land, CLMS Tree Cover Density | Gusts, soil wetness, forest | loaders built, **not yet used** (wind SIMULATED) |
 | Galileo | OSNMA (Initial Service declared 24 Jul 2025 [F09]) | Crew-position trust | real verification of OSNMAlib's sample recording (PARTIAL); applied to crews for the demo; C2 spoof SIMULATED |
-| Galileo | EWSS, CAMF v1.2 (Mar 2026) [F11] | Last-mile warning format | service under development [F10]; delivery SIMULATED |
+| Galileo | EWSS, CAMF Issue 1.2 (Mar 2026) [F11] | 122-bit CAMF-structured draft per alert (`camf_hex`) | service under development [F10]; encoding draft, broadcast SIMULATED |
 
 APIs/tools: Copernicus Data Space Ecosystem (Copernicus Browser), CDS API, LHMT open API (api.meteo.lt),
 OSNMAlib, OpenStreetMap / `osmnx`, GeoPandas, Leaflet, Teltonika RutOS `Data to Server` (documented).
@@ -82,7 +86,7 @@ OSNMAlib, OpenStreetMap / `osmnx`, GeoPandas, Leaflet, Teltonika RutOS `Data to 
 - **Inferred:** feeders (41 of 91 masts on a mapped grid path, rest nearest-line fallback), Sentinel-1 road
   blockage (45 roads; the 27 Aug image is used as if known at dispatch time), calibration, dispatch effect.
 - **Simulated:** uniform `28 m/s` wind, soil wetness not used, `2–12 h` batteries, C2 spoofing alert, crew
-  track on the map (OSNMAlib sample status replayed on a demo route), EWSS alerts and delivery, node telemetry.
+  track on the map (OSNMAlib sample status replayed on a demo route), EWSS alerts, CAMF encoding (draft) and broadcast, node telemetry.
 - **Not counted:** 2,651 people in 98 villages with no mapped mast within 5 km.
 - **Data security:** the demo uses only public OSM data; in the pilot, operator and ESO asset data stays
   inside the authority's environment; public outputs are village-level.

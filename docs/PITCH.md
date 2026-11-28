@@ -9,13 +9,15 @@ Speakers: **TODO (team)** — assign names to "Business lead", "Demo driver", "G
 | 0:00–0:25 | Business lead | "On 22 August this year a storm left about 268,000 customers in Lithuania without power [F01]. Around 800 of the country's ~6,000 mobile base stations went out of service [F03]. Their backup batteries last 2 to 12 hours [F04]. When they die, rural residents cannot call **112**. Today nobody can tell a crisis team **which village goes silent next**." |
 | 0:25–0:40 | Business lead | "Each operator sees only its own towers, ESO only its lines. A phone can call 112 through another operator's mast [F12], so a village goes silent only when **every** mast covering it is down. We built that combined view." |
 | 0:40–1:30 | Demo driver | Open `web/index.html` → **▶ Story mode**. `T+0 → T+6 → T+14 h`: villages turn amber → red; peak `1,217` people expected without 112 at `T+14 h` in Varėna [`peak_people_without_112.no_plan`] — "a model estimate; storm onset from real LHMT station data, the wind field is still a placeholder". Toggle **Sentinel-1 change** and **Blocked roads**: "Copernicus Sentinel-1 images from 21 and 27 August suggest 45 forest roads are blocked [`provenance.road_blockage`]; the crew router avoids them." |
-| 1:30–2:00 | GNSS / hardware | **Dispatch plan** + **OSNMA**: "Crews leave from 8 fire stations. Near the Belarus border GNSS spoofing is a real risk, so each crew position carries a Galileo OSNMA trust flag. What is real: we ran OSNMAlib on a real Galileo recording — OSNMAlib's own Septentrio sample, not a crew device — and authenticated 11 satellites [`osnma`]. For the demo that result is applied to every crew; C2's spoofing alert is **simulated**, and its masts are not counted in the plan." Click a red village → LT/EN warning: "formatted for Galileo EWSS, which is still under development [F10]; delivery here is simulated." *(Optional, only if a node is running: `node.sim` shows a node flip from mains to battery — say "simulated node; Teltonika hardware test pending".)* |
+| 1:30–2:00 | GNSS / hardware | **Dispatch plan** + **OSNMA**: "Crews leave from 8 fire stations. Near the Belarus border GNSS spoofing is a real risk, so each crew position carries a Galileo OSNMA trust flag. What is real: we ran OSNMAlib on a real Galileo recording — OSNMAlib's own Septentrio sample, not a crew device — and authenticated 11 satellites [`osnma`]. For the demo that result is applied to every crew; C2's spoofing alert is **simulated**, and its masts are not counted in the plan." Click a red village → LT/EN warning + CAMF hex (e.g. `4fc06f20ef0122ccf4916b2530072400`): "the alert is also encoded as a 122-bit message following the Galileo EWSS CAMF Issue 1.2 field layout — a structured draft with placeholder provider ID. EWSS is not operational yet [F10], so the broadcast is simulated." *(Optional, only if a node is running: `node.sim` shows a node flip from mains to battery — say "simulated node; Teltonika hardware test pending".)* |
 | 2:00–2:40 | Business lead | "Story mode switches the generator plan on: 24 masts get generators. With refuelling, 20 % generator failures and crews leaving two hours in, the peak falls from 1,217 to **107** people, and about 18,700 people-hours of 112 access are saved [`peak_people_without_112`, `people_hours_avoided_0_36`]. Without refuelling most of that is lost. Operators must be able to keep communications running by mid-2028 [F06]; ESO pays compensation automatically after 72 hours [F08]. We offer resilience audits, a Storm-Ops licence and village kits — pricing still to be validated." |
 | 2:40–3:00 | Business lead | "Copernicus shows where the grid breaks; Galileo checks crew positions and prepares satellite warnings. Pilot ask: one municipality and RRT-facilitated operator mast data. Lithuania first, then Latvia and Estonia, hit by the same storm [F16]." |
 
 ## Demo Rules
 - Say **simulated** out loud for: uniform 28 m/s wind field, 2–12 h batteries, C2 spoofing alert, the crew
-  track on the map (sample OSNMA status replayed on a demo route), EWSS alerts and delivery, any node shown.
+  track on the map (sample OSNMA status replayed on a demo route), EWSS alerts, CAMF encoding (draft) and broadcast, any node shown.
+- CAMF wording: say "122-bit CAMF-structured draft". Never say "CAMF-compliant", "bit-exact" or "sent via
+  Galileo".
 - Headline = "1,217 → 107 with refuelling, 20 % generator failures, T+2 h departure". The ideal-case numbers
   (e.g. a plan peak of 1 in `plan_range`) may only be said if labelled **ideal**.
 - Keep `web/report.html` open in a second tab as a backup, plus `python -m http.server 8000 --directory web`
@@ -36,9 +38,12 @@ Speakers: **TODO (team)** — assign names to "Business lead", "Demo driver", "G
   (12 Dec 2025, 11 satellites, first authenticated fix after 90 s). It is not from a crew device; in the demo
   that result is applied to all crews until we process a phone GnssLogger log. OSNMA Initial Service has been
   declared since 24 July 2025 [F09]."
-- *"EWSS isn't operational — vapourware?"* — "Forecast and dispatch deliver value today without EWSS. The
-  warning text is in CAMF-like fields; a CAMF-structured message draft is in progress, against CAMF v1.2
-  [F11]. Delivery is simulated until EUSPA launches the service [F10]."
+- *"EWSS isn't operational — vapourware?"* — "Forecast and dispatch deliver value today without EWSS. Each
+  alert is also encoded as a 122-bit message following the field layout of the published Galileo EWSS Common
+  Alert Message Format (CAMF Issue 1.2, March 2026 [F11]). This is a structured draft: the provider ID and
+  library version are placeholders, and there is no official test message to check it against. Lithuanian
+  free text cannot be encoded, only instruction codes. EWSS is not operational, so the broadcast is
+  simulated [F10]."
 - *"Is the Teltonika node live?"* — "Node server and simulator are built and tested; Teltonika integration is
   documented, the hardware test is pending. The pipeline can use a live node on battery to set the battery time
   of the masts above it, but no live node fed this run."
