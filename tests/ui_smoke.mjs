@@ -33,19 +33,27 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 const baseUrl = `http://127.0.0.1:${port}/`;
 
+// Files a static server does not have: no forecast has been run and serve.py is not running.
+const OPTIONAL = /\/(api\/status|data\/forecast\/|data\/scenarios\/today\/)/;
+
 const browser = await chromium.launch();
 const errors = [];
 
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 800 } });
+    // No network beyond this server: map tiles, fonts and weather APIs would make the test depend on
+    // other services (and their rate limits).
+    await context.route((url) => url.hostname !== '127.0.0.1', (route) => route.fulfill({ status: 200, body: '' }));
     const page = await context.newPage();
     page.on('pageerror', (err) => errors.push(`[${width}] pageerror: ${err.message}`));
     page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(`[${width}] console.error: ${msg.text()}`);
+      const url = msg.location().url || '';
+      if (msg.type() !== 'error' || (OPTIONAL.test(url) && msg.text().includes('404'))) return;
+      errors.push(`[${width}] console.error: ${msg.text()} ${url}`);
     });
 
-    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await page.goto(`${baseUrl}#src=storm`, { waitUntil: 'networkidle' });
     await page.waitForSelector('#rank .v-row', { timeout: 10000 });
     const checks = await page.evaluate(async () => {
       const { state } = await import('/assets/state.js');
