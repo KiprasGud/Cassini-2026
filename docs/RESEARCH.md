@@ -52,18 +52,22 @@ assumptions) and are model output, not observations. Checked 2026-11-28 unless n
 - "Same failure chain affects Latvia, Estonia, Finland, Poland, Sweden" → only Latvia/Estonia storm impact is sourced (F16); Finland/Poland/Sweden are stated as *target markets*, not as sourced facts.
 - CollectiveCrunch → vendor describes forest storm-damage detection; product claims have not been independently evaluated.
 
-## 4. Mentoring questions (Sat 11:30–13:30) — no answers recorded
+## 4. Mentoring questions (Sat 28 Nov 2026) — RRT answered, Teltonika pending
 Record answer, who said it, and time. Mentor statements are not public facts: cite them as
 "mentor conversation, 28 Nov 2026" and never as a URL.
 
-| # | Question | Asked to | Answer (TODO) |
+| # | Question | Asked to | Answer |
 |---|---|---|---|
-| Q1 | Is any public mast / coverage dataset available (RRT coverage maps, site list)? | RRT | No answer recorded |
-| Q2 | Would RRT require or facilitate cross-operator outage reporting (which masts are on battery)? | RRT | No answer recorded |
-| Q3 | Would operators pay for a resilience audit toward the mid-2028 targets (F06)? | RRT | No answer recorded |
+| Q1 | Is any public mast / coverage dataset available (RRT coverage maps, site list)? | RRT | Yes — mobile coverage data is available as open data (mentor conversation, Jorūnė Mikulėnaitė-Baušienė, RRT, 28 Nov 2026 ~15:10). |
+| Q2 | Would RRT require or facilitate cross-operator outage reporting (which masts are on battery)? | RRT | No cross-operator visibility exists today due to commercial secrecy; operators are reluctant to share with each other, though the idea was viewed positively as beneficial for both operators and citizens (mentor conversation, Jorūnė Mikulėnaitė-Baušienė, RRT, 28 Nov 2026 ~15:10). |
+| Q3 | Would operators pay for a resilience audit toward the mid-2028 targets (F06)? | RRT | Confirmed relevant for both ESO grid engineers and mobile operators; willingness to pay not yet confirmed (mentor conversation, Jorūnė Mikulėnaitė-Baušienė, RRT, 28 Nov 2026 ~15:10). |
 | Q4 | Can Teltonika lend a router (RUT956 or similar) for the demo? | Teltonika | No answer recorded |
 | Q5 | Does the router's GNSS track Galileo, and does it expose raw navigation bits (OSNMA)? | Teltonika | No answer recorded |
 | Q6 | What are the criteria for the Teltonika special prize? | Teltonika | No answer recorded |
+
+**Additional RRT mentor feedback** (Jorūnė Mikulėnaitė-Baušienė, RRT, mentor conversation, 28 Nov 2026 ~15:10):
+- Praised the **pre-storm prognosis** concept — recommended focusing more on **proactive forecasting** and **syncing all data layers together** (forest density, population density, terrain, weather, grid, coverage) to pinpoint high-risk locations *before* a storm so incidents can be prevented.
+- Recommended explicitly highlighting the causal chain in the pitch: **grid/environmental failures → loss of mobile signal → loss of ability to call 112**.
 
 ## 5. Input spot-check status (issue #36)
 
