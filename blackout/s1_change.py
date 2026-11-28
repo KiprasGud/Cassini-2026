@@ -414,8 +414,14 @@ def validation_report(osm_dir=None, write: bool = True, n_sample: int = 20) -> d
             "far_from_forest_drop3_pct": pct(drop3, far), "far_from_forest_rise3_pct": pct(rise3, far),
             "samples_near_forest": int(near.sum()),
             "near_forest_drop3_pct": pct(drop3, near), "near_forest_rise3_pct": pct(rise3, near),
-            "sensitivity": sens,
-            "sample": _road_sample(roads[sel], adj[sel], n_sample)}
+            "sensitivity": sens}
+        rows_ = _road_rows(roads[sel], adj[sel], area)
+        by_class = {}
+        for x in rows_:
+            by_class[x["highway"]] = by_class.get(x["highway"], 0) + 1
+        rep["roads"].update({
+            "blocked_roads_in_municipality": sum(x["in_municipality"] for x in rows_),
+            "blocked_roads_by_class": by_class, "blocked": rows_, "sample": _sample(rows_, n_sample)})
     if write:
         config.PROCESSED.mkdir(parents=True, exist_ok=True)
         (config.PROCESSED / "s1_validation.json").write_text(json.dumps(rep, indent=1),
@@ -423,27 +429,34 @@ def validation_report(osm_dir=None, write: bool = True, n_sample: int = 20) -> d
     return rep
 
 
-def _road_sample(blocked, adj, n):
+def _road_rows(blocked, adj, area=None):
+    """One record per undirected blocked road (first direction), with midpoint and municipality flag."""
     if not len(blocked):
         return []
     first = {}
-    for i, k in enumerate(blocked.index):  # one direction per undirected road
+    for i, k in enumerate(blocked.index):
         first.setdefault(tuple(sorted(k[:2])), i)
-    uniq = np.array(sorted(first.values()))
-    rng = np.random.default_rng(config.SEED)
-    idx = np.sort(rng.choice(uniq, min(n, len(uniq)), replace=False))
+    idx = np.array(sorted(first.values()))
     sub = blocked.iloc[idx]
     mids = gpd.GeoSeries(sub.geometry.interpolate(0.5, normalized=True), crs=sub.crs).to_crs(4326)
+    inside = mids.within(area.to_crs(4326).union_all()).values if area is not None and len(area)         else np.ones(len(sub), bool)
     out = []
-    for (key, row), m, a in zip(sub.iterrows(), mids, adj[idx]):
+    for (key, row), m, a, ins in zip(sub.iterrows(), mids, adj[idx], inside):
         lat, lon = round(m.y, 5), round(m.x, 5)
         name = row.get("name")
         out.append({"u": int(key[0]), "v": int(key[1]), "osmid": str(row.get("osmid")),
                     "highway": str(row.get("highway")), "name": name if isinstance(name, str) else None,
                     "length_m": round(float(row.geometry.length)), "adj_frac": round(float(a), 2),
-                    "lat": lat, "lon": lon,
+                    "in_municipality": bool(ins), "lat": lat, "lon": lon,
                     "browser": f"https://browser.dataspace.copernicus.eu/?zoom=15&lat={lat}&lng={lon}"})
     return out
+
+
+def _sample(rows, n):
+    if not rows:
+        return []
+    idx = np.sort(np.random.default_rng(config.SEED).choice(len(rows), min(n, len(rows)), replace=False))
+    return [rows[i] for i in idx]
 
 
 def main(argv=None):
@@ -461,7 +474,8 @@ def main(argv=None):
         return 1
     print(json.dumps({k: v for k, v in rep.items() if k != "roads"}, indent=1))
     if rep.get("roads"):
-        print(json.dumps({k: v for k, v in rep["roads"].items() if k not in ("sensitivity", "sample")},
+        print(json.dumps({k: v for k, v in rep["roads"].items()
+                          if k not in ("sensitivity", "sample", "blocked")},
                          indent=1))
         for k, v in rep["roads"]["sensitivity"].items():
             b, r = v["blocked"], v["rise_null"]
@@ -469,7 +483,7 @@ def main(argv=None):
                   f"rise-null roads={r['roads']:4}")
         for x in rep["roads"]["sample"]:
             print(f"  {x['lat']:.5f},{x['lon']:.5f}  {x['highway']:14} {x['length_m']:5} m  "
-                  f"adj={x['adj_frac']}")
+                  f"adj={x['adj_frac']}  in_municipality={x['in_municipality']}  {x['name'] or ''}")
     if not a.no_write:
         print(f"wrote {config.PROCESSED / 's1_validation.json'}")
     return 0
