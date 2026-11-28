@@ -127,9 +127,13 @@ def _stability(shape, transform, crs, thresh=THRESH_DB):
     early, pre = _s1_dir() / EARLY_NAME, _s1_dir() / "pre.tif"
     if not early.exists():
         return None, None
-    r, ok, t, c = _pair(early, pre)
-    if r.shape != shape or t != transform or c != crs:
-        raise SystemExit(f"{EARLY_NAME} must share the grid of pre.tif/post.tif")
+    try:
+        r, ok, t, c = _pair(early, pre)
+        if r.shape != shape or t != transform or c != crs:
+            raise ValueError("grid mismatch")
+    except (SystemExit, Exception) as exc:
+        warnings.warn(f"Optional {EARLY_NAME} unusable; stability check skipped: {exc}", RuntimeWarning, stacklevel=2)
+        return None, None
     return (np.abs(r) <= thresh) & ok, (r, ok)
 
 
@@ -156,7 +160,7 @@ def change_raster():
         note("s1_change", "PARTIAL", "Copernicus Sentinel-1 pre/post; OSM forest mask unavailable", detail)
         return None
     changed = _detect(ratio, ok, forest, THRESH_DB, stable)
-    extra = "" if stable is None else \
+    extra = ("; optional pre-storm stability check skipped (invalid or mismatched input)" if (_s1_dir() / EARLY_NAME).exists() else "") if stable is None else \
         f"; must be stable {config.S1_EARLY[0]}->{config.S1_PRE[0]} ({int((~stable & forest).sum())} unstable forest pixels excluded)"
     from blackout.environment import forest_raster
     mask_source = "Copernicus CLMS tree cover density" if forest_raster() is not None else "OSM forest polygons"
@@ -199,8 +203,7 @@ def _frac(grid, samples, n_features):
 def fraction_changed(gdf: gpd.GeoDataFrame, ch, grid=None) -> np.ndarray:
     """Share of sample points along each feature that fall on a True pixel of `grid` (default: change)."""
     changed, transform, crs = ch[:3]
-    if grid is not None:
-        changed = grid
+    changed = _dilate(changed) if grid is None else grid
     if not len(gdf):
         return np.zeros(0)
     return _frac(changed, _samples(gdf, transform, crs), len(gdf))

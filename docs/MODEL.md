@@ -3,15 +3,19 @@
 ## 1. Line failure risk (per ~1 km segment)
 ```
 z = RISK_INTERCEPT (−4.75) + 3.0·forest + 0.20·(gust − 20 m/s) + 0.6·soil_wetness + 0.25·elevation_z
-p_fail = sigmoid(z) × voltage_factor × length_factor
+p_km = sigmoid(z) × voltage_factor
+p_fail = 1 - (1 - p_km) ** (length_m / SEGMENT_M)
 ```
 - `forest`: share of the 30 m corridor that is forest (CLMS Tree Cover Density; OSM forest as fallback).
 - `gust`: ERA5 peak 10 m gust at the segment; the hour of the peak is the failure onset.
-- `voltage_factor`: LV/MV 1.0, MV 0.9, HV 0.25, EHV 0.1 — transmission corridors are wide and cleared.
-- Slopes are set by judgement; the intercept is calibrated so the peak expected share of masts off air is
-  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations, [LRT](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)). On Copernicus ERA5 gusts: intercept −5.0 → 11.0 %, **−4.75 → ≈13 %**, −4.5 → 15.1 %, −4.0 → 20.3 %
-  (`python -m blackout.calibrate`). It was −4.1 on the LHMT station field and −5.5 on a simulated 28 m/s. **Next: backtest per municipality on ESO outage records.**
-- Post-storm correction: if Sentinel-1 shows > 3 dB change along > 30 % of a segment, p_fail ≥ 0.8.
+- `voltage_factor`: LV/MV 1.0, MV 0.9, HV 0.25, EHV 0.1, underground 0.02 (assumed). Underground
+  cable risk excludes the forest and Sentinel-1 tree-damage terms. Untagged lines joined to known
+  distribution endpoints are inferred as MV; other untagged lines remain unknown.
+- Slopes are judgement-based. The previous intercept calibration predates the revised length and cable
+  rules and must be rerun before claiming a calibrated mast-failure share. A national estimate of roughly
+  800 of 6,000 base stations ([LRT](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)) is only a proxy, not district validation.
+- Post-storm correction: if Sentinel-1 shows > 3 dB change near > 30 % of an overhead segment, the
+  assumed per-km risk is raised to at least 0.8 before applying the length formula.
   Change is **forest-masked VV drops only**: log-ratio(post/pre, 3×3 mean) < −3 dB on a rasterized OSM
   forest pixel. Windthrow removes canopy volume scattering, so VV falls; in late August harvested fields
   change ~12× more often than forest (unmasked |Δ| > 3 dB: 1.7 % of non-forest vs 0.14 % of forest pixels in
@@ -37,8 +41,8 @@ p_fail = sigmoid(z) × voltage_factor × length_factor
   radius rule and are noted as `INFERRED`. Diffraction, clutter, equipment and actual radio coverage are not
   modelled; this must not be presented as a verified service map.
 - Battery autonomy: unknown per mast (SIMULATED) — drawn per mast **and per run** from uniform 2–12 h, so
-  no single draw is treated as known; `battery_h` in the export is the median over runs. A live village
-  node (WP08) on battery fixes the value for masts it sits under. Restoration: lognormal, median 20 h
+  no single draw is treated as known; `battery_h` in the export is the median over runs. A verified live
+  node on battery sets an estimated value for the nearest mast within 100 m. Restoration: lognormal, median 20 h
   (assumption), independent per segment, no repair-crew capacity.
 - Not covered: **villages with no mapped mast within 5 km** (98 villages, ~2,650 people) are *unknown*, not
   safe — they are excluded from "people without 112" and reported separately
@@ -87,19 +91,15 @@ the town's cells (only Girežeris lies within 3.6 km).
   masts with value > 1 person are candidates; up to 3 jobs per crew; 30 min set-up; travel times ×1.5 for
   debris on roads that are not fully blocked. Known depot inventory and connector compatibility can
   constrain assignments; absent inventory uses explicitly simulated assumptions. Return trips are recorded.
-- Routing on OSM drivable roads (osmnx travel times) minus blocked roads (Sentinel-1 change, or forest roads
-  next to high-risk lines when no imagery).
-  With Sentinel-1 a road is blocked when > 30 % of its sample points have a forest VV drop within 1 pixel
+- Routing on OSM drivable roads (osmnx travel times). With Sentinel-1, a road is a candidate when > 30 % of its sample points have a forest VV drop within 1 pixel
   (3×3; a fallen tree lies beside the road, not on it) and ≥ 50 % are within 1 pixel of forest. Not
   field-validated; at 20 m pixels this is an indication, not a road-by-road observation. The post image is
   from 27 Aug, five days after the storm: using it for a dispatch at T+2 h is hindsight, so read it as the
   "post-event update" mode of the tool, not as a forecast input. Without imagery, a random 50 % of forest
   roads next to high-risk lines is blocked and labelled SIMULATED. Counts are distinct roads (a two-way road
   is two graph edges).
-  Only non-residential roads inside the municipality count: WP05's validation (docs/S1_VALIDATION.md) found
-  that 40 of the 45 unfiltered hits were town streets in Alytus/Druskininkai, where a ~70 m pixel mixes
-  buildings, gardens and trees. **With that filter the 20 m imagery blocks 0 roads** (12 flagged before it) — so
-  routing in this demo is on the open network: Sentinel-1 confirms no road closure inside the district.
+  All candidates are shown with a field-check label and their routing time is multiplied by an assumed 1.5;
+  none are confirmed closures. Residential and outside-area candidates retain the reason for the old filter.
 - Galileo OSNMA (WP01): `osnma/run_osnma.py --sample` runs a real OSNMAlib cryptographic verification of
   OSNMAlib's bundled Septentrio recording (12 Dec 2025, 11 satellites authenticated, TTFAF 90 s). That is a
   real Galileo signal but **not a crew device**, so the crew flags are PARTIAL; they become REAL only with a

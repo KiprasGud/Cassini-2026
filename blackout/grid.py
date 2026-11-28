@@ -21,7 +21,7 @@ import numpy as np
 
 import config
 
-DIST_CLASSES = {"LV/MV", "MV", "MV?", "proxy"}
+DIST_CLASSES = {"LV/MV", "MV", "MV?", "proxy", "UG"}
 SOURCE_CLASSES = {"HV", "EHV"}
 SNAP_TOL_M = 20.0
 HV_JOIN_TOL_M = 50.0
@@ -146,7 +146,10 @@ def feeders(
             continue
         p0, p1, length = _line_endpoints_and_len(geom)
         if vc in SOURCE_CLASSES:
-            hv_points.extend([p0, p1])
+            if "source_start" not in seg or bool(seg.iloc[pos_idx]["source_start"]):
+                hv_points.append(p0)
+            if "source_end" not in seg or bool(seg.iloc[pos_idx]["source_end"]):
+                hv_points.append(p1)
             continue
         if vc in DIST_CLASSES or vc not in SOURCE_CLASSES:
             dist_entries.append((pos_idx, p0, p1, max(length, 1.0)))
@@ -181,9 +184,8 @@ def feeders(
         return [[] for _ in range(n_masts)]
 
     center_arr = np.asarray(centers, dtype=float)
-    src_arr = np.asarray(source_coords, dtype=float)
-    d_cs = np.sqrt(((center_arr[:, None, :] - src_arr[None, :, :]) ** 2).sum(axis=-1))
-    source_nodes = set(np.where(d_cs.min(axis=1) <= hv_join_tol_m)[0].tolist())
+    from scipy.spatial import cKDTree
+    source_nodes = set(np.where(cKDTree(source_coords).query(center_arr)[0] <= hv_join_tol_m)[0].tolist())
     if not source_nodes:
         return [[] for _ in range(n_masts)]
 
@@ -191,24 +193,21 @@ def feeders(
 
     # Map each mast to nearest distribution segment within max_d
     from shapely.geometry import Point
+    from shapely import STRtree
     mast_geoms = list(masts.geometry)
     seg_geoms = [geoms[e[0]] for e in dist_entries]
     seg_pos_list = [e[0] for e in dist_entries]
     seg_uv = [(ep_map[2 * k], ep_map[2 * k + 1]) for k in range(len(dist_entries))]
+    tree = STRtree(seg_geoms)
 
     out: list[list[int]] = []
     for mg in mast_geoms:
         pt = Point(float(mg.x), float(mg.y))
-        best_k = None
-        best_d = max_d + 1e-9
-        for k, sg in enumerate(seg_geoms):
-            d = float(sg.distance(pt))
-            if d <= best_d:
-                best_d = d
-                best_k = k
-        if best_k is None or best_d > max_d:
+        indexes, distances = tree.query_nearest(pt, max_distance=max_d, return_distance=True)
+        if not len(indexes):
             out.append([])
             continue
+        best_k = int(indexes[0])
 
         u, v = seg_uv[best_k]
         cand_nodes = [n for n in (u, v) if n in dists]

@@ -161,6 +161,9 @@ export function renderPlanBox(m) {
       h('div', {}, `${(m.people_kept_connected ?? 0).toLocaleString()} ${lt ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lt ? 'išvengta žmogaus valandų be ryšio' : 'person-hours saved'}`));
     const intervals = intervalSummary(m, lt);
     if (intervals) pb.append(intervals);
+    if (m.osnma_unauthenticated_crews_excluded) pb.append(h('div', { className:'sub' },
+      lt ? `${m.osnma_unauthenticated_crews_excluded} ekipažų neįtraukta: OSNMA neautentifikuota.` :
+        `${m.osnma_unauthenticated_crews_excluded} crew(s) excluded: OSNMA not authenticated.`));
   } else {
     document.getElementById('planToggle').disabled = true;
   }

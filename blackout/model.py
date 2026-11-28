@@ -14,7 +14,7 @@ from scipy.special import ndtr, ndtri
 import config
 from blackout.sources import PROVENANCE, note, rng
 
-VOLTAGE_FACTOR = {"LV/MV": 1.0, "MV": 0.9, "MV?": 0.8, "proxy": 0.9, "HV": 0.25, "EHV": 0.1}
+VOLTAGE_FACTOR = {"LV/MV": 1.0, "MV": 0.9, "MV?": 0.8, "proxy": 0.9, "HV": 0.25, "EHV": 0.1, "UG": 0.02}
 
 
 def _segment_failures(p_seg, n_runs, random, correlation=0.0):
@@ -44,13 +44,14 @@ def line_risk(seg, forest, gust, soil, elev_z, s1_damage=None) -> np.ndarray:
     If Sentinel-1 shows post-storm change along the segment, the probability is raised (the
     satellite 'confirms' damage - this is the post-event correction step).
     """
-    z = config.RISK_INTERCEPT + 3.0 * forest + 0.20 * (gust - 20.0) + 0.6 * soil + 0.25 * elev_z
+    underground = seg["vclass"].eq("UG").values
+    z = config.RISK_INTERCEPT + np.where(underground, 0.0, 3.0 * forest) + 0.20 * (gust - 20.0) + 0.6 * soil + 0.25 * elev_z
     p = 1 / (1 + np.exp(-z))
     p *= seg["vclass"].map(VOLTAGE_FACTOR).fillna(0.8).values
-    p *= np.clip(seg.length.values / config.SEGMENT_M, 0.2, 1.5)
     if s1_damage is not None:
-        p = np.where(s1_damage > 0.3, np.maximum(p, 0.8), p)
-    return np.clip(p, 0, 0.95)
+        p = np.where((s1_damage > 0.3) & ~underground, np.maximum(p, 0.8), p)
+    p = np.clip(p, 0, 1 - 1e-12)
+    return -np.expm1(np.log1p(-p) * (seg.length.values / config.SEGMENT_M))
 
 
 def map_masts_to_feeders(masts: gpd.GeoDataFrame, seg: gpd.GeoDataFrame, k: int = 5):
@@ -63,7 +64,7 @@ def map_masts_to_feeders(masts: gpd.GeoDataFrame, seg: gpd.GeoDataFrame, k: int 
     if k < 1:
         raise ValueError("k must be positive")
     # Masts are fed from the distribution network, not from 110-330 kV transmission lines.
-    dist_idx = np.where(seg["vclass"].isin(["LV/MV", "MV", "MV?", "proxy"]).values)[0]
+    dist_idx = np.where(seg["vclass"].isin(["LV/MV", "MV", "MV?", "proxy", "UG"]).values)[0]
     pool = dist_idx if len(dist_idx) else np.arange(len(seg))  # HV only if no distribution line at all
     mids = seg.geometry.iloc[pool].interpolate(0.5, normalized=True)
     tree = cKDTree(np.c_[mids.x, mids.y])
@@ -146,6 +147,7 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
     # range, so no single random draw is treated as known. Masts with a measured value (battery_fixed,
     # e.g. a live village node) keep it in every run. battery_h is reported as the median over runs.
     batt_run = rng(4).uniform(*config.BATTERY_H, (M, N))
+    loss_run = np.full((M, N), np.inf)
     if "battery_fixed" in masts:
         fixed = masts["battery_fixed"].fillna(False).astype(bool).values
         batt_run[fixed] = masts["battery_h"].values[fixed][:, None]
@@ -160,6 +162,7 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
             t_loss = fallback_onset + r.uniform(0, 1, N)
             t_rest = t_loss + r.lognormal(np.log(config.RESTORE_MEDIAN_H), config.RESTORE_SIGMA, N)
         t_silent = t_loss + batt_run[m]
+        loss_run[m] = np.where(lost, t_loss, np.inf)
         on_air_gap = lost & (t_rest > t_silent)
         down[m] = on_air_gap[:, None] & (T[None, :] >= t_silent[:, None]) & (T[None, :] < t_rest[:, None])
         p_grid_loss[m] = lost.mean()
@@ -168,6 +171,8 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
     local_down = down
     down = apply_backhaul_dependencies(local_down, masts)
     masts = masts.copy()
+    masts.attrs["battery_run_h"] = batt_run
+    masts.attrs["grid_loss_run_h"] = loss_run
     if "backhaul_parent" in masts and down is not local_down:
         masts.attrs["local_mast_down"] = local_down
     masts["p_grid_loss"] = p_grid_loss.round(3)

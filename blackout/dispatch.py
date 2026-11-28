@@ -153,11 +153,22 @@ def blocked_edges(G, seg, p_seg, forest_gdf, s1_change=None):
         inside = mid.within(area.union_all()).values if area is not None else np.ones(len(cand), bool)
         rural = ~cand["highway"].astype(str).str.contains("residential").values
         raw = (adj > 0.3) & (forest_adj >= 0.5)
-        blocked = cand[raw & inside & rural]
+        # Radar hints are not field-confirmed closures. Retain every candidate and slow its edge.
+        for idx, is_raw, in_area, is_rural in zip(cand.index, raw, inside, rural):
+            if not is_raw:
+                continue
+            data = G.edges[idx]
+            data["s1_kind"] = "s1_candidate"
+            data["s1_reason"] = "; ".join(x for x in (
+                "outside study area" if not in_area else "",
+                "residential street" if not is_rural else "",
+            ) if x) or "needs field check"
+            data["travel_time"] = float(data.get("travel_time", 0)) * 1.5
+        blocked = cand.iloc[0:0]
         note("road_blockage", "INFERRED", "Sentinel-1 change along forest roads",
              f"forest-masked S1 VV drop > 3 dB next to non-residential roads in the study area: "
-             f"{n_roads(blocked.index)} roads (of {n_roads(cand[raw].index)} before the area/street filter) "
-             f"blocked (~{px_m:.0f} m pixels; not field-validated; post-event image of 27 Aug used as if known "
+             f"{n_roads(cand[raw].index)} candidate roads slowed by 1.5x; {n_roads(cand[raw & inside & rural].index)} pass the area/street filter; "
+             f"no S1 candidates treated as confirmed closures (~{px_m:.0f} m pixels; not field-validated; post-event image used as if known "
              "at dispatch time)")
     else:
         risky = seg[p_seg > 0.15]
@@ -262,7 +273,7 @@ def dispatch(G, masts, villages, covers, depots, block, down=None, T=None):
     while remaining:
         best = None
         for c in crews:
-            if down is not None and config.PLAN_EXCLUDE_UNVERIFIED_CREWS and str(c["osnma"]).startswith("FAILED"):
+            if down is not None and config.PLAN_EXCLUDE_UNVERIFIED_CREWS and not str(c["osnma"]).startswith("AUTHENTICATED"):
                 continue
             if c["jobs"] >= c["capacity"]:
                 continue

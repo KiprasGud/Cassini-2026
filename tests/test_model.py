@@ -97,10 +97,20 @@ def test_line_risk_hv_factor_and_unknown_class():
     assert _risk(1, "weird")[0] == pytest.approx(0.8 * base)  # fillna(0.8)
 
 
-def test_line_risk_length_factor_clipped():
+def test_line_risk_length_is_split_invariant():
     base = _risk(1)[0]
-    assert _risk(1, length=100.0)[0] == pytest.approx(0.2 * base)  # clipped at 0.2
-    assert _risk(1, length=500.0)[0] == pytest.approx(0.5 * base)
+    assert (1 - _risk(1, length=100.0)[0]) ** 10 == pytest.approx(1 - base)
+    assert (1 - _risk(1, length=500.0)[0]) ** 2 == pytest.approx(1 - base)
+
+
+def test_underground_risk_does_not_depend_on_trees_or_s1():
+    np.testing.assert_allclose(_risk(1, "UG", forest=0), _risk(1, "UG", forest=1, s1=np.array([1.])))
+
+
+def test_cables_and_underground_locations_are_classed_underground():
+    from blackout.sources import _voltage_class
+    assert _voltage_class({"power": "cable", "voltage": "10000"}) == "UG"
+    assert _voltage_class({"power": "line", "location": "underground"}) == "UG"
 
 
 def test_line_risk_s1_override():
@@ -110,9 +120,9 @@ def test_line_risk_s1_override():
     assert p0.max() < 0.1
     np.testing.assert_allclose(p[:2], p0[:2])           # <= 30 % changed: untouched
     assert (p[2:] == 0.8).all()                         # > 30 %: at least 0.8
-    # override never lowers a risk that is already above 0.8, and the cap still holds
+    # override never lowers a risk that is already above 0.8
     hi = _risk(2, forest=1.0, gust=60.0, s1=np.array([0.9, 0.0]))
-    assert (hi == 0.95).all()
+    assert hi[0] == pytest.approx(hi[1]) and (hi <= 1).all()
 
 
 # --------------------------------------------------------------------------- simulate

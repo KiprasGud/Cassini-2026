@@ -188,7 +188,8 @@ export function buildLayers(m) {
   }
 
   if (D.blocked) {
-    layers.blocked = L.geoJSON(D.blocked, { style: { color: '#6B3FA0', weight: 3, dashArray: '4 4' } }).addTo(map);
+    layers.blocked = L.geoJSON(D.blocked, { style: (f) => ({ color: '#6B3FA0', weight: 3, dashArray: f.properties?.kind === 's1_candidate' ? '4 4' : null }),
+      onEachFeature: (f, l) => l.bindTooltip(() => h('span', {}, `${f.properties?.kind || 'road'}: ${f.properties?.reason || 'needs field check'}`)) }).addTo(map);
   }
 
   if (D.s1) {

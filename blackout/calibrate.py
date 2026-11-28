@@ -119,8 +119,13 @@ def apply_plan_realistic(down, T, masts, routes, fuel_h=float("inf"), gen_fail=0
         if np.isinf(fuel_h):
             end = np.full(N, np.inf)
         else:
-            t0, _ = silent_window(local_down[m], T)
-            g = np.maximum(a, np.nan_to_num(t0, nan=np.inf) - batt[m])
+            grid_loss = masts.attrs.get("grid_loss_run_h")
+            if grid_loss is not None:
+                g = np.maximum(a, grid_loss[m])
+            else:
+                t0, _ = silent_window(local_down[m], T)
+                battery = masts.attrs.get("battery_run_h")
+                g = np.maximum(a, np.nan_to_num(t0, nan=np.inf) - (battery[m] if battery is not None else batt[m]))
             end = g + fuel_h
         covered = ok[:, None] & (T[None, :] >= a) & (T[None, :] < end[:, None])
         for visit in (refuel_visits or {}).get(mid, []):
@@ -205,7 +210,7 @@ def run_variant(state: dict, v: Variant) -> dict:
                                           s["covers"], s["depots"], s["block"], down=s["down"], T=s["T"])
         eff = routes
         if len(routes) and config.PLAN_EXCLUDE_UNVERIFIED_CREWS:
-            eff = routes[~routes["osnma"].astype(str).str.startswith("FAILED")]
+            eff = routes[routes["osnma"].astype(str).str.startswith("AUTHENTICATED")]
         visits = {}
         if v.refuel:
             H = G_plan.copy()

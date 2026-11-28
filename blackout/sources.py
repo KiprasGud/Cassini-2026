@@ -68,6 +68,8 @@ def sample_rasters(paths: list[Path], pts: gpd.GeoSeries, nodata_vals=(None,)) -
 
 # ----------------------------------------------------------------------------- power lines
 def _voltage_class(row) -> str:
+    if str(row.get("power", "")).lower() == "cable" or str(row.get("location", "")).lower() == "underground":
+        return "UG"
     if str(row.get("power")) == "minor_line":
         return "LV/MV"
     v = str(row.get("voltage") or "")
@@ -89,10 +91,22 @@ def power_segments() -> gpd.GeoDataFrame:
         lines = g[g.geom_type.isin(["LineString", "MultiLineString"])].explode(index_parts=False)
         lines = lines[lines["power"].isin(["line", "minor_line", "cable"])] if "power" in lines else lines
     if lines is not None and len(lines) and lines.length.sum() > 50_000:
-        lines = lines.copy()
+        lines = lines.reset_index(drop=True).copy()
         lines["vclass"] = lines.apply(_voltage_class, axis=1)
-        note("power_lines", "PARTIAL", "OpenStreetMap power=line/minor_line",
-             f"{lines.length.sum() / 1000:.0f} km mapped; rural low-voltage lines may be missing")
+        # Infer untagged overhead lines only when their endpoints meet a tagged distribution line.
+        from scipy.spatial import cKDTree
+        known = lines[lines.vclass.isin(["MV", "LV/MV"])]
+        endpoints = [(p[0], p[1]) for geom in known.geometry for p in (geom.coords[0], geom.coords[-1])]
+        if endpoints:
+            tree = cKDTree(endpoints)
+            for idx in lines.index[lines.vclass == "MV?"]:
+                geom = lines.at[idx, "geometry"]
+                if np.min(tree.query([geom.coords[0][:2], geom.coords[-1][:2]])[0]) <= 5:
+                    lines.at[idx, "vclass"] = "MV"
+        unknown = int((lines.vclass == "MV?").sum())
+        note("power_lines", "PARTIAL", "OpenStreetMap power=line/minor_line/cable",
+             f"{lines.length.sum() / 1000:.0f} km mapped; {unknown} lines remain unclassified; "
+             "connected untagged distribution classes inferred; rural low-voltage lines may be missing")
     else:
         # Proxy: rural medium-voltage lines mostly follow local roads.
         roads = load_roads_gdf()
@@ -106,9 +120,11 @@ def power_segments() -> gpd.GeoDataFrame:
         L = geom.length
         n = max(1, math.ceil(L / config.SEGMENT_M))
         for i in range(n):
-            segs.append((substring(geom, i * L / n, (i + 1) * L / n), vc))
+            segs.append((substring(geom, i * L / n, (i + 1) * L / n), vc, i == 0, i == n - 1))
     seg = gpd.GeoDataFrame({"vclass": [s[1] for s in segs]}, geometry=[s[0] for s in segs],
                            crs=config.METRIC_CRS)
+    seg["source_start"] = [s[2] for s in segs]
+    seg["source_end"] = [s[3] for s in segs]
     seg = seg[seg.length > 1].reset_index(drop=True)
     seg["seg_id"] = np.arange(len(seg))
     return seg

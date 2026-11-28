@@ -26,6 +26,17 @@ def test_calibration_baseline_matches_pipeline(tiny_area):
     assert round(result["peak_plan"]) == meta["peak_people_without_112"]["plan"]
 
 
+def test_node_battery_applies_only_to_nearest_mast(monkeypatch):
+    import node
+    from shapely.geometry import Point
+    masts = gpd.GeoDataFrame({"mast_id": ["a", "b"], "battery_h": [1., 2.], "coverage_m": [5000., 5000.]},
+                              geometry=[Point(24.1, 54.1), Point(24.11, 54.1)], crs=4326).to_crs(run_pipeline.config.METRIC_CRS)
+    monkeypatch.setattr(node, "load_nodes", lambda: [{"simulated": False, "mains": False, "lon": 24.1, "lat": 54.1, "battery_pct": 50}])
+    run_pipeline.apply_nodes(masts)
+    assert masts.battery_h.tolist() == [run_pipeline.config.BATTERY_H[1] * .5, 2.]
+    assert masts.battery_fixed.tolist() == [True, False]
+
+
 def test_depot_inventory_validates_and_preserves_unknowns(tmp_path, monkeypatch):
     from blackout import dispatch, sources
     import pytest

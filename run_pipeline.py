@@ -50,10 +50,12 @@ def apply_nodes(masts):
                             crs="EPSG:4326").to_crs(config.METRIC_CRS)
         masts["battery_fixed"] = False
         for n, pt in zip(live, pts):
-            hit = masts.geometry.distance(pt).values <= masts["coverage_m"].values
             est_h = max(0.5, round(config.BATTERY_H[1] * n["battery_pct"] / 100.0, 1))
-            masts.loc[hit, "battery_h"] = np.minimum(masts.loc[hit, "battery_h"], est_h)
-            masts.loc[hit, "battery_fixed"] = True
+            distances = masts.geometry.distance(pt)
+            if len(distances) and distances.min() <= 100:
+                nearest = distances.idxmin()
+                masts.loc[nearest, "battery_h"] = est_h
+                masts.loc[nearest, "battery_fixed"] = True
     return nodes
 
 
@@ -65,10 +67,14 @@ def apply_grid_topology(masts, seg, feeders):
     if topo is None:
         return feeders
     n_topo = sum(1 for t in topo if t)
+    old_lengths = [sum(float(seg.geometry.iloc[i].length) for i in f) for f in feeders if f]
     feeders = [t if t else f for t, f in zip(topo, feeders)]
+    new_lengths = [sum(float(seg.geometry.iloc[i].length) for i in f) for f in feeders if f]
     masts["feeder_mapped"] = [len(f) > 0 for f in feeders]
     src.note("feeders", "INFERRED", "OSM grid topology (substation to mast) with k-nearest fallback",
-             f"{n_topo} of {len(masts)} masts on a topological feeder path")
+             f"{n_topo} of {len(masts)} masts on a topological feeder path; "
+             f"median k-nearest length {np.median(old_lengths) if old_lengths else 0:.0f} m, "
+             f"median combined topology length {np.median(new_lengths) if new_lengths else 0:.0f} m")
     return feeders
 
 
@@ -150,6 +156,10 @@ def build_model_state():
 
     print("Modelling:")
     p_seg = model.line_risk(seg, forest, gust, soil, elev, s1_damage)
+    if s1_damage is not None:
+        baseline_p = model.line_risk(seg, forest, gust, soil, elev)
+        src.note("s1_lines", "INFERRED", "dilated Sentinel-1 forest change near power lines",
+                 f"{int((p_seg > baseline_p).sum())} segments raised; candidates require field validation")
     seg = seg.assign(p_fail=p_seg.round(3), forest=forest.round(2), gust=np.round(gust, 1),
                      onset_h=np.round(onset, 1))
     masts, feeders = model.map_masts_to_feeders(masts, seg)
@@ -195,8 +205,9 @@ def main():
     # (WP06 realism: generator failures, fuel unless crews refuel, OSNMA-failed crews excluded)
     eff, n_excluded = routes, 0
     if len(routes) and config.PLAN_EXCLUDE_UNVERIFIED_CREWS:
-        bad = routes["osnma"].astype(str).str.startswith("FAILED")
+        bad = ~routes["osnma"].astype(str).str.startswith("AUTHENTICATED")
         eff, n_excluded = routes[~bad], int(bad.sum())
+    n_excluded_crews = sum(not str(c["osnma"]).startswith("AUTHENTICATED") for c in crews) if config.PLAN_EXCLUDE_UNVERIFIED_CREWS else 0
     fuel_h = fuel_runtime()
     refuel_visits, refuel_events = ({}, [])
     if config.PLAN_REFUEL:
@@ -216,7 +227,7 @@ def main():
              f"{len(routes)} masts served ({n_late} after battery deadline); "
              + f"fuel {fuel_h:.0f} h; {len(refuel_events)} scheduled refuel visits"
              + f"; {config.PLAN_GEN_FAIL:.0%} of generators fail; crews leave at T+{config.MOBILISE_H:g} h; "
-             f"travel x{config.PLAN_TRAVEL_MULT:g}; {n_excluded} masts of OSNMA-failed crews not counted")
+             f"travel x{config.PLAN_TRAVEL_MULT:g}; {n_excluded_crews} unauthenticated crews excluded")
     alert_list = alerts.build_alerts(vill, fac)
     src.note("ewss_alerts", "SIMULATED", "village alerts with CAMF fields (EWSS not operational)",
              f"{len(alert_list)} village alerts")
@@ -244,12 +255,17 @@ def main():
         to_web(routes, "routes", ["crew", "depot", "seq", "mast_id", "operator", "depart_h",
                                   "arrive_h", "deadline_h", "on_time", "people_value", "osnma"])
     to_web(depots.assign(name=depots["name"].astype(str)), "depots", ["name"])
-    if block:
+    candidates = [(u, v, k) for u, v, k, data in G.edges(keys=True, data=True) if data.get("s1_kind") == "s1_candidate"]
+    if block or candidates:
         import osmnx as ox
-        e = ox.graph_to_gdfs(G, nodes=False).loc[block].reset_index()
+        indices = list(dict.fromkeys(list(block) + candidates))
+        e = ox.graph_to_gdfs(G, nodes=False).loc[indices].reset_index()
         # one feature per road: a two-way road is two directed graph edges (u->v, v->u)
-        e = e[~e[["u", "v"]].apply(lambda r: frozenset(r), axis=1).duplicated()][["geometry"]]
-        to_web(e.assign(blocked=True), "blocked_roads", ["blocked"])
+        e = e[~e[["u", "v"]].apply(lambda r: frozenset(r), axis=1).duplicated()].copy()
+        e["kind"] = e.get("s1_kind", pd.Series(index=e.index, dtype=object)).fillna("simulated_blocked")
+        e["reason"] = e.get("s1_reason", pd.Series(index=e.index, dtype=object)).fillna("simulated closure")
+        e["blocked"] = e["kind"] != "s1_candidate"
+        to_web(e, "blocked_roads", ["blocked", "kind", "reason"])
     else:  # never leave a previous run's blocked roads on the map
         (config.WEB_DATA / "blocked_roads.geojson").write_text(
             '{"type": "FeatureCollection", "features": []}', encoding="utf-8")
@@ -297,6 +313,7 @@ def main():
                              "generator_failure": config.PLAN_GEN_FAIL, "mobilise_h": config.MOBILISE_H,
                              "travel_mult": config.PLAN_TRAVEL_MULT,
                              "osnma_failed_crews_excluded": bool(config.PLAN_EXCLUDE_UNVERIFIED_CREWS)},
+        "osnma_unauthenticated_crews_excluded": n_excluded_crews,
         "plan_range": (cal or {}).get("metrics", {}).get("peak_people_plan_range"),
         "osnma": osnma,
         "crews": [{k: c[k] for k in ("crew", "depot", "osnma", "return_h")} for c in crews],

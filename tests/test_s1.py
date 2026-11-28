@@ -125,6 +125,19 @@ def test_pre_early_stability(raw):
     assert not changed[10:17, 8:15].any() and changed.sum() < ref.sum()
 
 
+@pytest.mark.parametrize("corrupt", [False, True])
+def test_optional_early_bad_input_is_skipped(raw, corrupt):
+    from blackout.sources import PROVENANCE
+    early = raw / "s1" / s1_change.EARLY_NAME
+    if corrupt:
+        early.write_bytes(b"not a raster")
+    else:
+        write_tif(early, base_pre(), transform=from_origin(W0, N0, DX * 2, DY))
+    with pytest.warns(RuntimeWarning, match="stability check skipped"):
+        assert s1_change.change_raster() is not None
+    assert "stability check skipped" in PROVENANCE["s1_change"]["detail"]
+
+
 def test_road_fractions(raw):
     ch = s1_change.change_raster()
     roads = roads_gdf(((13, 4), (13, 18)),     # forest road through the drop patch

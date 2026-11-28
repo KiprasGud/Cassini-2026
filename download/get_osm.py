@@ -29,6 +29,7 @@ LAYERS = {
     "forest": {"landuse": "forest", "natural": "wood"},
 }
 KEEP = ["power", "voltage", "operator", "man_made", "tower:type", "communication:mobile_phone",
+        "communication:television", "communication:radio", "location",
         "amenity", "social_facility", "place", "name", "population", "landuse", "natural"]
 
 
