@@ -1,5 +1,78 @@
 # CLAUDE.md
 
-Read and follow [AGENTS.md](AGENTS.md) before doing anything in this repo. In short: find your work package
-in `docs/PLAN.md`, read `docs/CONTRACTS.md` and your own brief in `docs/workpackages/`, edit only the files
-your brief says you own, work on branch `wp/<xx>-<slug>`, and leave a hand-off note in `docs/handoff/`.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Read first
+This repo is built by ~10 parallel work packages that never coordinate directly. **Before editing anything,
+read [AGENTS.md](AGENTS.md)**, find your work package (WP00–WP10) in [docs/PLAN.md](docs/PLAN.md), then read
+[docs/CONTRACTS.md](docs/CONTRACTS.md) and only your brief in `docs/workpackages/`. Edit only files your brief
+says you own, work on branch `wp/<xx>-<slug>` (from tag `baseline-v1`), and leave a hand-off note in
+`docs/handoff/WPxx.md`. Only WP00 edits `run_pipeline.py`, `config.py`, `blackout/{sources,model,dispatch,alerts}.py`
+and `web/data/`.
+
+## What this is
+"112 Blackout Forecaster" (CASSINI Hackathon, Challenge 2): forecasts which villages in a Lithuanian district
+(Varėna) lose mobile coverage — and therefore 112 — after a storm cuts power to masts, dispatches generator
+crews, and drafts Galileo EWSS warnings. Scenario: the 22 Aug 2026 storm. Copernicus and Galileo use is a
+hard requirement of the competition.
+
+## Commands
+```powershell
+pip install -r requirements.txt                 # Python 3.12, pinned versions
+python -m http.server 8000 --directory web      # view the demo (web/data is committed)
+python download/get_osm.py                      # OSM layers -> data/raw/osm (slow Overpass, 5-20 min, no account)
+python run_pipeline.py                          # full model -> web/data/*.geojson, meta.json (~20 s)
+python osnma/run_osnma.py --sample              # Galileo OSNMA on OSNMAlib's bundled recording
+python osnma/run_osnma.py --gnsslogger data/raw/gnss/<file>.txt [--chipset mediatek]
+python -m pytest tests/test_<module>.py -q      # single test file (pytest is pinned; tests/ is created by WPs)
+python -m pytest tests/test_<module>.py::test_name -q
+```
+On Windows with a deep checkout path, create the venv at a short path (`uv venv C:\venvs\cassini`) — long
+paths break numpy wheels. Scripts call `sys.stdout.reconfigure(encoding="utf-8")` because Lithuanian names
+crash the default console codec.
+
+Account-based downloads (`download/get_s1.py`, `get_era5.py`, `get_cells.py`) read keys from `.env` /
+`%USERPROFILE%\.cdsapirc`; see `docs/DATA.md`. They have not been exercised end-to-end yet — the committed
+Sentinel-1 files came from manual Copernicus Browser exports.
+
+## Architecture (the big picture)
+`run_pipeline.py` is the only orchestrator; it runs these stages in order:
+
+1. **Inputs with provenance** (`blackout/sources.py`): every loader returns data in `config.METRIC_CRS`
+   (EPSG:3346) and falls back to a labelled placeholder when a file in `data/raw/` is missing. Each loader
+   calls `note(layer, STATUS, source, detail)` with STATUS ∈ REAL/PARTIAL/INFERRED/SIMULATED; these notes end
+   up in `web/data/meta.json → provenance` and are shown as badges in the UI. Keeping these labels honest is a
+   product requirement, not a nicety.
+2. **Line risk** (`blackout/model.line_risk`): power lines split into ~1 km segments; logistic score of forest
+   corridor share, ERA5 gust, soil wetness and DEM exposure, scaled by voltage class; intercept
+   `config.RISK_INTERCEPT` is calibrated to the national Aug 2026 outage share (~13 % of masts off air).
+   Sentinel-1 damage (`blackout/s1_change.py`, forest-masked VV drop > 3 dB between the 21 and 27 Aug passes)
+   raises p_fail on confirmed segments.
+3. **Masts → feeders → Monte Carlo** (`model.map_masts_to_feeders`, `model.simulate`): each mast depends on
+   nearby distribution segments; 300 runs sample failures, onset, battery (2–12 h) and restoration →
+   `down[mast, run, t]`.
+4. **Village silence** (`model.village_silence`): a village is without 112 only when **all** masts covering it,
+   of any operator, are down (EU 112 calls use any network). Produces hourly probability series 0–36 h.
+5. **Dispatch** (`blackout/dispatch.py`): OSM road graph minus roads blocked by Sentinel-1 change; greedy
+   crew assignment from fire stations by people-value ÷ arrival time vs battery deadline; crew trust flags
+   come from `data/processed/osnma_status.json` (Galileo OSNMA) if present.
+6. **Plan effect** (`model.apply_plan`, `model.plan_effect`): re-simulates with generators at served masts →
+   `people_kept_connected`, `people_hours_avoided_0_36` in `meta.json`.
+7. **Alerts + export** (`blackout/alerts.py`, `to_web` in `run_pipeline.py`): CAMF-like EWSS warnings (simulated)
+   and EPSG:4326 exports to `web/data/`. List-valued properties are written as JSON text and parsed back in
+   `web/index.html` (fiona cannot store lists).
+
+`web/index.html` is a single Leaflet page with no build step; it reads only `web/data/*` and must tolerate
+optional keys being absent (schema in `docs/CONTRACTS.md` C09).
+
+Work packages add new modules (`blackout/environment.py`, `masts.py`, `grid.py`, `calibrate.py`, `ewss.py`,
+`node/`) that return `None` when their inputs are missing; WP00 swaps them into the stages above per their
+hand-off notes.
+
+## Data rules
+- `data/raw/` is gitignored except small area-cropped Copernicus files (`s1/pre.tif`, `s1/post.tif`,
+  `dem/copernicus_dem_area.tif`, `ghsl/ghsl_pop_2025_area.tif`); exceptions are listed in `.gitignore`.
+- The repo is public. OpenCelliD data must be credited visibly (CC BY-SA); OSM is ODbL.
+- Study area and storm dates live in `config.py` (`BBOX`, `AREA_OSM_QUERY`, `STORM_START_UTC`, `S1_PRE/POST`);
+  villages are clipped to the municipality polygon `data/raw/osm/area.gpkg` (the box also covers Belarus).
+- Model assumptions and their justification are in `docs/MODEL.md`; keep it in sync with code changes.
