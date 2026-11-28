@@ -163,7 +163,7 @@ export function renderHitFirst() {
   };
   const cols = ['hitMuni', 'hitStatus', 'hitOnset', 'hitP', 'hitGust', 'hitPeak', 'hitFirstLoss'];
   box.replaceChildren(h('h2', {}, tr('hitTitle')), head,
-    h('div', { className: 'crew-table-wrap' }, h('table', { className: 'crew-table hit-table' },
+    h('div', { className: 'crew-table-wrap', tabindex: 0 }, h('table', { className: 'crew-table hit-table' },
       h('thead', {}, h('tr', {}, ...cols.map((k) => h('th', { scope: 'col' }, tr(k))))),
       h('tbody', {}, ...rows.slice(0, 20).map(tr_)))));
   box.hidden = false;
@@ -217,7 +217,7 @@ export function renderWeather() {
     const temp = h('tr', {}, h('th', { scope: 'row' }, tr('wxTemp')), ...days.map((d) => h('td', { className: 'num' }, `${deg(d.t_min)}…${deg(d.t_max)}`)));
     box.replaceChildren(...[title,
       h('p', { className: 'sub' }, tr('wxSubMuni').replace('{m}', short(r.name || (state.D.meta || {}).area))),
-      h('div', { className: 'crew-table-wrap' }, h('table', { className: 'crew-table wx-table' }, h('thead', {}, head),
+      h('div', { className: 'crew-table-wrap', tabindex: 0 }, h('table', { className: 'crew-table wx-table' }, h('thead', {}, head),
         h('tbody', {}, line('wxGust', 'gust_max'), line('wxWind', 'wind_mean'), line('wxRain', 'precip_mm'), temp))),
       days.some((d) => d.gust_max >= 20) ? h('p', { className: 'sub wx-storm-note' }, `■ ${tr('wxStorm')}`) : null,
       sourceLine(rows)].filter(Boolean));
@@ -229,7 +229,8 @@ export function renderWeather() {
   const tr_ = (r) => {
     const days = showDays(r.daily);
     const top = days.reduce((a, d) => (!a || d.gust_max > a.gust_max ? d : a), null);
-    const rain = days.reduce((a, d) => a + (d.precip_mm || 0), 0);
+    const rain = days.length && days.every((d) => Number.isFinite(d.precip_mm))
+      ? days.reduce((sum, d) => sum + d.precip_mm, 0) : null;
     const tmin = Math.min(...days.map((d) => d.t_min).filter(Number.isFinite));
     const tmax = Math.max(...days.map((d) => d.t_max).filter(Number.isFinite));
     const row = h('tr', {},
@@ -243,7 +244,7 @@ export function renderWeather() {
   };
   const cols = ['hitMuni', 'hitStatus', 'wxWindiest', 'wxGust', 'wxRainSum', 'wxTemp'];
   box.replaceChildren(title, h('p', { className: 'sub' }, tr('wxSubLt')),
-    h('div', { className: 'crew-table-wrap wx-lt' }, h('table', { className: 'crew-table wx-table' },
+    h('div', { className: 'crew-table-wrap wx-lt', tabindex: 0 }, h('table', { className: 'crew-table wx-table' },
       h('thead', {}, h('tr', {}, ...cols.map((k) => h('th', { scope: 'col' }, tr(k))))),
       h('tbody', {}, ...list.map(tr_)))),
     ...[sourceLine(rows)].filter(Boolean));

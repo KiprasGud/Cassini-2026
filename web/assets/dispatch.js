@@ -27,7 +27,7 @@ export function renderDispatch() {
       h('td', {}, h('span', { className:`badge ${bad ? 'SIMULATED' : 'REAL'}`, title:`${bad ? tr('unverified') : tr('verified')} (${p.osnma || ''})`, 'aria-label': bad ? tr('unverified') : tr('verified') }, bad ? '✗' : '✓')));
   });
   const head = h('tr', {}, ...['colCrew', 'colMast', 'arrives', 'colBattery', 'colMargin', 'colGalileo'].map((k) => h('th', { scope:'col' }, tr(k))));
-  el.replaceChildren(h('div', { className:'crew-table-wrap' }, h('table', { className:'crew-table' }, h('thead', {}, head), h('tbody', {}, ...rows))));
+  el.replaceChildren(h('div', { className:'crew-table-wrap', tabindex:0 }, h('table', { className:'crew-table' }, h('thead', {}, head), h('tbody', {}, ...rows))));
 }
 
 export function renderCrewStat() {

@@ -80,7 +80,29 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   await evaluate(`(async () => { const {zoomTo} = await import('/assets/panels.js'); zoomTo(${JSON.stringify(alertData.area.village_id)}); })()`);
   const alertText = await evaluate("document.querySelector('#alert').textContent");
   assert.ok(alertText.includes(alertData.instruction_lt) && alertText.includes(alertData.instruction_en));
+  const translations = await evaluate("Object.fromEntries([...document.querySelectorAll('#alert p[lang]')].map(p => [p.lang, p.textContent]))");
+  for (const lang of ['lt', 'en', 'pl', 'ru']) {
+    if (alertData['instruction_' + lang]) assert.equal(translations[lang], alertData['instruction_' + lang]);
+  }
   assert.ok(!alertData.camf_hex || alertText.includes(alertData.camf_hex));
+  const halfHour = await evaluate(`(async () => {
+    const { state } = await import('/assets/state.js');
+    const { setT } = await import('/assets/panels.js');
+    const village = state.D.villages.features[0].properties;
+    const saved = { ...village };
+    const query = state.villageQuery;
+    try {
+      Object.assign(village, { name: 'Half-hour fixture', median_silent_start_h: 4.5 });
+      state.villageQuery = village.name;
+      setT(state.t);
+      return document.querySelector('#rank .v-when b').textContent;
+    } finally {
+      Object.assign(village, saved);
+      state.villageQuery = query;
+      setT(state.t);
+    }
+  })()`);
+  assert.equal(halfHour, 'T+4.5 h', 'ranking preserves half-hour outage estimates');
   await evaluate("document.querySelector('#langBtn').click()");
   assert.equal(await evaluate('document.documentElement.lang'), 'lt');
   await evaluate("document.querySelector('#langBtn').click()");
@@ -207,6 +229,19 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     view: document.querySelector('#viewSeg [aria-pressed=true]').dataset.view, wx: !document.getElementById('wxBox').hidden,
     status: document.getElementById('statusBanner').hidden, stats: getComputedStyle(document.querySelector('.stats')).display })`);
   assert.deepEqual([allLt.picker, allLt.first, allLt.view, allLt.wx, allLt.status, allLt.stats], ['lt', 'lt', 'lt', true, true, 'none'], 'All Lithuania view');
+  const rainTotals = await evaluate(`(async () => {
+    const { state } = await import('/assets/state.js');
+    const { renderWeather } = await import('/assets/live.js');
+    const day = precip_mm => ({ date: '2026-11-29', hours: 24, gust_max: 10, precip_mm });
+    state.wx = { municipalities: [[], [null], [3, null], [0, 0], [1, 2]].map((rain, i) => ({
+      slug: 'test-' + i, name: 'Rain fixture ' + i, daily: rain.map(day)
+    })) };
+    renderWeather();
+    return [...document.querySelectorAll('.wx-lt tbody tr')]
+      .filter(row => row.cells[0].textContent.startsWith('Rain fixture'))
+      .map(row => row.cells[4].textContent);
+  })()`);
+  assert.deepEqual(rainTotals, ['–', '–', '–', '0', '3'], 'rainfall totals preserve missing values and measured zero');
   // browser "Forecast now" mirrors download/get_forecast.py (tests/test_forecast_window.py vectors)
   const rules = await evaluate(`(async () => { const W = await import('/assets/weather.js');
     const H = 3600000, t0 = Date.UTC(2026, 11, 1), times = Array.from({ length: 168 }, (_, i) => t0 + i * H);

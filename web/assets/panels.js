@@ -80,7 +80,7 @@ function renderRank(vs) {
     const name = h('b', {}, String(p.name || ''));
     if (p.vulnerability > 1) name.append(h('span', { className:'care' }, tr('careTag')));
     const nearby = state.lang === 'lt' ? `${ltPlural(p.n_masts_covering, 'bokštas', 'bokštai', 'bokštų')} netoliese` : tr('mastsNear');
-    const when = p.median_silent_start_h == null ? '–' : clock(Math.round(p.median_silent_start_h * 2) / 2, 0);
+    const when = clock(p.median_silent_start_h);
     const lead = p.median_silent_start_h == null ? null : hoursFromNow(p.median_silent_start_h);
     return h('button', { type:'button', className:'v-row', onclick:() => zoomTo(p.village_id) }, bar,
       h('span', { className:'v-main' }, name, h('span', { className:'sub' }, `${p.population.toLocaleString()} ${tr('people')} · ${p.n_masts_covering} ${nearby}`)),
