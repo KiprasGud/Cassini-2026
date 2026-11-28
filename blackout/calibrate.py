@@ -191,7 +191,7 @@ def _overrides(v: Variant):
         dispatch.MAX_JOBS_PER_CREW, dispatch.MOBILISE_H, config.CREWS_PER_DEPOT, config.SETUP_H = saved
 
 
-def _graph(G, mult):
+def scale_travel_time(G, mult):
     if mult == 1.0:
         return G
     H = G.copy()
@@ -205,7 +205,7 @@ def run_variant(state: dict, v: Variant) -> dict:
     from blackout import dispatch
     s = state
     with _overrides(v):
-        routes, crews = dispatch.dispatch(_graph(s["G"], v.travel_mult), s["masts"], s["vill"],
+        routes, crews = dispatch.dispatch(scale_travel_time(s["G"], v.travel_mult), s["masts"], s["vill"],
                                           s["covers"], s["depots"], s["block"])
     down_plan = apply_plan_realistic(s["down"], s["T"], s["masts"], routes, v.fuel_h, v.gen_fail)
     h = headline(s["vill"], s["covers"], s["down"], down_plan, s["T"])
@@ -253,7 +253,23 @@ def verify_baseline(state: dict) -> dict:
     series = (np.array(s["vill"]["p_series"].tolist()) * pop[:, None]).sum(0)
     # one interval per mast and simulation (needed by apply_plan_realistic)
     n_runs = (np.diff(down.astype(np.int8), axis=2) == 1).sum(2) + down[:, :, 0]
+    # out-of-sample: the plan was chosen on the same 300 simulations it is scored on; re-score it
+    # on 300 fresh storm outcomes (different seed, same inputs and batteries)
+    saved = config.SEED
+    try:
+        config.SEED = saved + 1000
+        T2, down2, _ = model.simulate(s["seg"], s["p_seg"], s["onset"], s["masts"], s["feeders"])
+        vill2, _ = model.village_silence(s["villages"], s["masts"], down2, T2, s["fac"])
+    finally:
+        config.SEED = saved
+    oos = headline(vill2, s["covers"], down2, model.apply_plan(down2, T2, s["masts"], routes), T2)
+    ins = headline(s["vill"], s["covers"], down, ref, T)
+    spoofed = routes[routes["osnma"].astype(str).str.startswith("FAILED")] if len(routes) else routes
     return {"apply_plan_identical_to_mine": bool((ref == mine).all()),
+            "in_sample_peak": [round(ins["peak_no_plan"]), round(ins["peak_plan"])],
+            "out_of_sample_peak": [round(oos["peak_no_plan"]), round(oos["peak_plan"])],
+            "legs_by_osnma_failed_crew": int(len(spoofed)),
+            "masts_synthetic_feeder": int((~s["masts"]["feeder_mapped"]).sum()),
             "hour_index_exact": bool(np.allclose(T[idx], hours)),
             # p_series is rounded to 0.01 in model.village_silence -> small differences expected
             "series_vs_bruteforce_max_abs_people": round(float(np.abs(series - brute).max()), 1),
