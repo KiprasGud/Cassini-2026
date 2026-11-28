@@ -29,7 +29,8 @@ jobs:
       - run: ruff format --check node/server.py
 
   ui-smoke:
-    runs-on: ubuntu-latest
+    # Playwright 1.53.2 has no browser build for ubuntu-latest (26.04); pin the last supported image
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
