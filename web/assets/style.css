@@ -1,5 +1,6 @@
 /* 112 Blackout Forecaster - UI v2 (WP09). Warm, solid colours only. Tokens mirror the Figma file. */
 :root {
+  --risk-1: #fee8a3; --risk-2: #c6bd76; --risk-3: #8d956f; --risk-4: #526e70; --risk-5: #17365c;
   --bg: #FAF6F0;
   --card: #FFFFFF;
   --sunken: #F3EBDF;
@@ -14,16 +15,36 @@
   --warn-soft: #FBEBC8;
   --bad: #A8352A;
   --bad-soft: #F6DAD6;
-  --risk-1: #F3E3C3;
-  --risk-2: #EBC27E;
-  --risk-3: #D9824F;
-  --risk-4: #B8472F;
-  --risk-5: #7E2A20;
   --r-md: 12px;
   --r-lg: 16px;
   --shadow: 0 2px 8px rgba(43, 38, 34, .08);
   --gap: 24px;
 }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg:#171b20; --card:#232a32; --sunken:#313a44; --line:#53606b; --text:#f2f4f5; --muted:#c6cdd2; --primary:#f08c75; --primary-soft:#5c302c; --good:#a2ded1; --good-soft:#204942; --warn:#ffdc8a; --warn-soft:#59451f; --bad:#ffb4a7; --bad-soft:#613630; }
+  :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.8); }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg:#171b20; --card:#232a32; --sunken:#313a44; --line:#53606b; --text:#f2f4f5; --muted:#c6cdd2; --primary:#f08c75; --primary-soft:#5c302c; --good:#a2ded1; --good-soft:#204942; --warn:#ffdc8a; --warn-soft:#59451f; --bad:#ffb4a7; --bad-soft:#613630; }
+:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.8); }
+:root[data-theme="dark"] .empty-hint, :root[data-theme="dark"] button.active { color: var(--text); }
+.skip-link { position:absolute; left:-9999px; top:0; background:var(--primary); color:#fff; padding:10px 16px; z-index:3000; }
+.skip-link:focus { position:fixed; left:12px; top:12px; }
+.steps { list-style:none; margin:0; padding:0; }
+.alert-heading { margin-top:8px; }
+.tl-btn { min-width:44px; min-height:44px; padding:8px; }
+.key-moments { display:flex; flex-wrap:wrap; gap:6px; padding:0 24px 12px; }
+.km-btn { min-height:44px; padding:4px 10px; font-size:12px; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-tooltip { background:var(--card); color:var(--text); }
+@media (max-width:699px) {
+  .timeline { flex-wrap:wrap; gap:8px; }
+  .timeline input[type=range] { flex:1 1 140px; }
+  .page { padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+  .bottomnav { padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+  .bottomnav button, .leaflet-control-layers-toggle { min-width:44px; min-height:44px; }
+  .v-main b, .v-main .sub { overflow-wrap:anywhere; }
+}
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
 
 * { box-sizing: border-box; }
 
@@ -381,6 +402,17 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); height:
 .leaflet-control-layers-list label span span { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .leaflet-control-layers-selector, .leaflet-control-layers-selector::after { transition: none; } }
 .leaflet-control-layers-list { max-height: min(340px, 55vh); overflow-y: auto; }
+.chart-no-plan { color: var(--bad); }
+.chart-plan { color: var(--good); }
+
+/* Keep timeline controls and navigation within narrow screens. */
+@media (max-width: 699px) {
+  .timeline { flex-wrap: wrap; gap: 8px; }
+  .timeline input[type=range] { flex: 1 1 140px; }
+  .page { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .bottomnav { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .bottomnav button, .leaflet-control-layers-toggle { min-width: 44px; min-height: 44px; }
+}
 
 /* loading / error / empty states (issue #60) */
 .map-loading { position: absolute; inset: 0; z-index: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(250, 246, 240, .85); color: var(--text); font-weight: 500; }

@@ -8,6 +8,7 @@ export const state = {
   legendControl: null,
   t: 0, // hour shown on the timeline
   playTimer: null,
+  playbackSpeed: 1,
   storyTimer: null,
   liveTimer: null,
   usePlan: false,
@@ -37,12 +38,6 @@ export const getJson = async (url) => {
   }
 };
 
-export const ramp = (p) => (
-  p >= 0.75 ? '#7E2A20'
-    : p >= 0.5 ? '#B8472F'
-      : p >= 0.25 ? '#D9824F'
-        : p >= 0.05 ? '#EBC27E'
-          : '#F3E3C3'
-);
+export const ramp = (p) => getComputedStyle(document.documentElement).getPropertyValue(p >= 0.75 ? '--risk-5' : p >= 0.5 ? '--risk-4' : p >= 0.25 ? '--risk-3' : p >= 0.05 ? '--risk-2' : '--risk-1').trim();
 export const pick = (o, k) => (state.usePlan && o[k + '_plan'] !== undefined) ? o[k + '_plan'] : o[k];
 export const maxHour = () => (state.D.meta.hours ? state.D.meta.hours.length : 37) - 1;

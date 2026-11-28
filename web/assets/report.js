@@ -2,6 +2,7 @@
 import { state, ramp } from './state.js';
 import { loadData } from './data.js';
 import { renderTimelineChart } from './chart.js';
+import { h } from './dom.js';
 
 const STR = {
   en: {
@@ -172,37 +173,26 @@ function render() {
   renderMapSnapshot();
 
   const top10 = vs.slice().sort((a, b) => b.priority - a.priority || b.population - a.population).slice(0, 10);
-  document.getElementById('villList').innerHTML = top10.map((p, i) => (
-    `<div class="v-row"><span class="rank">${i + 1}</span><span class="bar" style="background:${ramp(p.p_silent_24h)}"></span>`
-    + `<span class="v-main"><b>${p.name}</b><span class="sub">${p.population.toLocaleString()} ${t('people')}</span></span>`
-    + `<span class="v-when"><b>${p.median_silent_start_h == null ? '–' : 'T+' + Math.round(p.median_silent_start_h) + ' h'}</b>`
-    + `<span class="sub">${(p.p_silent_24h * 100).toFixed(0)}%</span></span></div>`
-  )).join('');
+  document.getElementById('villList').replaceChildren(...top10.map((p, i) => {
+    const bar = h('span', { className:'bar' }); bar.style.background = ramp(p.p_silent_24h);
+    return h('div', { className:'v-row' }, h('span', { className:'rank' }, String(i + 1)), bar, h('span', { className:'v-main' }, h('b', {}, String(p.name || '')), h('span', { className:'sub' }, `${p.population.toLocaleString()} ${t('people')}`)), h('span', { className:'v-when' }, h('b', {}, p.median_silent_start_h == null ? '–' : `T+${Math.round(p.median_silent_start_h)} h`), h('span', { className:'sub' }, `${(p.p_silent_24h * 100).toFixed(0)}%`)));
+  }));
 
-  document.getElementById('crewList').innerHTML = legs.map((p) => {
+  const cards = legs.map((p) => {
     const bad = String(p.osnma || '').startsWith('FAILED');
-    return `<div class="crew"><div class="crew-head"><span>${p.crew} → ${p.mast_id}</span>`
-      + `<span class="badge ${bad ? 'SIMULATED' : 'REAL'}">${bad ? t('unverified') : t('verified')}</span></div>`
-      + `<div class="sub">${t('arrives')} T+${p.arrive_h} h · ${t('battery')} T+${p.deadline_h} h · ${p.on_time ? t('onTime') + ' ✔' : t('late') + ' ✖'}</div></div>`;
-  }).join('') || `<div class="sub">${t('noDispatch')}</div>`;
+    return h('div', { className:'crew' }, h('div', { className:'crew-head' }, h('span', {}, `${p.crew} → ${p.mast_id}`), h('span', { className:`badge ${bad ? 'SIMULATED' : 'REAL'}` }, bad ? t('unverified') : t('verified'))), h('div', { className:'sub' }, `${t('arrives')} T+${p.arrive_h} h · ${t('battery')} T+${p.deadline_h} h · ${p.on_time ? t('onTime') : t('late')}`));
+  });
+  document.getElementById('crewList').replaceChildren(...(cards.length ? cards : [h('div', { className:'sub' }, t('noDispatch'))]));
 
   if (Array.isArray(D.nodes) && D.nodes.length) {
     document.getElementById('nodesSection').hidden = false;
-    document.querySelector('#nodesTable tbody').innerHTML = D.nodes.map((n) => (
-      `<tr><td>${n.node_id}</td><td>${n.village_name || '–'}</td><td>${n.mains ? 'ON' : 'OFF'}</td>`
-      + `<td class="num">${n.battery_pct}%</td><td>${n.ts_utc}</td>`
-      + `<td><span class="badge ${n.simulated ? 'SIMULATED' : 'REAL'}">${n.simulated ? 'Simulated' : 'Live'}</span></td></tr>`
-    )).join('');
+    document.querySelector('#nodesTable tbody').replaceChildren(...D.nodes.map((n) => h('tr', {}, h('td', {}, String(n.node_id || '')), h('td', {}, String(n.village_name || '–')), h('td', {}, n.mains ? 'ON' : 'OFF'), h('td', { className:'num' }, `${n.battery_pct}%`), h('td', {}, String(n.ts_utc || '')), h('td', {}, h('span', { className:`badge ${n.simulated ? 'SIMULATED' : 'REAL'}` }, n.simulated ? 'Simulated' : 'Live')))));
   }
 
   const provEntries = Object.entries(meta.provenance || {});
-  document.getElementById('provChips').innerHTML = provEntries.map(([k, v]) => (
-    `<span class="chip">${k.replace(/_/g, ' ')} <span class="badge ${v.status}">${cap(v.status)}</span></span>`
-  )).join('');
-  document.querySelector('#provTable tbody').innerHTML = provEntries.map(([k, v]) => (
-    `<tr><td>${k.replace(/_/g, ' ')}</td><td><span class="badge ${v.status}">${cap(v.status)}</span></td>`
-    + `<td>${v.source}${v.detail ? ' – ' + v.detail : ''}</td></tr>`
-  )).join('');
+  const badge = (v) => { const status = ['REAL','PARTIAL','INFERRED','SIMULATED'].includes(v.status) ? v.status : 'SIMULATED'; return h('span', { className:`badge ${status}` }, cap(status)); };
+  document.getElementById('provChips').replaceChildren(...provEntries.map(([k, v]) => h('span', { className:'chip' }, k.replace(/_/g, ' '), ' ', badge(v))));
+  document.querySelector('#provTable tbody').replaceChildren(...provEntries.map(([k, v]) => h('tr', {}, h('td', {}, k.replace(/_/g, ' ')), h('td', {}, badge(v)), h('td', {}, `${v.source || ''}${v.detail ? ' – ' + v.detail : ''}`))));
 }
 
 (async () => {

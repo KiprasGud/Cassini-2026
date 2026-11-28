@@ -5,6 +5,16 @@ import { map, paintMap } from './map.js';
 import { renderTimelineChart } from './chart.js';
 import { writeHash } from './urlstate.js';
 import { refreshOpenPopups } from './popup.js';
+import { h } from './dom.js';
+
+let announcementTimer = null;
+let latestAnnouncement = '';
+function localTime(t) {
+  const raw = state.D.meta.storm_start_utc;
+  const date = raw && new Date(/(?:Z|[+-]\d\d:\d\d)$/i.test(raw) ? raw : raw + 'Z');
+  if (!date || Number.isNaN(date.getTime())) return `T+${t} h`;
+  return new Intl.DateTimeFormat(state.lang === 'lt' ? 'lt-LT' : 'en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/Vilnius', timeZoneName:'short' }).format(new Date(date.getTime() + t * 3600000));
+}
 
 /** Move the timeline to hour `nt` and redraw everything that depends on it. */
 export function setT(nt) {
@@ -13,7 +23,8 @@ export function setT(nt) {
   state.t = Math.max(0, Math.min(maxH, nt));
   const { t } = state;
   document.getElementById('slider').value = t;
-  document.getElementById('tlabel').textContent = `T+${t} h`;
+  document.getElementById('slider').setAttribute('aria-valuetext', `${state.lang === 'lt' ? 'valanda' : 'hour'} ${t}, ${localTime(t)}`);
+  document.getElementById('tlabel').textContent = `T+${t} h · ${localTime(t)}`;
   if (t > 0) hideEmptyHint();
 
   paintMap(t);
@@ -22,7 +33,12 @@ export function setT(nt) {
   document.getElementById('sPeople').textContent = peopleVal.toLocaleString();
   document.getElementById('sPeopleCard').classList.toggle('critical', peopleVal >= 500);
   const vs = D.villages.features.map((f) => f.properties);
-  document.getElementById('sVill').textContent = vs.filter((p) => (pick(p, 'p_series')[t] || 0) > 0.5).length;
+  const count = vs.filter((p) => (pick(p, 'p_series')[t] || 0) > 0.5).length;
+  document.getElementById('sVill').textContent = count;
+  latestAnnouncement = state.lang === 'lt' ? `Valanda ${t}, ${localTime(t)}: ${count} gyvenvietės be ryšio, ${peopleVal} gyventojų be 112${state.usePlan ? ', su planu' : ''}.` : `Hour ${t}, ${localTime(t)}: ${count} villages likely cut off, ${peopleVal} people without 112${state.usePlan ? ', with plan' : ''}.`;
+  if (state.playTimer) {
+    if (!announcementTimer) announcementTimer = setTimeout(() => { document.getElementById('srLive').textContent = latestAnnouncement; announcementTimer = null; }, 1000);
+  } else { if (announcementTimer) clearTimeout(announcementTimer); announcementTimer = null; document.getElementById('srLive').textContent = latestAnnouncement; }
   document.getElementById('sMasts').textContent =
     `${Math.round(D.masts.features.reduce((a, f) => a + (pick(f.properties, 'p_down_series')[t] || 0), 0))} / ${D.masts.features.length}`;
 
@@ -45,18 +61,16 @@ function renderRank(vs) {
     rankEl.replaceChildren(empty);
     return;
   }
-  rankEl.innerHTML = rank.map((p) => (
-    `<button type="button" class="v-row" data-id="${p.village_id}">
-      <span class="risk-bar" style="background:${ramp(p.p_silent_24h)}"></span>
-      <span class="v-main"><b>${p.name}${p.vulnerability > 1 ? `<span class="care">${tr('careTag')}</span>` : ''}</b>
-        <span class="sub">${p.population.toLocaleString()} ${tr('people')} · ${p.n_masts_covering} ${state.lang === 'lt' ? `${ltPlural(p.n_masts_covering, 'bokštas', 'bokštai', 'bokštų')} netoliese` : tr('mastsNear')}</span></span>
-      <span class="v-when"><b style="color:${p.p_silent_24h >= 0.5 ? '#A8352A' : 'inherit'}">${p.median_silent_start_h === null || p.median_silent_start_h === undefined ? '–' : 'T+' + Math.round(p.median_silent_start_h) + ' h'}</b>
-        <span class="sub">${(p.p_silent_24h * 100).toFixed(0)}% · ${tr('cutOffAt')}</span></span>
-    </button>`
-  )).join('');
-  document.querySelectorAll('#rank .v-row').forEach((row) => {
-    row.onclick = () => zoomTo(row.dataset.id);
-  });
+  rankEl.replaceChildren(...rank.map((p) => {
+    const bar = h('span', { className:'risk-bar', 'aria-hidden':'true' }); bar.style.background = ramp(p.p_silent_24h);
+    const name = h('b', {}, String(p.name || ''));
+    if (p.vulnerability > 1) name.append(h('span', { className:'care' }, tr('careTag')));
+    const nearby = state.lang === 'lt' ? `${ltPlural(p.n_masts_covering, 'bokštas', 'bokštai', 'bokštų')} netoliese` : tr('mastsNear');
+    const when = p.median_silent_start_h == null ? '–' : `T+${Math.round(p.median_silent_start_h)} h`;
+    return h('button', { type:'button', className:'v-row', onclick:() => zoomTo(p.village_id) }, bar,
+      h('span', { className:'v-main' }, name, h('span', { className:'sub' }, `${p.population.toLocaleString()} ${tr('people')} · ${p.n_masts_covering} ${nearby}`)),
+      h('span', { className:'v-when' }, h('b', {}, when), h('span', { className:'sub' }, `${(p.p_silent_24h * 100).toFixed(0)}% · ${tr('cutOffAt')}`)));
+  }));
 }
 
 export function syncPlanUI() {
@@ -82,7 +96,7 @@ export function setPlan(on) {
 export function showTab(name) {
   state.tab = name;
   document.querySelectorAll('.lower .panel').forEach((p) => p.classList.toggle('on', p.dataset.panel === name));
-  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  document.querySelectorAll('#tabs button').forEach((b) => { const active = b.dataset.tab === name; b.setAttribute('aria-selected', String(active)); b.tabIndex = active ? 0 : -1; });
   document.querySelectorAll('#bottomnav button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === name)));
   writeHash();
 }
@@ -94,35 +108,31 @@ export function zoomTo(id) {
       l.openPopup();
     }
   });
-  showAlert(id);
+  showAlert(id, true);
 }
 
-export function showAlert(id) {
+export function showAlert(id, focus = false) {
   state.selectedVillageId = id;
   const a = (state.D.alerts || []).find((x) => x.area && x.area.village_id === id);
   const el = document.getElementById('alert');
   writeHash();
   if (!a) {
     el.textContent = tr('noAlert');
+    if (focus) el.focus();
     return;
   }
-  const camfHtml = a.camf_hex
-    ? `<div class="camf-box"><b>CAMF hex (122-bit EWSS):</b> ${a.camf_hex}</div>`
-    : '';
-  el.innerHTML =
-    `<div class="ewss-phone-head"><span><span class="badge SIMULATED">SIMULATED</span> <b>EWSS</b> · ${a.severity.toUpperCase()}</span>`
-    + `<span class="sub">${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC</span></div>`
-    + `<p style="margin:6px 0 4px">🇱🇹 ${a.instruction_lt}</p>`
-    + `<p style="margin:0" class="sub">🇬🇧 ${a.instruction_en}</p>`
-    + camfHtml
-    + `<p class="sub" style="margin:6px 0 0">${state.lang === 'lt' ? 'Transliuojama per Galileo EWSS · Siuntėjas' : 'Broadcast via Galileo EWSS · Sender'}: ${a.sender}</p>`;
+  const content = [h('div', { className:'ewss-phone-head' }, h('span', {}, h('span', { className:'badge SIMULATED' }, 'SIMULATED'), ` EWSS · ${String(a.severity || '').toUpperCase()}`), h('span', { className:'sub' }, `${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC`)), h('p', {}, `🇱🇹 ${a.instruction_lt || ''}`), h('p', { className:'sub' }, `🇬🇧 ${a.instruction_en || ''}`)];
+  if (a.camf_hex) content.push(h('div', { className:'camf-box' }, 'CAMF hex: ', String(a.camf_hex)));
+  content.push(h('p', { className:'sub' }, `${state.lang === 'lt' ? 'Siuntėjas' : 'Sender'}: ${a.sender || ''}`));
+  el.replaceChildren(...content);
+  if (focus) el.focus();
 }
 
 export function renderProvenance(m) {
-  document.getElementById('prov').innerHTML = Object.entries(m.provenance || {}).map(([k, v]) => (
-    `<div class="prov-row"><span>${k.replace(/_/g, ' ')}<span class="sub">${v.source}${v.detail ? ' – ' + v.detail : ''}</span></span>`
-    + `<span class="badge ${v.status}">${v.status.charAt(0) + v.status.slice(1).toLowerCase()}</span></div>`
-  )).join('');
+  document.getElementById('prov').replaceChildren(...Object.entries(m.provenance || {}).map(([k, v]) => {
+    const status = ['REAL','PARTIAL','INFERRED','SIMULATED'].includes(v.status) ? v.status : 'SIMULATED';
+    return h('div', { className:'prov-row' }, h('span', {}, k.replace(/_/g, ' '), h('span', { className:'sub' }, `${v.source || ''}${v.detail ? ' – ' + v.detail : ''}`)), h('span', { className:`badge ${status}` }, status));
+  }));
 }
 
 /** Plan-effect box; disables the plan toggle when meta.json has no plan series. */
@@ -131,10 +141,9 @@ export function renderPlanBox(m) {
     const lt = state.lang === 'lt';
     const pb = document.getElementById('planBox');
     pb.style.display = 'block';
-    pb.innerHTML =
-      `<div class="l">${lt ? 'Plano poveikis (modelis, 0–36 val.)' : 'What the plan changes (model, 0–36 h)'} <span class="badge INFERRED">Inferred</span></div>`
-      + `<div>${lt ? 'Daugiausia žmonių be 112' : 'Peak without 112'}: <b>${m.peak_people_without_112.no_plan.toLocaleString()}</b> → <b>${m.peak_people_without_112.plan.toLocaleString()}</b></div>`
-      + `<div><b>${(m.people_kept_connected ?? 0).toLocaleString()}</b> ${lt ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lt ? 'išvengta žmogaus valandų be ryšio' : 'person-hours saved'}</div>`;
+    pb.replaceChildren(h('div', { className:'l' }, lt ? 'Plano poveikis (modelis, 0–36 val.) ' : 'What the plan changes (model, 0–36 h) ', h('span', { className:'badge INFERRED' }, 'Inferred')),
+      h('div', {}, `${lt ? 'Daugiausia žmonių be 112' : 'Peak without 112'}: ${m.peak_people_without_112.no_plan.toLocaleString()} → ${m.peak_people_without_112.plan.toLocaleString()}`),
+      h('div', {}, `${(m.people_kept_connected ?? 0).toLocaleString()} ${lt ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lt ? 'išvengta žmogaus valandų be ryšio' : 'person-hours saved'}`));
   } else {
     document.getElementById('planToggle').disabled = true;
   }

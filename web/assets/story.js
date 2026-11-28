@@ -74,6 +74,7 @@ export function startStory() {
     idx += 1;
     state.storyTimer = setTimeout(runStep, st.delay);
   };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) idx = steps.length - 1;
   runStep();
 }
 
@@ -87,5 +88,5 @@ export function togglePlay() {
   hideEmptyHint();
   state.playTimer = setInterval(() => {
     setT((state.t + 1) % (maxHour() + 1));
-  }, 450);
+  }, 450 / state.playbackSpeed);
 }

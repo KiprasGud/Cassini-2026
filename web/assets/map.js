@@ -2,6 +2,7 @@
 import { state, OP_COLOR, ramp, pick } from './state.js';
 import { tr } from './i18n.js';
 import { setT, showAlert } from './panels.js';
+import { h } from './dom.js';
 import {
   villagePopup, mastPopup, depotPopup, crewPopup, linePopup, osnmaPopup, depotName,
 } from './popup.js';
@@ -37,20 +38,10 @@ export function renderLegend() {
   const el = state.legendControl.getContainer();
   if (!el) return;
   const hasOps = D.masts && D.masts.features.some((f) => f.properties.operator && f.properties.operator !== 'unknown');
-  const opHtml = hasOps
-    ? `<br><b>Operators</b><br>`
-      + ['Telia', 'Bitė', 'Tele2'].map((op) => `<span class="dot" style="background:${OP_COLOR[op]}"></span>${op}`).join(' · ')
-    : '';
-  const ic = (svg, w) => `<span class="lg-ic" style="width:${w}px">${svg}</span>`;
-  el.innerHTML =
-    `<b>${tr('legendTitle')}</b><br>`
-    + [[0, '<5%'], [0.1, '5–25%'], [0.3, '25–50%'], [0.6, '50–75%'], [0.8, '>75%']]
-      .map(([p, s]) => `<span class="dot" style="background:${ramp(p)}"></span>${s}`).join('<br>')
-    + `<br>${ic(MAST_SVG.replace('<svg', '<svg class="lg-mast"'), 16)}${tr('lgMast')}`
-    + `<br>${ic(DEPOT_SVG, 14)}${tr('lgDepot')}`
-    + `<br>${ic(CREW_SVG('#2B746E'), 16)}${tr('lgCrew')}`
-    + opHtml
-    + `<br><span style="color:#6B3FA0">┅</span> ${tr('lgBlocked')}`;
+  const row = (color, label) => { const dot = h('span', { className:'dot', 'aria-hidden':'true' }); dot.style.background = color; return h('div', {}, dot, label); };
+  const rows = [h('b', {}, tr('legendTitle')), ...[[0, '<5%'], [0.1, '5–25%'], [0.3, '25–50%'], [0.6, '50–75%'], [0.8, '>75%']].map(([p, s]) => row(ramp(p), s)), h('div', {}, tr('lgMast')), h('div', {}, tr('lgDepot')), h('div', {}, tr('lgCrew'))];
+  if (hasOps) rows.push(h('b', {}, 'Operators'), ...['Telia', 'Bitė', 'Tele2'].map((op) => row(OP_COLOR[op], op)));
+  rows.push(h('div', {}, `┅ ${tr('lgBlocked')}`)); el.replaceChildren(...rows);
 }
 
 export function addLegend() {
@@ -69,6 +60,8 @@ export function paintMap(t) {
       if (el) {
         el.style.setProperty('--c', ramp(p));
         el.classList.toggle('hi', p >= 0.5);
+        const label = `${l.feature.properties.name}: ${(p * 100).toFixed(0)}%`;
+        el.setAttribute('aria-label', label); el.setAttribute('title', label);
       }
       if (l.setZIndexOffset) l.setZIndexOffset(Math.round(p * 1000));
     });
@@ -130,6 +123,7 @@ export function buildLayers(m) {
     },
     onEachFeature: (f, l) => {
       l.on('click', () => showAlert(f.properties.village_id));
+      l.bindTooltip(() => h('span', {}, `${f.properties.name}: ${(((pick(f.properties, 'p_series') || [])[state.t] || 0) * 100).toFixed(0)}%`));
       l.bindPopup(() => villagePopup(f.properties));
     },
   }).addTo(map);
@@ -151,7 +145,7 @@ export function buildLayers(m) {
       const [lon, lat] = cs[cs.length - 1];
       const bad = String(f.properties.osnma || '').startsWith('FAILED');
       return L.marker([lat, lon], { icon: svgIcon(CREW_SVG(bad ? '#9A6200' : '#2B746E'), 'crew-icon', 26, 26) })
-        .bindTooltip(`${f.properties.crew} → ${f.properties.mast_id}`)
+        .bindTooltip(h('span', {}, `${f.properties.crew} → ${f.properties.mast_id}`))
         .bindPopup(() => crewPopup(f.properties));
     });
     layers.routes = L.featureGroup([routeLines, ...stops]).addTo(map);

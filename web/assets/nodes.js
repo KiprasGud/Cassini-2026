@@ -3,6 +3,7 @@ import { state, getJson } from './state.js';
 import { tr } from './i18n.js';
 import { map, svgIcon, NODE_SVG } from './map.js';
 import { nodePopup } from './popup.js';
+import { h } from './dom.js';
 
 export function renderSpaceChips(nodesOverride = null) {
   const { D } = state;
@@ -27,9 +28,7 @@ export function renderSpaceChips(nodesOverride = null) {
     const anyReal = nodeList.some((n) => !n.simulated);
     chips.push([`Nodes (${nodeList.length})`, anyReal ? 'REAL' : 'SIMULATED']);
   }
-  el.innerHTML = chips.map(([lbl, st]) => (
-    `<span class="chip" title="${lbl}: ${st}"><span class="chip-dot" style="background:${dotColor[st] || '#8C8174'}"></span>${lbl}</span>`
-  )).join('');
+  el.replaceChildren(...chips.map(([lbl, st]) => { const dot = h('span', { className:'chip-dot', 'aria-hidden':'true' }); dot.style.background = dotColor[st] || '#8C8174'; return h('span', { className:'chip', title:`${lbl}: ${st}` }, dot, lbl); }));
 }
 
 export function renderNodesLayer(nodesList) {
@@ -44,7 +43,7 @@ export function renderNodesLayer(nodesList) {
   for (const n of nodesList) {
     if (typeof n.lat !== 'number' || typeof n.lon !== 'number') continue;
     const color = n.mains ? '#2B746E' : (n.battery_pct <= 25 ? '#A8352A' : '#D9824F');
-    const icon = svgIcon(`<span title="${n.node_id}">${NODE_SVG(color)}</span>`, 'node-icon', 28, 28);
+    const icon = svgIcon(NODE_SVG(color), 'node-icon', 28, 28);
     const marker = L.marker([n.lat, n.lon], { icon });
     marker.bindPopup(() => nodePopup(n));
     marker.addTo(grp);

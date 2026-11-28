@@ -6,7 +6,7 @@ import { map, buildLayers, addLegend, renderLegend } from './map.js';
 import { renderTimelineChart } from './chart.js';
 import { renderDispatch, renderCrewStat } from './dispatch.js';
 import { renderNodesLayer, renderSpaceChips, toggleLiveNodes } from './nodes.js';
-import { startStory, stopStory, togglePlay } from './story.js';
+import { startStory, stopStory, stopPlay, togglePlay } from './story.js';
 import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox } from './panels.js';
 import { readHash, writeHash } from './urlstate.js';
 import { wirePopupActions } from './popup.js';
@@ -58,6 +58,29 @@ function updateFooter() {
 function wireControls() {
   const slider = document.getElementById('slider');
   slider.max = String(maxHour());
+  try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch { /* storage unavailable */ }
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('theme', document.documentElement.dataset.theme); } catch { /* storage unavailable */ }
+  });
+  for (const [id, delta] of [['stepBack', -1], ['stepFwd', 1]]) document.getElementById(id).addEventListener('click', () => { stopStory(); stopPlay(); setT(state.t + delta); });
+  document.getElementById('speedBtn').addEventListener('click', (ev) => {
+    state.playbackSpeed = state.playbackSpeed === 1 ? 2 : state.playbackSpeed === 2 ? 4 : 1;
+    ev.currentTarget.textContent = `${state.playbackSpeed}×`;
+    if (state.playTimer) { stopPlay(); togglePlay(); }
+  });
+  const people = state.D.meta.expected_people_without_112 || [];
+  const peak = people.length ? people.indexOf(Math.max(...people)) : 0;
+  const first = state.D.villages.features.reduce((best, f) => { const i = (f.properties.p_series || []).findIndex((p) => p > .5); return i < 0 ? best : Math.min(best, i); }, Infinity);
+  const batteries = state.D.masts.features.map((f) => Number(f.properties.battery_h)).filter((n) => Number.isFinite(n) && n >= 0);
+  for (const [label, hour] of [['Onset', 0], ['First silent', first], ['Peak', peak], ['Battery', batteries.length ? Math.round(Math.min(...batteries)) : Infinity]]) {
+    if (!Number.isFinite(hour) || hour > maxHour()) continue;
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'km-btn'; button.textContent = `${label} · T+${hour}`;
+    button.addEventListener('click', () => { stopStory(); stopPlay(); setT(hour); });
+    document.getElementById('keyMoments').appendChild(button);
+    const option = document.createElement('option'); option.value = hour; option.label = label; document.getElementById('timelineMarks').appendChild(option);
+  }
   document.getElementById('planOff').addEventListener('click', () => setPlan(false));
   document.getElementById('planOn').addEventListener('click', () => setPlan(true));
   document.getElementById('planToggle').addEventListener('change', (ev) => {
@@ -65,6 +88,12 @@ function wireControls() {
     setT(state.t);
   });
   document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  document.getElementById('tabs').addEventListener('keydown', (ev) => {
+    const buttons = [...document.querySelectorAll('#tabs button')]; const index = buttons.indexOf(document.activeElement);
+    if (index < 0) return;
+    let next = ev.key === 'ArrowRight' ? (index + 1) % buttons.length : ev.key === 'ArrowLeft' ? (index + buttons.length - 1) % buttons.length : ev.key === 'Home' ? 0 : ev.key === 'End' ? buttons.length - 1 : -1;
+    if (next >= 0) { ev.preventDefault(); showTab(buttons[next].dataset.tab); buttons[next].focus(); }
+  });
   document.querySelectorAll('#bottomnav button').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.nav;
     if (k === 'map') { window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('#bottomnav button').forEach((x) => x.setAttribute('aria-current', String(x === b))); return; }
@@ -109,7 +138,8 @@ function wireControls() {
   });
 
   document.addEventListener('keydown', (ev) => {
-    if (['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) return;
+    if (ev.key === 'Escape') { map.closePopup(); stopStory(); if (!introWrap.hidden) setIntro(false); return; }
+    if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(ev.target.tagName) || ev.target.isContentEditable) return;
     if (ev.code === 'Space') { ev.preventDefault(); document.getElementById('play').click(); }
     if (ev.code === 'ArrowRight') { stopStory(); setT(state.t + 1); }
     if (ev.code === 'ArrowLeft') { stopStory(); setT(state.t - 1); }
