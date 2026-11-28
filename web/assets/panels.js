@@ -4,6 +4,7 @@ import { tr, ltPlural } from './i18n.js';
 import { map, paintMap } from './map.js';
 import { renderTimelineChart } from './chart.js';
 import { writeHash } from './urlstate.js';
+<<<<<<< HEAD
 import { refreshOpenPopups } from './popup.js';
 import { h } from './dom.js';
 
@@ -15,6 +16,8 @@ function localTime(t) {
   if (!date || Number.isNaN(date.getTime())) return `T+${t} h`;
   return new Intl.DateTimeFormat(state.lang === 'lt' ? 'lt-LT' : 'en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/Vilnius', timeZoneName:'short' }).format(new Date(date.getTime() + t * 3600000));
 }
+=======
+>>>>>>> 32b7411 (WP09: shareable view state in the URL hash (#63))
 
 /** Move the timeline to hour `nt` and redraw everything that depends on it. */
 export function setT(nt) {
@@ -45,7 +48,10 @@ export function setT(nt) {
   renderRank(vs);
   syncPlanUI();
   renderTimelineChart();
+<<<<<<< HEAD
   refreshOpenPopups();
+=======
+>>>>>>> 32b7411 (WP09: shareable view state in the URL hash (#63))
   writeHash();
 }
 
