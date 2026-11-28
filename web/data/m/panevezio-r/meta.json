@@ -60,32 +60,32 @@
   0,
   33,
   136,
-  285,
-  485,
-  768,
-  1002,
-  1328,
-  1624,
-  2012,
-  2322,
-  2677,
-  2876,
-  2877,
-  2758,
-  2673,
-  2549,
-  2456,
-  2381,
-  2291,
-  2228,
-  2159,
-  2058,
-  1972,
-  1896,
+  292,
+  502,
+  804,
+  1059,
+  1403,
+  1724,
+  2132,
+  2463,
+  2848,
+  3067,
+  3075,
+  2953,
+  2868,
+  2746,
+  2656,
+  2571,
+  2481,
+  2405,
+  2326,
+  2222,
+  2139,
+  2063,
+  1994,
+  1903,
   1831,
-  1740,
-  1672,
-  1609
+  1762
  ],
  "expected_people_without_112_plan": [
   0,
@@ -97,63 +97,63 @@
   0,
   0,
   0,
-  4,
-  20,
-  54,
-  82,
-  147,
-  170,
-  185,
+  15,
+  38,
+  62,
+  94,
+  189,
   225,
-  274,
-  324,
-  348,
+  253,
+  294,
+  333,
+  392,
+  426,
+  449,
+  433,
+  415,
+  405,
+  383,
   361,
-  360,
-  340,
-  335,
-  317,
-  305,
-  301,
-  297,
-  291,
-  278,
-  271,
-  262,
-  258,
-  252,
-  245,
-  237,
-  227
+  357,
+  350,
+  345,
+  327,
+  316,
+  304,
+  299,
+  293,
+  279,
+  265,
+  251
  ],
  "peak_people_without_112": {
-  "no_plan": 2877,
-  "plan": 361
+  "no_plan": 3075,
+  "plan": 449
  },
- "people_hours_avoided_0_36": 43928,
- "people_kept_connected": 2807,
+ "people_hours_avoided_0_36": 45546,
+ "people_kept_connected": 2907,
  "headline_intervals": {
   "kind": "conditional_monte_carlo_percentiles",
   "note": "Conditional on fixed model parameters; per-run peaks are not the peak of the mean series.",
   "peak_no_plan": {
    "p10": 0.0,
-   "p50": 1141.0,
+   "p50": 1296.0,
    "p90": 9441.1
   },
   "peak_plan": {
    "p10": 0.0,
-   "p50": 53.5,
-   "p90": 1238.5
+   "p50": 89.0,
+   "p90": 1500.4
   },
   "people_hours_avoided_0_36": {
    "p10": 0.0,
-   "p50": 12871.5,
-   "p90": 131719.4
+   "p50": 18023.8,
+   "p90": 134697.6
   },
   "people_kept_connected": {
    "p10": 0.0,
-   "p50": 893.0,
-   "p90": 8492.3
+   "p50": 1089.0,
+   "p90": 8683.7
   }
  },
  "villages": 737,
@@ -172,32 +172,32 @@
   0.0,
   0.1,
   0.48,
-  1.08,
-  1.75,
-  2.56,
-  3.28,
-  4.01,
-  4.64,
-  5.29,
-  5.83,
-  6.32,
-  6.58,
-  6.58,
-  6.31,
-  6.17,
-  5.94,
-  5.79,
-  5.63,
-  5.46,
-  5.32,
-  5.16,
-  5.0,
-  4.77,
-  4.64,
-  4.5,
-  4.33,
-  4.14,
-  4.02
+  1.13,
+  1.83,
+  2.72,
+  3.51,
+  4.3,
+  5.02,
+  5.72,
+  6.3,
+  6.86,
+  7.15,
+  7.17,
+  6.89,
+  6.76,
+  6.53,
+  6.38,
+  6.19,
+  6.02,
+  5.85,
+  5.66,
+  5.48,
+  5.27,
+  5.14,
+  4.98,
+  4.81,
+  4.61,
+  4.47
  ],
  "masts_at_risk": 17,
  "people_in_area_model": 30962,
@@ -205,7 +205,709 @@
  "people_without_mapped_coverage": 7636,
  "plan_assumptions": {
   "refuel": true,
-  "fuel_h": null,
+  "depot_inventory": {
+   "status": "SIMULATED",
+   "source": "default inventory assumptions",
+   "detail": "1 crew(s) per depot, 3 generators per crew; connector compatibility unknown"
+  },
+  "fuel_h": 12.0,
+  "tank_l": null,
+  "consumption_l_per_h": null,
+  "refuel_visits": [
+   {
+    "crew": "C1",
+    "mast_id": "M008",
+    "depart_h": 13.163,
+    "arrive_h": 15.34,
+    "previous_expiry_h": 15.34
+   },
+   {
+    "crew": "C1",
+    "mast_id": "M008",
+    "depart_h": 25.163,
+    "arrive_h": 27.34,
+    "previous_expiry_h": 27.34
+   },
+   {
+    "crew": "C1",
+    "mast_id": "M008",
+    "depart_h": 37.163,
+    "arrive_h": 39.34,
+    "previous_expiry_h": 39.34
+   },
+   {
+    "crew": "C3",
+    "mast_id": "M030",
+    "depart_h": 13.319,
+    "arrive_h": 15.18,
+    "previous_expiry_h": 15.18
+   },
+   {
+    "crew": "C3",
+    "mast_id": "M030",
+    "depart_h": 25.319,
+    "arrive_h": 27.18,
+    "previous_expiry_h": 27.18
+   },
+   {
+    "crew": "C3",
+    "mast_id": "M030",
+    "depart_h": 37.319,
+    "arrive_h": 39.18,
+    "previous_expiry_h": 39.18
+   },
+   {
+    "crew": "C4",
+    "mast_id": "M040",
+    "depart_h": 13.215,
+    "arrive_h": 15.29,
+    "previous_expiry_h": 15.29
+   },
+   {
+    "crew": "C4",
+    "mast_id": "M040",
+    "depart_h": 25.215,
+    "arrive_h": 27.29,
+    "previous_expiry_h": 27.29
+   },
+   {
+    "crew": "C4",
+    "mast_id": "M040",
+    "depart_h": 37.215,
+    "arrive_h": 39.29,
+    "previous_expiry_h": 39.29
+   },
+   {
+    "crew": "C5",
+    "mast_id": "M044",
+    "depart_h": 13.315,
+    "arrive_h": 15.18,
+    "previous_expiry_h": 15.18
+   },
+   {
+    "crew": "C5",
+    "mast_id": "M044",
+    "depart_h": 25.315,
+    "arrive_h": 27.18,
+    "previous_expiry_h": 27.18
+   },
+   {
+    "crew": "C5",
+    "mast_id": "M044",
+    "depart_h": 37.315,
+    "arrive_h": 39.18,
+    "previous_expiry_h": 39.18
+   },
+   {
+    "crew": "C6",
+    "mast_id": "M046",
+    "depart_h": 13.098,
+    "arrive_h": 15.41,
+    "previous_expiry_h": 15.41
+   },
+   {
+    "crew": "C6",
+    "mast_id": "M046",
+    "depart_h": 25.098,
+    "arrive_h": 27.41,
+    "previous_expiry_h": 27.41
+   },
+   {
+    "crew": "C6",
+    "mast_id": "M046",
+    "depart_h": 37.098,
+    "arrive_h": 39.41,
+    "previous_expiry_h": 39.41
+   },
+   {
+    "crew": "C7",
+    "mast_id": "M043",
+    "depart_h": 12.991,
+    "arrive_h": 15.51,
+    "previous_expiry_h": 15.51
+   },
+   {
+    "crew": "C7",
+    "mast_id": "M043",
+    "depart_h": 24.991,
+    "arrive_h": 27.51,
+    "previous_expiry_h": 27.51
+   },
+   {
+    "crew": "C7",
+    "mast_id": "M043",
+    "depart_h": 36.991,
+    "arrive_h": 39.51,
+    "previous_expiry_h": 39.51
+   },
+   {
+    "crew": "C8",
+    "mast_id": "M047",
+    "depart_h": 13.07,
+    "arrive_h": 15.43,
+    "previous_expiry_h": 15.43
+   },
+   {
+    "crew": "C8",
+    "mast_id": "M047",
+    "depart_h": 25.07,
+    "arrive_h": 27.43,
+    "previous_expiry_h": 27.43
+   },
+   {
+    "crew": "C8",
+    "mast_id": "M047",
+    "depart_h": 37.07,
+    "arrive_h": 39.43,
+    "previous_expiry_h": 39.43
+   },
+   {
+    "crew": "C9",
+    "mast_id": "M031",
+    "depart_h": 13.398,
+    "arrive_h": 15.09,
+    "previous_expiry_h": 15.09
+   },
+   {
+    "crew": "C9",
+    "mast_id": "M031",
+    "depart_h": 25.398,
+    "arrive_h": 27.09,
+    "previous_expiry_h": 27.09
+   },
+   {
+    "crew": "C9",
+    "mast_id": "M031",
+    "depart_h": 37.398,
+    "arrive_h": 39.09,
+    "previous_expiry_h": 39.09
+   },
+   {
+    "crew": "C10",
+    "mast_id": "M032",
+    "depart_h": 13.085,
+    "arrive_h": 15.42,
+    "previous_expiry_h": 15.42
+   },
+   {
+    "crew": "C10",
+    "mast_id": "M032",
+    "depart_h": 25.085,
+    "arrive_h": 27.42,
+    "previous_expiry_h": 27.42
+   },
+   {
+    "crew": "C10",
+    "mast_id": "M032",
+    "depart_h": 37.085,
+    "arrive_h": 39.42,
+    "previous_expiry_h": 39.42
+   },
+   {
+    "crew": "C11",
+    "mast_id": "M013",
+    "depart_h": 13.883,
+    "arrive_h": 14.7,
+    "previous_expiry_h": 14.7
+   },
+   {
+    "crew": "C11",
+    "mast_id": "M014",
+    "depart_h": 14.7,
+    "arrive_h": 15.518,
+    "previous_expiry_h": 15.4
+   },
+   {
+    "crew": "C11",
+    "mast_id": "M013",
+    "depart_h": 25.883,
+    "arrive_h": 26.7,
+    "previous_expiry_h": 26.7
+   },
+   {
+    "crew": "C11",
+    "mast_id": "M014",
+    "depart_h": 26.7,
+    "arrive_h": 27.518,
+    "previous_expiry_h": 27.518
+   },
+   {
+    "crew": "C11",
+    "mast_id": "M013",
+    "depart_h": 37.883,
+    "arrive_h": 38.7,
+    "previous_expiry_h": 38.7
+   },
+   {
+    "crew": "C11",
+    "mast_id": "M014",
+    "depart_h": 38.7,
+    "arrive_h": 39.518,
+    "previous_expiry_h": 39.518
+   },
+   {
+    "crew": "C12",
+    "mast_id": "M024",
+    "depart_h": 13.748,
+    "arrive_h": 14.66,
+    "previous_expiry_h": 14.66
+   },
+   {
+    "crew": "C12",
+    "mast_id": "M028",
+    "depart_h": 14.66,
+    "arrive_h": 15.572,
+    "previous_expiry_h": 15.29
+   },
+   {
+    "crew": "C12",
+    "mast_id": "M024",
+    "depart_h": 25.748,
+    "arrive_h": 26.66,
+    "previous_expiry_h": 26.66
+   },
+   {
+    "crew": "C12",
+    "mast_id": "M028",
+    "depart_h": 26.66,
+    "arrive_h": 27.572,
+    "previous_expiry_h": 27.572
+   },
+   {
+    "crew": "C12",
+    "mast_id": "M024",
+    "depart_h": 37.748,
+    "arrive_h": 38.66,
+    "previous_expiry_h": 38.66
+   },
+   {
+    "crew": "C12",
+    "mast_id": "M028",
+    "depart_h": 38.66,
+    "arrive_h": 39.572,
+    "previous_expiry_h": 39.572
+   },
+   {
+    "crew": "C13",
+    "mast_id": "M033",
+    "depart_h": 13.451,
+    "arrive_h": 15.05,
+    "previous_expiry_h": 15.05
+   },
+   {
+    "crew": "C13",
+    "mast_id": "M033",
+    "depart_h": 25.451,
+    "arrive_h": 27.05,
+    "previous_expiry_h": 27.05
+   },
+   {
+    "crew": "C13",
+    "mast_id": "M033",
+    "depart_h": 37.451,
+    "arrive_h": 39.05,
+    "previous_expiry_h": 39.05
+   },
+   {
+    "crew": "C14",
+    "mast_id": "M025",
+    "depart_h": 13.228,
+    "arrive_h": 15.27,
+    "previous_expiry_h": 15.27
+   },
+   {
+    "crew": "C14",
+    "mast_id": "M025",
+    "depart_h": 25.228,
+    "arrive_h": 27.27,
+    "previous_expiry_h": 27.27
+   },
+   {
+    "crew": "C14",
+    "mast_id": "M025",
+    "depart_h": 37.228,
+    "arrive_h": 39.27,
+    "previous_expiry_h": 39.27
+   },
+   {
+    "crew": "C15",
+    "mast_id": "M020",
+    "depart_h": 13.379,
+    "arrive_h": 15.13,
+    "previous_expiry_h": 15.13
+   },
+   {
+    "crew": "C15",
+    "mast_id": "M020",
+    "depart_h": 25.379,
+    "arrive_h": 27.13,
+    "previous_expiry_h": 27.13
+   },
+   {
+    "crew": "C15",
+    "mast_id": "M020",
+    "depart_h": 37.379,
+    "arrive_h": 39.13,
+    "previous_expiry_h": 39.13
+   },
+   {
+    "crew": "C16",
+    "mast_id": "M034",
+    "depart_h": 13.375,
+    "arrive_h": 15.13,
+    "previous_expiry_h": 15.13
+   },
+   {
+    "crew": "C16",
+    "mast_id": "M034",
+    "depart_h": 25.375,
+    "arrive_h": 27.13,
+    "previous_expiry_h": 27.13
+   },
+   {
+    "crew": "C16",
+    "mast_id": "M034",
+    "depart_h": 37.375,
+    "arrive_h": 39.13,
+    "previous_expiry_h": 39.13
+   },
+   {
+    "crew": "C17",
+    "mast_id": "M007",
+    "depart_h": 13.569,
+    "arrive_h": 14.94,
+    "previous_expiry_h": 14.94
+   },
+   {
+    "crew": "C17",
+    "mast_id": "M007",
+    "depart_h": 25.569,
+    "arrive_h": 26.94,
+    "previous_expiry_h": 26.94
+   },
+   {
+    "crew": "C17",
+    "mast_id": "M007",
+    "depart_h": 37.569,
+    "arrive_h": 38.94,
+    "previous_expiry_h": 38.94
+   },
+   {
+    "crew": "C18",
+    "mast_id": "M011",
+    "depart_h": 13.557,
+    "arrive_h": 14.94,
+    "previous_expiry_h": 14.94
+   },
+   {
+    "crew": "C18",
+    "mast_id": "M011",
+    "depart_h": 25.557,
+    "arrive_h": 26.94,
+    "previous_expiry_h": 26.94
+   },
+   {
+    "crew": "C18",
+    "mast_id": "M011",
+    "depart_h": 37.557,
+    "arrive_h": 38.94,
+    "previous_expiry_h": 38.94
+   },
+   {
+    "crew": "C19",
+    "mast_id": "M067",
+    "depart_h": 13.715,
+    "arrive_h": 14.89,
+    "previous_expiry_h": 14.89
+   },
+   {
+    "crew": "C19",
+    "mast_id": "M039",
+    "depart_h": 14.89,
+    "arrive_h": 16.065,
+    "previous_expiry_h": 15.74
+   },
+   {
+    "crew": "C19",
+    "mast_id": "M067",
+    "depart_h": 25.715,
+    "arrive_h": 26.89,
+    "previous_expiry_h": 26.89
+   },
+   {
+    "crew": "C19",
+    "mast_id": "M039",
+    "depart_h": 26.89,
+    "arrive_h": 28.065,
+    "previous_expiry_h": 28.065
+   },
+   {
+    "crew": "C19",
+    "mast_id": "M067",
+    "depart_h": 37.715,
+    "arrive_h": 38.89,
+    "previous_expiry_h": 38.89
+   },
+   {
+    "crew": "C19",
+    "mast_id": "M039",
+    "depart_h": 38.89,
+    "arrive_h": 40.065,
+    "previous_expiry_h": 40.065
+   },
+   {
+    "crew": "C20",
+    "mast_id": "M009",
+    "depart_h": 13.64,
+    "arrive_h": 14.88,
+    "previous_expiry_h": 14.88
+   },
+   {
+    "crew": "C20",
+    "mast_id": "M010",
+    "depart_h": 14.88,
+    "arrive_h": 16.13,
+    "previous_expiry_h": 15.4
+   },
+   {
+    "crew": "C20",
+    "mast_id": "M009",
+    "depart_h": 25.64,
+    "arrive_h": 26.88,
+    "previous_expiry_h": 26.88
+   },
+   {
+    "crew": "C20",
+    "mast_id": "M010",
+    "depart_h": 26.88,
+    "arrive_h": 28.13,
+    "previous_expiry_h": 28.13
+   },
+   {
+    "crew": "C20",
+    "mast_id": "M009",
+    "depart_h": 37.64,
+    "arrive_h": 38.88,
+    "previous_expiry_h": 38.88
+   },
+   {
+    "crew": "C20",
+    "mast_id": "M010",
+    "depart_h": 38.88,
+    "arrive_h": 40.13,
+    "previous_expiry_h": 40.13
+   },
+   {
+    "crew": "C21",
+    "mast_id": "M001",
+    "depart_h": 13.578,
+    "arrive_h": 14.92,
+    "previous_expiry_h": 14.92
+   },
+   {
+    "crew": "C21",
+    "mast_id": "M001",
+    "depart_h": 25.578,
+    "arrive_h": 26.92,
+    "previous_expiry_h": 26.92
+   },
+   {
+    "crew": "C21",
+    "mast_id": "M001",
+    "depart_h": 37.578,
+    "arrive_h": 38.92,
+    "previous_expiry_h": 38.92
+   },
+   {
+    "crew": "C22",
+    "mast_id": "M041",
+    "depart_h": 12.73,
+    "arrive_h": 15.78,
+    "previous_expiry_h": 15.78
+   },
+   {
+    "crew": "C22",
+    "mast_id": "M041",
+    "depart_h": 24.73,
+    "arrive_h": 27.78,
+    "previous_expiry_h": 27.78
+   },
+   {
+    "crew": "C22",
+    "mast_id": "M041",
+    "depart_h": 36.73,
+    "arrive_h": 39.78,
+    "previous_expiry_h": 39.78
+   },
+   {
+    "crew": "C23",
+    "mast_id": "M002",
+    "depart_h": 13.194,
+    "arrive_h": 15.31,
+    "previous_expiry_h": 15.31
+   },
+   {
+    "crew": "C23",
+    "mast_id": "M002",
+    "depart_h": 25.194,
+    "arrive_h": 27.31,
+    "previous_expiry_h": 27.31
+   },
+   {
+    "crew": "C23",
+    "mast_id": "M002",
+    "depart_h": 37.194,
+    "arrive_h": 39.31,
+    "previous_expiry_h": 39.31
+   },
+   {
+    "crew": "C24",
+    "mast_id": "M061",
+    "depart_h": 13.675,
+    "arrive_h": 14.54,
+    "previous_expiry_h": 14.54
+   },
+   {
+    "crew": "C24",
+    "mast_id": "M064",
+    "depart_h": 14.54,
+    "arrive_h": 15.405,
+    "previous_expiry_h": 15.4
+   },
+   {
+    "crew": "C24",
+    "mast_id": "M061",
+    "depart_h": 25.675,
+    "arrive_h": 26.54,
+    "previous_expiry_h": 26.54
+   },
+   {
+    "crew": "C24",
+    "mast_id": "M064",
+    "depart_h": 26.54,
+    "arrive_h": 27.405,
+    "previous_expiry_h": 27.405
+   },
+   {
+    "crew": "C24",
+    "mast_id": "M061",
+    "depart_h": 37.675,
+    "arrive_h": 38.54,
+    "previous_expiry_h": 38.54
+   },
+   {
+    "crew": "C24",
+    "mast_id": "M064",
+    "depart_h": 38.54,
+    "arrive_h": 39.405,
+    "previous_expiry_h": 39.405
+   },
+   {
+    "crew": "C25",
+    "mast_id": "M026",
+    "depart_h": 13.529,
+    "arrive_h": 14.83,
+    "previous_expiry_h": 14.83
+   },
+   {
+    "crew": "C25",
+    "mast_id": "M027",
+    "depart_h": 14.83,
+    "arrive_h": 16.13,
+    "previous_expiry_h": 15.59
+   },
+   {
+    "crew": "C25",
+    "mast_id": "M026",
+    "depart_h": 25.529,
+    "arrive_h": 26.83,
+    "previous_expiry_h": 26.83
+   },
+   {
+    "crew": "C25",
+    "mast_id": "M027",
+    "depart_h": 26.83,
+    "arrive_h": 28.13,
+    "previous_expiry_h": 28.13
+   },
+   {
+    "crew": "C25",
+    "mast_id": "M026",
+    "depart_h": 37.529,
+    "arrive_h": 38.83,
+    "previous_expiry_h": 38.83
+   },
+   {
+    "crew": "C25",
+    "mast_id": "M027",
+    "depart_h": 38.83,
+    "arrive_h": 40.13,
+    "previous_expiry_h": 40.13
+   },
+   {
+    "crew": "C26",
+    "mast_id": "M003",
+    "depart_h": 13.347,
+    "arrive_h": 15.15,
+    "previous_expiry_h": 15.15
+   },
+   {
+    "crew": "C26",
+    "mast_id": "M003",
+    "depart_h": 25.347,
+    "arrive_h": 27.15,
+    "previous_expiry_h": 27.15
+   },
+   {
+    "crew": "C26",
+    "mast_id": "M003",
+    "depart_h": 37.347,
+    "arrive_h": 39.15,
+    "previous_expiry_h": 39.15
+   },
+   {
+    "crew": "C27",
+    "mast_id": "M062",
+    "depart_h": 13.583,
+    "arrive_h": 14.92,
+    "previous_expiry_h": 14.92
+   },
+   {
+    "crew": "C27",
+    "mast_id": "M062",
+    "depart_h": 25.583,
+    "arrive_h": 26.92,
+    "previous_expiry_h": 26.92
+   },
+   {
+    "crew": "C27",
+    "mast_id": "M062",
+    "depart_h": 37.583,
+    "arrive_h": 38.92,
+    "previous_expiry_h": 38.92
+   },
+   {
+    "crew": "C28",
+    "mast_id": "M070",
+    "depart_h": 13.355,
+    "arrive_h": 15.14,
+    "previous_expiry_h": 15.14
+   },
+   {
+    "crew": "C28",
+    "mast_id": "M070",
+    "depart_h": 25.355,
+    "arrive_h": 27.14,
+    "previous_expiry_h": 27.14
+   },
+   {
+    "crew": "C28",
+    "mast_id": "M070",
+    "depart_h": 37.355,
+    "arrive_h": 39.14,
+    "previous_expiry_h": 39.14
+   }
+  ],
   "generator_failure": 0.2,
   "mobilise_h": 2.0,
   "travel_mult": 1.5,
@@ -218,6 +920,7 @@
   "forecast_block_delay": "travel time x min(1/(1-p_block), 5)",
   "osnma_failed_crews_excluded": true
  },
+ "osnma_unauthenticated_crews_excluded": 1,
  "plan_range": [
   0,
   1000
@@ -246,142 +949,170 @@
   {
    "crew": "C1",
    "depot": "Anykščių PGT",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.18
   },
   {
    "crew": "C2",
    "depot": "Anykščių PGT",
-   "osnma": "FAILED - simulated spoofing (demo scenario)"
+   "osnma": "FAILED - simulated spoofing (demo scenario)",
+   "return_h": 2.0
   },
   {
    "crew": "C3",
    "depot": "Vabalninko ugniagesių komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.86
   },
   {
    "crew": "C4",
    "depot": "Pakruojo priešgaisrinė gelbėjimo tarnyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.08
   },
   {
    "crew": "C5",
    "depot": "Pakruojo priešgaisrinė gelbėjimo tarnyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.86
   },
   {
    "crew": "C6",
    "depot": "Radviliškio priešgaisrinė gelbėjimo tarnyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.32
   },
   {
    "crew": "C7",
    "depot": "Radviliškio priešgaisrinė gelbėjimo tarnyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.52
   },
   {
    "crew": "C8",
    "depot": "Biržų priešgaisrinė gelbėjimo tarnyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.36
   },
   {
    "crew": "C9",
    "depot": "Biržų priešgaisrinė gelbėjimo tarnyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.69
   },
   {
    "crew": "C10",
    "depot": "Papilio ugniagesių komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.34
   },
   {
    "crew": "C11",
    "depot": "Panevėžio apskrities priešgaisrinė gelbėjimo valdyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.63
   },
   {
    "crew": "C12",
    "depot": "Panevėžio apskrities priešgaisrinė gelbėjimo valdyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.82
   },
   {
    "crew": "C13",
    "depot": "Kupiškio Kupiškio priešgaisrinė gelbėjimo tarnyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.6
   },
   {
    "crew": "C14",
    "depot": "Kupiškio Kupiškio priešgaisrinė gelbėjimo tarnyba",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.04
   },
   {
    "crew": "C15",
    "depot": "Skapiškio ugnegiasių komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.76
   },
   {
    "crew": "C16",
    "depot": "Skapiškio ugnegiasių komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.76
   },
   {
    "crew": "C17",
    "depot": "Anykščių priešgaisrinė gelbėjimo tarnyba, Troškūnų komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.38
   },
   {
    "crew": "C18",
    "depot": "Anykščių priešgaisrinė gelbėjimo tarnyba, Troškūnų komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.38
   },
   {
    "crew": "C19",
    "depot": "Panevėžio APGV 1-oji komanda.",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.35
   },
   {
    "crew": "C20",
    "depot": "Panevėžio APGV 1-oji komanda.",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.49
   },
   {
    "crew": "C21",
    "depot": "Fire station (OSM, unnamed) – Stieprai",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.34
   },
   {
    "crew": "C22",
    "depot": "Bukonių gaisrinė",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 41.05
   },
   {
    "crew": "C23",
    "depot": "Fire station (OSM, unnamed) – Žižmeliai",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.12
   },
   {
    "crew": "C24",
    "depot": "Ramygalos ugniagesių komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.73
   },
   {
    "crew": "C25",
    "depot": "Tiltagalių ugniagesių komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 40.6
   },
   {
    "crew": "C26",
    "depot": "Fire station (OSM, unnamed) – Šiekštinės",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.8
   },
   {
    "crew": "C27",
    "depot": "Kėdainių PGT (geocoded: municipal centre, approximate)",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.34
   },
   {
    "crew": "C28",
    "depot": "Kėdainių PGT (geocoded: municipal centre, approximate)",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.78
   }
  ],
  "blocked_roads_by_kind": {
@@ -394,7 +1125,7 @@
   "calibration": {
    "status": "INFERRED",
    "source": "WP06 calibration.json applied",
-   "detail": "RISK_INTERCEPT=-5.46, MOBILISE_H=2.0, TRAVEL_MULT=1.5, GEN_FAIL=0.2, REFUEL=True, FUEL_H=12.0, RISK_SLOPES={'forest': 1.122, 'gust': 0.143, 'soil': 0.0, 'elev': 0.0, 'age': 0.0, 'eso_forest': 0.0}"
+   "detail": "RISK_INTERCEPT: -5.46 -> -5.46; MOBILISE_H: 2.0 -> 2.0; TRAVEL_MULT: 1.5 -> 1.5; GEN_FAIL: 0.2 -> 0.2; REFUEL: False -> True; FUEL_H: 12.0 -> 12.0; RISK_SLOPES -> {'forest': 1.122, 'gust': 0.143, 'soil': 0.0, 'elev': 0.0, 'age': 0.0, 'eso_forest': 0.0}"
   },
   "power_lines": {
    "status": "REAL",
@@ -426,15 +1157,20 @@
    "source": "Copernicus ERA5 fg10",
    "detail": "2026-08-22T13:00:00 UTC: first hour district-max gust >= 20 m/s; peak 30.9 m/s"
   },
+  "storm_time_used": {
+   "status": "INFERRED",
+   "source": "configured model T+0",
+   "detail": "2026-08-22T09:00:00 UTC; observed onset: 2026-08-22T13:00:00"
+  },
   "dem": {
    "status": "REAL",
    "source": "Copernicus DEM GLO-30",
    "detail": "1 tile(s)"
   },
   "s1_change": {
-   "status": "REAL",
+   "status": "INFERRED",
    "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 2026-08-27)",
-   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.01% of forest pixels, 0.004% of all pixels (unmasked |change| > 3.0 dB: 1.7%; ~50 m pixels)"
+   "detail": "VV drop > 3.0 dB on OSM forest polygons pixels: 0.01% of forest pixels, 0.004% of all pixels (unmasked |change| > 3.0 dB: 1.7%; ~50 m pixels)"
   },
   "masts": {
    "status": "PARTIAL",
@@ -460,6 +1196,16 @@
    "status": "REAL",
    "source": "OpenStreetMap amenities (fire stations, care homes, halls...)",
    "detail": ""
+  },
+  "backhaul": {
+   "status": "PARTIAL",
+   "source": "no backhaul topology supplied",
+   "detail": "dependencies unknown; no links modelled"
+  },
+  "s1_lines": {
+   "status": "INFERRED",
+   "source": "dilated Sentinel-1 forest change near power lines",
+   "detail": "10 segments raised; candidates require field validation"
   },
   "feeders": {
    "status": "REAL",
@@ -491,6 +1237,11 @@
    "source": "national fire-station list (OSM amenity=fire_station + PAGD municipality units)",
    "detail": "18 stations within 30 km of the area (10 state PGT, 5 municipal UK, 1 geocoded); crews per station assumed PGT 2, UK 1, other 1"
   },
+  "depot_inventory": {
+   "status": "SIMULATED",
+   "source": "default inventory assumptions",
+   "detail": "1 crew(s) per depot, 3 generators per crew; connector compatibility unknown"
+  },
   "osnma": {
    "status": "PARTIAL",
    "source": "OSNMAlib bundled Septentrio SBF recording (real Galileo signal, not a crew device)",
@@ -504,12 +1255,12 @@
   "dispatch_effect": {
    "status": "INFERRED",
    "source": "model re-run with generators powering served masts from crew arrival",
-   "detail": "40 masts served (0 after battery deadline); crews refuel their masts; 20% of generators fail; crews leave at T+2 h; travel x1.5; 1 masts of OSNMA-failed crews not counted"
+   "detail": "33 masts served (0 after battery deadline); fuel 12 h; 99 scheduled refuel visits; 20% of generators fail; crews leave at T+2 h; travel x1.5; 1 unauthenticated crews excluded"
   },
   "ewss_alerts": {
    "status": "SIMULATED",
    "source": "village alerts with CAMF fields (EWSS not operational)",
-   "detail": "56 village alerts"
+   "detail": "56 village alerts (53 reachable with crew ETA, 3 unreachable with nearest help point)"
   },
   "ewss_camf": {
    "status": "SIMULATED",
@@ -517,5 +1268,5 @@
    "detail": "56 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T17:00:01.957872+00:00"
+ "generated_utc": "2026-11-28T17:18:08.464027+00:00"
 }

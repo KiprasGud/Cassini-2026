@@ -129,6 +129,9 @@ export const I18N = {
     popGust: 'Peak gust', popVoltage: 'Voltage class',
     osnma_AUTHENTICATED: 'Authenticated', osnma_UNAUTHENTICATED: 'Not authenticated', osnma_FAILED: 'Authentication failed',
     popAuthSats: 'authenticated satellites', popTime: 'Time (UTC)', popSource: 'Source',
+    exportVillCsv: 'Villages (CSV)', exportVillGeo: 'Villages (GeoJSON)',
+    exportCrewCsv: 'Dispatch plan (CSV)', exportCrewGeo: 'Dispatch plan (GeoJSON)',
+    briefLink: 'Printable one-page briefing',
   },
   lt: {
     title: '112 ryšio nutrūkimų prognozė',
@@ -257,6 +260,9 @@ export const I18N = {
     popGust: 'Stipriausias gūsis', popVoltage: 'Įtampos klasė',
     osnma_AUTHENTICATED: 'Autentifikuota', osnma_UNAUTHENTICATED: 'Neautentifikuota', osnma_FAILED: 'Autentifikacija nepavyko',
     popAuthSats: 'autentifikuoti palydovai', popTime: 'Laikas (UTC)', popSource: 'Šaltinis',
+    exportVillCsv: 'Gyvenvietės (CSV)', exportVillGeo: 'Gyvenvietės (GeoJSON)',
+    exportCrewCsv: 'Remonto planas (CSV)', exportCrewGeo: 'Remonto planas (GeoJSON)',
+    briefLink: 'Spausdinama vienos lapo santrauka',
   },
 };
 
@@ -268,6 +274,11 @@ export function ltPlural(n, one, few, many) {
   return many;
 }
 
+Object.assign(I18N.en, { mapOperators:'Operators', mapStatus:'Status', layerLines:'Power lines at risk', layerMasts:'Phone masts', layerVillages:'Villages', layerRoutes:'Crew routes', layerBlocked:'Blocked roads', layerDamage:'Storm damage (satellite)', layerDepots:'Fire stations', layerBefore:'Satellite before storm', layerAfter:'Satellite after storm', keyboardHint:'Keys: Space play · ←/→ step · P plan · S story' });
+Object.assign(I18N.lt, { mapOperators:'Operatoriai', mapStatus:'Būsena', layerLines:'Rizikingos elektros linijos', layerMasts:'Ryšio bokštai', layerVillages:'Gyvenvietės', layerRoutes:'Ekipažų maršrutai', layerBlocked:'Užblokuoti keliai', layerDamage:'Audros pažeidimai (palydovas)', layerDepots:'Gaisrinės', layerBefore:'Palydovas prieš audrą', layerAfter:'Palydovas po audros', keyboardHint:'Klavišai: tarpas – paleisti · ←/→ žingsnis · P planas · S istorija' });
+I18N.en.basemapKeyMissing = 'Basemap unavailable: CARTO key not configured.';
+I18N.lt.basemapKeyMissing = 'Žemėlapio pagrindas nepasiekiamas: nenustatytas CARTO raktas.';
+
 export function tr(key) {
   return (I18N[state.lang] || I18N.en)[key] || I18N.en[key] || key;
 }
@@ -276,3 +287,4 @@ export function setText(id, key) {
   const el = document.getElementById(id);
   if (el) el.textContent = tr(key || id);
 }
+Object.assign(I18N.en, { popReason: 'Why' }); Object.assign(I18N.lt, { popReason: 'Kodėl' });

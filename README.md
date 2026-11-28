@@ -1,5 +1,38 @@
 # 112 Blackout Forecaster
 
+The optional CARTO basemap requires an application key. Set `window.CASSINI_CARTO_KEY` before the
+map module loads (for example in a deployment-specific script); without it the map retains its data
+layers and shows an offline-basemap notice. Obtain a key and check usage limits at
+https://carto.com/basemaps/apikey/. The key is public in browser requests; restrict it with the provider.
+
+## Data flow and adapting to another municipality
+
+```mermaid
+flowchart LR
+  C[Copernicus: Sentinel-1, ERA5, DEM, tree cover, population] --> I[Input loaders and provenance]
+  O[OpenStreetMap: grid, masts, roads, communities] --> I
+  G[Galileo OSNMA recording] --> I
+  I --> M[Feeder and coverage models / Monte Carlo]
+  M --> D[Generator dispatch and plan simulation]
+  M --> A[Simulated EWSS alert drafts]
+  D --> W[web/data and interactive map]
+  A --> W
+```
+
+For another Lithuanian municipality, create an isolated area profile as described in
+[the data guide](docs/DATA.md), with an authoritative area query and bounding box, storm time,
+and verified Sentinel-1 acquisition windows and orbit. Obtain the OSM extract, roads, facilities,
+population, meteorology and matching Copernicus imagery; run the downloads and `python run_pipeline.py`
+with `CASSINI_PROFILE` set, then serve the resulting profile's web data. Acquisition and processing
+times depend on area size, network, imagery and credentials; no general runtime benchmark has been
+measured. Small offline fixture tests complete in seconds, but they are not a production runtime estimate.
+
+Check `meta.json` provenance: REAL identifies a source observation, PARTIAL incomplete evidence,
+INFERRED a modelled result and SIMULATED an assumption or demo. Some paths and assumptions remain
+Lithuania-specific, and no independent second-municipality validation has been completed. Coverage,
+feeders, road disruption, alerts and batteries are estimates; missing observations must not be treated
+as proof of safety. See [model assumptions](docs/MODEL.md) and [validation](docs/VALIDATION.md).
+
 **12th CASSINI Hackathon — EU Space for Peace & Resilience · Kaunas · Challenge 2 (crisis response & civil resilience)**
 
 > *Which Lithuanian village loses mobile coverage — and with it 112 — next, and where should the next generator go?*

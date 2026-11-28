@@ -38,10 +38,16 @@ FALLBACK_GUST_MS = 28.0                   # used when no ERA5 file is present
 SEED = 42
 # Line-risk intercept, calibrated so the national peak expected share of masts off air (~13 %) matches the
 # 22 Aug 2026 figure (~800 of ~6,000 base stations, LRT), on the national run with ESO feeders and the fitted
-# slopes (model.RISK_SLOPES): -5.614 -> 11.2 %, -5.46 -> 12.6 % of 1,122 OSM masts. Refit after any input change
+# slopes: -5.614 -> 11.2 %, -5.46 -> 12.6 % of 1,122 OSM masts. Refit after any input change
 # (python run_pipeline.py --scope national, then python -m blackout.calibrate fit). History: -4.75 (OSM lines,
 # judgement slopes), -3.85 (plan v2 cable fix + correlated storms), -7.6 (ESO whole-feeder dependence).
 RISK_INTERCEPT = -5.46
+# Line-risk slopes, fitted 28 Nov 2026 on PAGD storm incidents (WP06, validation/line_risk_fit.json); the
+# earlier judgement values were 3.0 / 0.20 / 0.6 / 0.25. calibration.json may override them.
+B_FOREST = 1.122
+B_GUST = 0.143
+B_SOIL = 0.0
+B_ELEV = 0.0
 N_SIMULATIONS = 300
 # Correlated storm outcomes (PLAN_V2 E4), latent-normal: a per-run storm-severity factor shared by all
 # segments plus a per-run field on a STORM_CELL_M grid (storm cells). Assumed, not estimated from joint
@@ -74,8 +80,10 @@ ALERT_P_24H = 0.25
 MOBILISE_H = 2.0          # crews leave the depot once the gust front has passed
 PLAN_TRAVEL_MULT = 1.5    # storm debris slows roads that are not fully blocked
 PLAN_GEN_FAIL = 0.2       # share of generators that fail to start / wrong connector
-PLAN_REFUEL = True        # crews circle their masts and refuel them (fuel not binding)
-PLAN_FUEL_H = 12.0        # tank runtime at load, used only when PLAN_REFUEL is False
+PLAN_REFUEL = False       # default: finite tank runtime; refuel trips have not been verified/modelled
+PLAN_FUEL_H = 12.0        # assumed tank runtime at load unless measured values are supplied
+PLAN_TANK_L = None        # optional measured litres; together with consumption overrides PLAN_FUEL_H
+PLAN_CONSUMPTION_LPH = None  # optional measured litres per hour at operational load
 PLAN_EXCLUDE_UNVERIFIED_CREWS = True  # crews whose OSNMA check FAILED deliver nothing in the plan effect
 
 # Population fallbacks when neither OSM population tags nor GHSL are available

@@ -46,6 +46,7 @@ def _http_json(url: str, method: str = "GET", payload=None, token="test-secret")
 def live_server(tmp_path: Path, monkeypatch):
     out = tmp_path / "nodes.json"
     monkeypatch.setenv("NODE_TOKEN", "test-secret")
+    monkeypatch.setenv("NODE_ALLOW_SHARED_TOKEN", "1")
     srv = create_server(host="127.0.0.1", port=0, out_path=out)
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
     thread.start()
@@ -196,7 +197,8 @@ def test_server_rejects_unauthorized_future_and_restricts_cors(live_server):
     assert _http_json(f"{base_url}/node", "POST", _valid_payload(), token="wrong")[0] == 401
     future = (datetime.now(timezone.utc) + timedelta(minutes=6)).isoformat()
     code, response = _http_json(f"{base_url}/node", "POST", _valid_payload(ts_utc=future))
-    assert code == 400 and "future" in response["error"]
+    assert code == 400 and response["error"] == "invalid telemetry"
+    assert _http_json(f"{base_url}/node", "POST", _valid_payload(simulated=False))[0] == 400
     for origin, allowed in [("http://127.0.0.1:8000", True), ("https://evil.example", False)]:
         req = urllib.request.Request(f"{base_url}/nodes", headers={"Origin": origin})
         with urllib.request.urlopen(req, timeout=5) as response:
@@ -205,8 +207,41 @@ def test_server_rejects_unauthorized_future_and_restricts_cors(live_server):
 
 def test_server_refuses_to_start_without_token(tmp_path, monkeypatch):
     monkeypatch.delenv("NODE_TOKEN", raising=False)
-    with pytest.raises(ValueError, match="NODE_TOKEN"):
+    monkeypatch.delenv("NODE_KEYS_JSON", raising=False)
+    monkeypatch.delenv("NODE_ALLOW_SHARED_TOKEN", raising=False)
+    with pytest.raises(ValueError, match="NODE_KEYS_JSON"):
         create_server(host="127.0.0.1", port=0, out_path=tmp_path / "nodes.json")
+    monkeypatch.setenv("NODE_TOKEN", "shared-only")
+    with pytest.raises(ValueError, match="NODE_KEYS_JSON"):
+        create_server(host="127.0.0.1", port=0, out_path=tmp_path / "nodes.json")
+
+
+def test_per_node_credentials_and_history(tmp_path, monkeypatch):
+    monkeypatch.setenv("NODE_KEYS_JSON", json.dumps({"N001": "key-one", "N002": "key-two"}))
+    srv = create_server(port=0, out_path=tmp_path / "nodes.json")
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        assert _http_json(base + "/node", "POST", _valid_payload(), token="key-two")[0] == 401
+        assert _http_json(base + "/node", "POST", _valid_payload(), token="key-one")[0] == 200
+        assert _http_json(base + "/node", "POST", _valid_payload(battery_pct=80), token="key-one")[0] == 200
+        status, history = _http_json(base + "/history?node_id=N001")
+        assert status == 200 and [entry["battery_pct"] for entry in history] == [100, 80]
+        assert len(NodeStore(tmp_path / "nodes.json").history("N001")) == 2
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        thread.join(timeout=2)
+
+
+def test_node_rate_limit_and_body_limit(live_server):
+    base, _ = live_server
+    for _ in range(120):
+        assert _http_json(base + "/node", "POST", _valid_payload())[0] == 200
+    assert _http_json(base + "/node", "POST", _valid_payload())[0] == 429
+    assert _http_json(base + "/node", "POST", _valid_payload(node_id="other"))[0] == 200
+    assert _http_json(base + "/node", "POST", _valid_payload(node_id="third", source="x" * 66000))[0] == 400
 
 
 def test_future_record_does_not_lock_node(tmp_path):

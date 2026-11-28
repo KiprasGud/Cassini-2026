@@ -32,6 +32,8 @@ def test_build_alerts_threshold_order_and_fields():
         assert x["status"].startswith("SIMULATED")
         assert {"hazard", "severity", "onset_utc", "probability", "instruction_lt",
                 "instruction_en", "sender", "format"} <= x.keys()
+        assert x["languages"] == ["lt", "en", "pl", "ru"]
+        assert x["instruction_pl"] and x["instruction_ru"] and "review" in x["translation_review"]
     v1 = a[1]
     assert v1["severity"] == "severe" and a[0]["severity"] == "moderate"
     assert v1["probability"] == 0.9
@@ -61,3 +63,35 @@ def test_build_alerts_unknown_start_hour_text():
     v1 = next(x for x in a if x["area"]["village_id"] == "V1")
     assert pd.Timestamp(v1["onset_utc"]) == pd.Timestamp(config.STORM_START_UTC) + pd.Timedelta(hours=6)
     assert "nan" not in v1["instruction_en"] and "nan" not in v1["instruction_lt"]
+
+
+def test_build_alerts_reachable_vs_unreachable_messages():
+    v = _villages()
+    masts = gpd.GeoDataFrame({"mast_id": ["M001", "M002"]},
+                             geometry=[Point(0, 0), Point(10_000, 0)], crs=CRS)
+    # V1 covered by M001 (reachable on time); V2 covered by M002 (late -> unreachable)
+    covers = np.array([[True, False], [False, True], [False, False]])
+    routes = pd.DataFrame([
+        {"mast_id": "M001", "arrive_h": 3.5, "on_time": True},
+        {"mast_id": "M002", "arrive_h": 9.0, "on_time": False},
+    ])
+    a = alerts.build_alerts(v, _facilities(), routes=routes, covers=covers, masts=masts)
+    by_id = {x["area"]["village_id"]: x for x in a}
+
+    # Reachable in time: Code Red + possibility of losing electricity + rescue/help team ETA
+    v1 = by_id["V1"]
+    assert v1["alert_type"] == "reachable_eta"
+    assert v1["alert_code"] == "Code Red"
+    assert v1["crew_eta_h"] == 3.5
+    assert "Code Red" in v1["instruction_en"] and "possibility of losing electricity" in v1["instruction_en"]
+    assert "~3.5 h" in v1["instruction_en"] and "~3.5 val." in v1["instruction_lt"]
+    assert "Nearest help point" not in v1["instruction_en"]
+
+    # Unreachable in time: Code Yellow + will lose electricity + closest help point
+    v2 = by_id["V2"]
+    assert v2["alert_type"] == "unreachable_help_point"
+    assert v2["alert_code"] == "Code Yellow"
+    assert v2["crew_eta_h"] is None
+    assert "Code Yellow" in v2["instruction_en"] and "will be lost" in v2["instruction_en"]
+    assert "Bendruomenės namai (1.0 km)" in v2["instruction_en"]
+    assert "arrival time" not in v2["instruction_en"]

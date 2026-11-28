@@ -129,11 +129,11 @@ async function loadLithuania() {
     layer.on('remove', () => { if (!auto) layer.userOff = true; });
     layer.on('add', () => { if (!auto) layer.userOff = false; paintLithuania(); });
     map.on('zoomend', fit); fit();
-    if (state.layerControl) state.layerControl.addOverlay(layer, tr(titles[kind]));
+    (state.natOverlays = state.natOverlays || []).push([() => tr(titles[kind]), layer]);
   }));
   paintLithuania();
   state.map.on('zoomend', paintLithuania);
-  import('./map.js').then((m) => m.renderLegend());
+  import('./map.js').then((m) => { m.rebuildLayerControl(); m.renderLegend(); });
 }
 
 /** Restyle the time-dependent Lithuania-wide layers (villages, masts) for the hour shown. */
@@ -147,13 +147,14 @@ function paintLithuania() {
 /** Sentinel-1 for all of Lithuania (download/get_s1_national.py): forest damage plus before/after images. */
 function s1Overlays() {
   const s = (state.D.national || {}).s1_images;
-  if (!s) return {};
+  if (!s) return [];
   const [d0, d1] = s.dates;
-  const out = {};
   const change = L.imageOverlay('data/' + s.change, s.bounds, { opacity: 0.9, className: 'lt-s1-change' });
-  out[tr('natS1Change')] = change;
-  out[`${tr('natS1Pre')} (${d0})`] = L.imageOverlay('data/' + s.pre, s.bounds, { opacity: 0.75 });
-  out[`${tr('natS1Post')} (${d1})`] = L.imageOverlay('data/' + s.post, s.bounds, { opacity: 0.75 });
+  const out = [
+    [() => tr('natS1Change'), change],
+    [() => `${tr('natS1Pre')} (${d0})`, L.imageOverlay('data/' + s.pre, s.bounds, { opacity: 0.75 })],
+    [() => `${tr('natS1Post')} (${d1})`, L.imageOverlay('data/' + s.post, s.bounds, { opacity: 0.75 })],
+  ];
   change.addTo(state.map);
   state.layers.ltS1 = change;
   return out;
@@ -200,10 +201,10 @@ function renderNatBox(t) {
 
 function stationColor(kind) { return kind === 'PGT' ? '#B8472F' : kind === 'UK' ? '#D9824F' : '#8C8174'; }
 
-/** Build the national layers; returns overlays for the layer control. */
+/** Build the national layers; returns [label function, layer] pairs for the layer control. */
 export function buildNational() {
   const { D, layers, map } = state;
-  const overlays = {};
+  const overlays = [];
   if (D.municipalities && D.national) {
     const rows = byslug();
     layers.municipalities = L.geoJSON(D.municipalities, {
@@ -215,10 +216,10 @@ export function buildNational() {
     }).addTo(map);
     layers.municipalities.bringToBack();
     map.on('zoomend', () => paintNational(state.t));
-    overlays[tr('natLayer')] = layers.municipalities;
+    overlays.push([() => tr('natLayer'), layers.municipalities]);
     renderPicker();
     renderNationalBox();
-    Object.assign(overlays, s1Overlays());
+    overlays.push(...s1Overlays());
     document.addEventListener('click', (e) => {
       const a = e.target.closest && e.target.closest('a.lt-open');
       if (a) { e.preventDefault(); selectMuni(a.dataset.slug); }
@@ -237,7 +238,7 @@ export function buildNational() {
       }),
     });
     layers.fireStations.addTo(map); // all of Lithuania, at every zoom
-    overlays[tr('natStations')] = layers.fireStations;
+    overlays.push([() => tr('natStations'), layers.fireStations]);
   }
   return overlays;
 }

@@ -182,6 +182,7 @@ export function blockedPopup(p) {
       : { value: isTrue(p.blocked) ? tr('popClosed') : tr('popCheck'), label: tr('popRouting') },
     rows: [
       ...(isNum(p.cleared_by_h) ? [[tr('popCleared'), hours(p.cleared_by_h)]] : []),
+      ...(p.reason ? [[tr('popReason'), esc(p.reason)]] : []),
       [tr('popNote'), tr('bkNote_' + kind)],
     ],
   });

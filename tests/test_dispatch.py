@@ -72,6 +72,32 @@ def test_osnma_crew_device_not_authenticated_is_not_real(processed):
     assert sources.PROVENANCE["osnma"]["status"] != "REAL"
 
 
+def test_unauthenticated_crews_do_not_get_assignments(processed, monkeypatch):
+    monkeypatch.setattr(config, "PLAN_EXCLUDE_UNVERIFIED_CREWS", True)
+    monkeypatch.setattr(dispatch, "osnma_crew_status", lambda n: ["NOT AUTHENTICATED"] * n)
+    G, masts, villages, covers, depots = _setup(3, [1])
+    T = np.arange(10)
+    down = np.ones((1, 2, len(T)), dtype=bool)
+    routes, crews = dispatch.dispatch(G, masts, villages, covers, depots, [], down=down, T=T)
+    assert len(routes) == 0 and crews[0]["jobs"] == 0
+
+
+def test_s1_candidate_roads_are_retained_and_slowed(processed, monkeypatch):
+    from blackout import s1_change
+    G = _line_graph(2)
+    monkeypatch.setattr(s1_change, "road_fractions", lambda cand, change: (np.ones(len(cand)), np.ones(len(cand))))
+    monkeypatch.setattr(sources, "_osm", lambda name: None)
+    change = (np.zeros((2, 2), dtype=bool), __import__("rasterio").transform.from_origin(0, 0, 20, 20),
+              __import__("rasterio").crs.CRS.from_epsg(3346), np.ones((2, 2), dtype=bool))
+    block = dispatch.blocked_edges(G, None, None, None, change)
+    assert set(block["kind"]) == {"s1_candidate"} and len(block) == G.number_of_edges()
+    assert (block["reason"] == "residential street").all()
+    assert not block["kind"].isin(dispatch.HARD_KINDS).any()           # retained, not removed
+    H = dispatch.routing_graph(G, block)
+    assert H.number_of_edges() == G.number_of_edges()
+    assert all(d["travel_time"] == 5400 for *_, d in H.edges(data=True))  # slowed 1.5x
+
+
 def test_osnma_c2_spoofing_is_labelled_simulated(processed):
     _write_status(processed, crew_device=True)
     s = dispatch.osnma_crew_status(2)

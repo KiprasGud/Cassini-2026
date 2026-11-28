@@ -28,9 +28,10 @@ Every telemetry message follows Contract C08 in [docs/CONTRACTS.md](CONTRACTS.md
 - `data/processed/nodes.json` stores a JSON array with the **latest timestamp per `node_id`** (out-of-order older packets are ignored).
 
 ### HTTP Endpoints (`node/server.py`, stdlib only)
-- Set `NODE_TOKEN` to a private, non-empty shared token before starting the server and senders. Both POST endpoints require `Authorization: Bearer <token>`; the included simulator and device sender read the same environment variable. The server defaults to allowing browser origin `http://127.0.0.1:8000`; set `--origin` to the exact origin serving the demo if different. Never commit the token.
-- Messages more than five minutes ahead of server UTC time are rejected; future-dated records from older stores are ignored on load. Correct clock synchronization is still needed.
-- A shared token authenticates access, not a physical device. Until device identity is independently verified, the HTTP server conservatively sets `simulated: true` and `source: "unverified telemetry"` for messages claiming to be real. This is a compatibility fallback for existing consumers that interpret `simulated: false` as real; `load_nodes()` marks unverified data `PARTIAL`. It does not mean the reading was established to be synthetic. Real-device verification and an explicit `UNVERIFIED` UI state are future integration work.
+- Set `NODE_KEYS_JSON` on the server to a JSON object mapping each node ID to its own private secret, for example `{"N001":"<unique-secret>"}`. Each POST must carry that node's `Authorization: Bearer <secret>`. Provision the matching `NODE_TOKEN` only to that node, or use `NODE_KEYS_JSON` for the local multi-node simulator. Rotate a compromised node's key independently. Never commit secrets. An explicitly enabled legacy local-demo mode (`NODE_ALLOW_SHARED_TOKEN=1` and `NODE_TOKEN`) cannot isolate devices.
+- Messages dated after server UTC time are rejected. Correct clock synchronization is needed.
+- Authentication does not prove a physical measurement. An explicit `simulated: false` is rejected; messages without that claim are stored as unverified (`simulated: true`, `source: "unverified telemetry"`). `load_nodes()` marks unverified data `PARTIAL`. Real-device verification and an explicit `UNVERIFIED` UI state remain future work.
+- Requests are limited to 64 KiB and 120 per node per rolling minute; invalid telemetry gets a generic error. Accepted readings, including out-of-order arrivals, are retained in a SQLite file beside `nodes.json`, limited to the latest 1,000 arrivals per node. `GET /history?node_id=N001` returns the history. History is not yet charted or used for battery calibration; avoid presenting it as a validated autonomy estimate.
 - `POST /node` — validate and store a C08 JSON message.
 - `POST /node/teltonika` — map a Teltonika RutOS `Data to Server` / `Event Juggler` JSON payload (`serial`/`device_name`, `gps_lon`/`lon`, `gps_lat`/`lat`, `din1` digital input, `ain1`/`voltage_v`) into C08 format; the server marks it unverified until device identity is established.
 - `GET /nodes` — return the latest-per-node JSON array (CORS-enabled for `web/index.html`).
@@ -41,6 +42,7 @@ Every telemetry message follows Contract C08 in [docs/CONTRACTS.md](CONTRACTS.md
 Start the receiving server:
 ```powershell
 $env:NODE_TOKEN = '<set-a-private-shared-token>'
+$env:NODE_KEYS_JSON = '{"N001":"<unique-secret>"}'
 python -m node.server --host 127.0.0.1 --port 8080 --out data/processed/nodes.json
 ```
 Set the same `NODE_TOKEN` in each sender's terminal. The built-in server uses HTTP; use a trusted network or a TLS-terminating proxy when traffic leaves localhost.

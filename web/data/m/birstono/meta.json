@@ -55,37 +55,37 @@
   0,
   0,
   0,
-  1,
-  5,
-  7,
+  2,
   10,
-  18,
-  21,
-  26,
-  31,
-  40,
-  47,
-  50,
-  52,
-  54,
-  51,
-  49,
-  48,
-  47,
-  45,
-  43,
-  41,
-  37,
-  35,
+  16,
+  22,
   33,
-  32,
-  32,
-  30,
-  29,
-  27,
-  25,
-  25,
-  24
+  39,
+  46,
+  56,
+  68,
+  79,
+  85,
+  86,
+  87,
+  83,
+  80,
+  79,
+  76,
+  73,
+  70,
+  67,
+  62,
+  59,
+  54,
+  52,
+  50,
+  47,
+  46,
+  43,
+  40,
+  39,
+  38
  ],
  "expected_people_without_112_plan": [
   0,
@@ -95,65 +95,65 @@
   0,
   0,
   0,
-  1,
-  1,
-  3,
-  4,
-  5,
-  7,
-  9,
-  9,
-  10,
-  10,
-  10,
-  9,
-  8,
-  8,
-  8,
-  7,
-  7,
-  7,
-  6,
-  5,
-  5,
-  4,
-  4,
-  4,
-  4,
-  4,
-  3,
-  3,
   2,
-  2
+  3,
+  4,
+  7,
+  10,
+  11,
+  12,
+  14,
+  16,
+  16,
+  15,
+  16,
+  15,
+  14,
+  14,
+  14,
+  13,
+  13,
+  12,
+  11,
+  10,
+  9,
+  8,
+  8,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7
  ],
  "peak_people_without_112": {
-  "no_plan": 54,
-  "plan": 10
+  "no_plan": 87,
+  "plan": 16
  },
- "people_hours_avoided_0_36": 847,
- "people_kept_connected": 53,
+ "people_hours_avoided_0_36": 1361,
+ "people_kept_connected": 82,
  "headline_intervals": {
   "kind": "conditional_monte_carlo_percentiles",
   "note": "Conditional on fixed model parameters; per-run peaks are not the peak of the mean series.",
   "peak_no_plan": {
    "p10": 0.0,
-   "p50": 0.0,
-   "p90": 208.0
+   "p50": 86.0,
+   "p90": 279.0
   },
   "peak_plan": {
    "p10": 0.0,
    "p50": 0.0,
-   "p90": 15.0
+   "p90": 86.0
   },
   "people_hours_avoided_0_36": {
    "p10": 0.0,
-   "p50": 0.0,
-   "p90": 3293.3
+   "p50": 220.0,
+   "p90": 3788.0
   },
   "people_kept_connected": {
    "p10": 0.0,
-   "p50": 0.0,
-   "p90": 193.0
+   "p50": 55.0,
+   "p90": 258.0
   }
  },
  "villages": 50,
@@ -205,7 +205,79 @@
  "people_without_mapped_coverage": 2982,
  "plan_assumptions": {
   "refuel": true,
-  "fuel_h": null,
+  "depot_inventory": {
+   "status": "SIMULATED",
+   "source": "default inventory assumptions",
+   "detail": "1 crew(s) per depot, 3 generators per crew; connector compatibility unknown"
+  },
+  "fuel_h": 12.0,
+  "tank_l": null,
+  "consumption_l_per_h": null,
+  "refuel_visits": [
+   {
+    "crew": "C4",
+    "mast_id": "M012",
+    "depart_h": 13.732,
+    "arrive_h": 14.76,
+    "previous_expiry_h": 14.76
+   },
+   {
+    "crew": "C4",
+    "mast_id": "M012",
+    "depart_h": 25.732,
+    "arrive_h": 26.76,
+    "previous_expiry_h": 26.76
+   },
+   {
+    "crew": "C4",
+    "mast_id": "M012",
+    "depart_h": 37.732,
+    "arrive_h": 38.76,
+    "previous_expiry_h": 38.76
+   },
+   {
+    "crew": "C16",
+    "mast_id": "M023",
+    "depart_h": 13.726,
+    "arrive_h": 14.78,
+    "previous_expiry_h": 14.78
+   },
+   {
+    "crew": "C16",
+    "mast_id": "M023",
+    "depart_h": 25.726,
+    "arrive_h": 26.78,
+    "previous_expiry_h": 26.78
+   },
+   {
+    "crew": "C16",
+    "mast_id": "M023",
+    "depart_h": 37.726,
+    "arrive_h": 38.78,
+    "previous_expiry_h": 38.78
+   },
+   {
+    "crew": "C18",
+    "mast_id": "M018",
+    "depart_h": 13.938,
+    "arrive_h": 14.56,
+    "previous_expiry_h": 14.56
+   },
+   {
+    "crew": "C18",
+    "mast_id": "M018",
+    "depart_h": 25.938,
+    "arrive_h": 26.56,
+    "previous_expiry_h": 26.56
+   },
+   {
+    "crew": "C18",
+    "mast_id": "M018",
+    "depart_h": 37.938,
+    "arrive_h": 38.56,
+    "previous_expiry_h": 38.56
+   }
+  ],
   "generator_failure": 0.2,
   "mobilise_h": 2.0,
   "travel_mult": 1.5,
@@ -218,6 +290,7 @@
   "forecast_block_delay": "travel time x min(1/(1-p_block), 5)",
   "osnma_failed_crews_excluded": true
  },
+ "osnma_unauthenticated_crews_excluded": 1,
  "plan_range": [
   0,
   1000
@@ -246,112 +319,134 @@
   {
    "crew": "C1",
    "depot": "Fire station (OSM, unnamed) – Trakeliai",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C2",
    "depot": "Kauno PGV 2-oji komanda",
-   "osnma": "FAILED - simulated spoofing (demo scenario)"
+   "osnma": "FAILED - simulated spoofing (demo scenario)",
+   "return_h": 2.0
   },
   {
    "crew": "C3",
    "depot": "Kauno PGV 2-oji komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C4",
    "depot": "Alytaus APGV 2-oji komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.02
   },
   {
    "crew": "C5",
    "depot": "Alytaus APGV 2-oji komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C6",
    "depot": "Fire station (OSM, unnamed) – Vanagai",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C7",
    "depot": "Kauno PGV Garliavos komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C8",
    "depot": "Kauno PGV Garliavos komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C9",
    "depot": "Kauno PGV 4-oji komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C10",
    "depot": "Kauno PGV 4-oji komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C11",
    "depot": "Kauno PGV 3-oji komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C12",
    "depot": "Kauno PGV 3-oji komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C13",
    "depot": "Alovės UK",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C14",
    "depot": "Piliuonos ugniagesių komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C15",
    "depot": "Fire station (OSM, unnamed) – Lengveniškės",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C16",
    "depot": "Pakuonio ugniagesių komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 39.06
   },
   {
    "crew": "C17",
    "depot": "Aukštadvario ugniagesių komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C18",
    "depot": "Fire station (OSM, unnamed) – Grikapėdis",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 38.62
   },
   {
    "crew": "C19",
    "depot": "Kauno PGV 1-oji komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C20",
    "depot": "Kauno PGV 1-oji komanda",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C21",
    "depot": "Birštono PGT (geocoded: municipal centre, approximate)",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   },
   {
    "crew": "C22",
    "depot": "Birštono PGT (geocoded: municipal centre, approximate)",
-   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)",
+   "return_h": 2.0
   }
  ],
  "blocked_roads_by_kind": {
@@ -364,7 +459,7 @@
   "calibration": {
    "status": "INFERRED",
    "source": "WP06 calibration.json applied",
-   "detail": "RISK_INTERCEPT=-5.46, MOBILISE_H=2.0, TRAVEL_MULT=1.5, GEN_FAIL=0.2, REFUEL=True, FUEL_H=12.0, RISK_SLOPES={'forest': 1.122, 'gust': 0.143, 'soil': 0.0, 'elev': 0.0, 'age': 0.0, 'eso_forest': 0.0}"
+   "detail": "RISK_INTERCEPT: -5.46 -> -5.46; MOBILISE_H: 2.0 -> 2.0; TRAVEL_MULT: 1.5 -> 1.5; GEN_FAIL: 0.2 -> 0.2; REFUEL: False -> True; FUEL_H: 12.0 -> 12.0; RISK_SLOPES -> {'forest': 1.122, 'gust': 0.143, 'soil': 0.0, 'elev': 0.0, 'age': 0.0, 'eso_forest': 0.0}"
   },
   "power_lines": {
    "status": "REAL",
@@ -396,15 +491,20 @@
    "source": "Copernicus ERA5 fg10",
    "detail": "2026-08-22T10:00:00 UTC: first hour district-max gust >= 20 m/s; peak 24.5 m/s"
   },
+  "storm_time_used": {
+   "status": "INFERRED",
+   "source": "configured model T+0",
+   "detail": "2026-08-22T09:00:00 UTC; observed onset: 2026-08-22T10:00:00"
+  },
   "dem": {
    "status": "REAL",
    "source": "Copernicus DEM GLO-30",
    "detail": "1 tile(s)"
   },
   "s1_change": {
-   "status": "REAL",
+   "status": "INFERRED",
    "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 2026-08-27)",
-   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.03% of forest pixels, 0.008% of all pixels (unmasked |change| > 3.0 dB: 1.2%; ~50 m pixels)"
+   "detail": "VV drop > 3.0 dB on OSM forest polygons pixels: 0.03% of forest pixels, 0.008% of all pixels (unmasked |change| > 3.0 dB: 1.2%; ~50 m pixels)"
   },
   "masts": {
    "status": "PARTIAL",
@@ -430,6 +530,16 @@
    "status": "REAL",
    "source": "OpenStreetMap amenities (fire stations, care homes, halls...)",
    "detail": ""
+  },
+  "backhaul": {
+   "status": "PARTIAL",
+   "source": "no backhaul topology supplied",
+   "detail": "dependencies unknown; no links modelled"
+  },
+  "s1_lines": {
+   "status": "INFERRED",
+   "source": "dilated Sentinel-1 forest change near power lines",
+   "detail": "7 segments raised; candidates require field validation"
   },
   "feeders": {
    "status": "REAL",
@@ -461,6 +571,11 @@
    "source": "national fire-station list (OSM amenity=fire_station + PAGD municipality units)",
    "detail": "15 stations within 30 km of the area (7 state PGT, 4 municipal UK, 1 geocoded); crews per station assumed PGT 2, UK 1, other 1"
   },
+  "depot_inventory": {
+   "status": "SIMULATED",
+   "source": "default inventory assumptions",
+   "detail": "1 crew(s) per depot, 3 generators per crew; connector compatibility unknown"
+  },
   "osnma": {
    "status": "PARTIAL",
    "source": "OSNMAlib bundled Septentrio SBF recording (real Galileo signal, not a crew device)",
@@ -474,18 +589,18 @@
   "dispatch_effect": {
    "status": "INFERRED",
    "source": "model re-run with generators powering served masts from crew arrival",
-   "detail": "9 masts served (0 after battery deadline); crews refuel their masts; 20% of generators fail; crews leave at T+2 h; travel x1.5; 0 masts of OSNMA-failed crews not counted"
+   "detail": "3 masts served (0 after battery deadline); fuel 12 h; 9 scheduled refuel visits; 20% of generators fail; crews leave at T+2 h; travel x1.5; 1 unauthenticated crews excluded"
   },
   "ewss_alerts": {
    "status": "SIMULATED",
    "source": "village alerts with CAMF fields (EWSS not operational)",
-   "detail": "0 village alerts"
+   "detail": "3 village alerts (3 reachable with crew ETA, 0 unreachable with nearest help point)"
   },
   "ewss_camf": {
    "status": "SIMULATED",
    "source": "EWSS Common Alert Message Format (CAMF) Issue 1.2, March 2026 (https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf)",
-   "detail": "0 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
+   "detail": "3 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T16:48:09.892240+00:00"
+ "generated_utc": "2026-11-28T17:15:00.281060+00:00"
 }

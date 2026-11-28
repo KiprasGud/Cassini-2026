@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import geopandas as gpd
 import pytest
+from hypothesis import given, settings, strategies as st
 from shapely.geometry import LineString, Point
 
 import config
@@ -55,6 +56,53 @@ def test_line_risk_monotone_in_gust():
     assert (np.diff(p) > 0).all()
 
 
+def test_full_window_silence_is_exact_duration():
+    T = np.arange(0, 48.5, 0.5)
+    down = np.ones((1, 2, len(T)), dtype=bool)
+    result = model._silence_stats(down, np.array([[True]]), T)
+    assert result[4][0] == 48.0
+
+
+def test_parameterized_forest_slope(monkeypatch):
+    monkeypatch.setattr(config, "B_FOREST", 0.0)
+    before = _risk(1, forest=1)[0]
+    monkeypatch.setattr(config, "B_FOREST", 3.0)
+    assert _risk(1, forest=1)[0] > before
+
+
+@given(st.floats(min_value=-20, max_value=80, allow_nan=False, allow_infinity=False),
+       st.floats(min_value=0, max_value=40, allow_nan=False, allow_infinity=False))
+@settings(max_examples=40, deadline=None)
+def test_line_risk_property_bounds_and_gust(gust, increase):
+    p = _risk(2, gust=[gust, gust + increase])
+    assert 0 <= p[0] <= p[1] <= 1
+
+
+def test_feeder_mapping_empty_and_hv_only():
+    masts = _masts([(0, 0)])
+    mapped, feeders = model.map_masts_to_feeders(masts, _segs([]))
+    assert feeders == [[]] and not mapped.feeder_mapped.iloc[0]
+    mapped, feeders = model.map_masts_to_feeders(_masts([]), _segs(["HV"]))
+    assert len(mapped) == 0 and feeders == []
+    mapped, feeders = model.map_masts_to_feeders(masts, _segs(["HV"]), k=1)
+    assert feeders == [[0]] and mapped.feeder_mapped.iloc[0]
+
+
+@given(st.integers(min_value=0, max_value=24), st.integers(min_value=0, max_value=24))
+@settings(max_examples=25, deadline=None)
+def test_simulation_determinism_battery_and_plan_properties(battery_a, battery_b):
+    seg = _segs(["LV/MV"])
+    low, high = sorted((battery_a, battery_b))
+    masts = _masts([(0, 0)], battery_h=[float(low)], battery_fixed=[True])
+    T, down, _ = model.simulate(seg, np.array([0.7]), np.array([1.]), masts, [[0]])
+    assert np.array_equal(down, model.simulate(seg, np.array([0.7]), np.array([1.]), masts, [[0]])[1])
+    longer = masts.assign(battery_h=float(high))
+    other = model.simulate(seg, np.array([0.7]), np.array([1.]), longer, [[0]])[1]
+    assert np.all(other <= down)
+    plan = model.apply_plan(down, T, masts, pd.DataFrame({"mast_id": ["M1"], "arrive_h": [2.]}))
+    assert np.all(plan <= down)
+
+
 def test_line_risk_hv_factor_and_unknown_class():
     base = _risk(1, "LV/MV")[0]
     assert _risk(1, "HV")[0] == pytest.approx(0.25 * base)
@@ -63,16 +111,24 @@ def test_line_risk_hv_factor_and_unknown_class():
     assert _risk(1, "weird")[0] == pytest.approx(0.8 * base)  # fillna(0.8)
 
 
-def test_line_risk_length_factor_linear():
+def test_line_risk_length_is_split_invariant():
     base = _risk(1)[0]
-    assert _risk(1, length=100.0)[0] == pytest.approx(0.1 * base)
-    assert _risk(1, length=500.0)[0] == pytest.approx(0.5 * base)
-    assert _risk(1, length=1500.0)[0] == pytest.approx(1.5 * base)
+    assert (1 - _risk(1, length=100.0)[0]) ** 10 == pytest.approx(1 - base)
+    assert (1 - _risk(1, length=500.0)[0]) ** 2 == pytest.approx(1 - base)
+
+
+def test_underground_risk_does_not_depend_on_trees_or_s1():
+    np.testing.assert_allclose(_risk(1, "UG", forest=0), _risk(1, "UG", forest=1, s1=np.array([1.])))
+
+
+def test_cables_and_underground_locations_are_classed_underground():
+    from blackout.sources import _voltage_class
+    assert _voltage_class({"power": "cable", "voltage": "10000"}) == "UG"
+    assert _voltage_class({"power": "line", "location": "underground"}) == "UG"
 
 
 def test_underground_cable_is_low_risk():
     assert _risk(1, "UG", forest=1.0, gust=35.0)[0] < 0.05
-    assert _risk(1, "UG")[0] == pytest.approx(0.02 * _risk(1)[0])
 
 
 def test_voltage_class_rules():
@@ -140,9 +196,9 @@ def test_line_risk_s1_override():
     assert p0.max() < 0.1
     np.testing.assert_allclose(p[:2], p0[:2])           # <= 30 % changed: untouched
     assert (p[2:] == 0.8).all()                         # > 30 %: at least 0.8
-    # override never lowers a risk that is already above 0.8, and the cap still holds
+    # override never lowers a risk that is already above 0.8
     hi = _risk(2, forest=1.0, gust=100.0, s1=np.array([0.9, 0.0]))
-    assert (hi == 0.95).all()
+    assert hi[0] == pytest.approx(hi[1]) and (hi <= 1).all()
 
 
 # --------------------------------------------------------------------------- simulate

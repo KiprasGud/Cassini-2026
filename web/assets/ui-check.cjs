@@ -132,6 +132,23 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   assert.ok(reportReady, 'report failed to load');
   assert.ok((await evaluate("document.querySelector('#summaryText').textContent")).includes(peaks.no_plan.toLocaleString()));
   assert.ok((await evaluate("document.querySelector('#summaryText').textContent")).includes(peaks.plan.toLocaleString()));
+  // exports (issue #111): full ranked list, UTF-8 BOM, provenance travels with GeoJSON
+  await send('Page.navigate', { url:'http://127.0.0.1:8765/index.html' });
+  for (let i = 0; i < 100; i++) { await delay(100); try { if (await evaluate("document.querySelectorAll('#rank .v-row').length > 0")) break; } catch {} }
+  const exp = JSON.parse(await evaluate("(async () => { const m = await import('/assets/export.js'); const rows = m.rankedVillageRows(); return JSON.stringify({ n: rows.length, first: rows[0].village_id, name: rows[0].name, bom: m.toCsv(['a'], []).charCodeAt(0) === 0xfeff, geoProv: Object.keys(JSON.parse(m.villagesGeoJson())).includes('provenance') }); })()"));
+  assert.equal(exp.n, meta.villages, 'villages export must list every village');
+  assert.ok(exp.bom && exp.geoProv, 'CSV needs a UTF-8 BOM and GeoJSON needs provenance');
+  for (const id of ['exportVillCsv', 'exportVillGeo', 'exportCrewCsv', 'exportCrewGeo']) {
+    assert.equal(await evaluate(`document.getElementById('${id}') && !document.getElementById('${id}').disabled`), true, `${id} must be enabled`);
+  }
+  // one-page briefing (report.html#v=ID): shows village figures and hides the district summary
+  await send('Page.navigate', { url:`http://127.0.0.1:8765/report.html#v=${exp.first}&lang=lt` });
+  let briefReady = false;
+  for (let i = 0; i < 100; i++) { await delay(100); try { briefReady = await evaluate("document.getElementById('bfHeadline').textContent.length > 0"); if (briefReady) break; } catch {} }
+  assert.ok(briefReady, 'briefing failed to load');
+  assert.equal(await evaluate("document.getElementById('briefing').hidden"), false);
+  assert.equal(await evaluate("document.getElementById('districtView').hidden"), true);
+  assert.ok((await evaluate("document.getElementById('bfHeadline').textContent")).includes(exp.name));
   assert.deepEqual(errors, [], `page errors: ${errors}`);
   console.log(`UI checks passed; screenshots: ${output}`);
   socket.close();

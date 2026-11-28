@@ -4,7 +4,6 @@
 "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
 "xy_coordinate_resolution": 1e-05,
 "features": [
-{ "type": "Feature", "properties": { "crew": "C1", "depot": "Neringos priešgaisrinė gelbėjimo tarnyba", "seq": 1, "mast_id": "M001", "operator": "unknown", "depart_h": 2.0, "arrive_h": 2.5, "deadline_h": 9.8, "on_time": true, "people_value": 238.8, "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)" }, "geometry": { "type": "LineString", "coordinates": [ [ 21.19335, 55.34507 ], [ 21.19335, 55.34507 ] ] } },
-{ "type": "Feature", "properties": { "crew": "C2", "depot": "Neringos priešgaisrinė gelbėjimo tarnyba", "seq": 1, "mast_id": "M002", "operator": "unknown", "depart_h": 2.0, "arrive_h": 2.5, "deadline_h": 10.0, "on_time": true, "people_value": 238.8, "osnma": "FAILED - simulated spoofing (demo scenario)" }, "geometry": { "type": "LineString", "coordinates": [ [ 21.19335, 55.34507 ], [ 21.19335, 55.34507 ] ] } }
+{ "type": "Feature", "properties": { "crew": "C1", "depot": "Neringos priešgaisrinė gelbėjimo tarnyba", "seq": 1, "mast_id": "M001", "operator": "unknown", "depart_h": 2.0, "arrive_h": 2.5, "deadline_h": 9.4, "on_time": true, "people_value": 873.5, "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)" }, "geometry": { "type": "LineString", "coordinates": [ [ 21.19335, 55.34507 ], [ 21.19335, 55.34507 ] ] } }
 ]
 }

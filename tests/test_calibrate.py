@@ -164,10 +164,23 @@ def test_silent_window():
     assert t0[0] == 1.0 and t1[0] == 2.5 and np.isnan(t0[1])
 
 
+def test_fuel_uses_exact_per_run_grid_loss():
+    import geopandas as gpd
+    import pandas as pd
+    T = np.arange(12)
+    down = np.ones((1, 2, 12), dtype=bool)
+    masts = gpd.GeoDataFrame({"mast_id": ["M1"], "battery_h": [5.]})
+    masts.attrs["grid_loss_run_h"] = np.array([[1., 4.]])
+    result = calibrate.apply_plan_realistic(down, T, masts,
+        pd.DataFrame({"mast_id": ["M1"], "arrive_h": [0.]}), fuel_h=4.)
+    assert result[0, 0, 6] and not result[0, 1, 6]
+
+
 def test_calibration_json_schema():
     row = dict(variant="baseline (as shipped)", peak_no_plan=100.0, peak_plan=10.0,
                people_hours_avoided_0_36=50.0, people_kept_connected=5.0, masts_served=3)
     cal = calibrate.calibration_json([row], {"ok": True}, [{"intercept": -5.5, "peak_mast_share": 0.13}])
     assert cal["version"] == 1 and {"params", "metrics", "evidence"} <= set(cal)
-    assert cal["params"]["RISK_INTERCEPT"] == config.RISK_INTERCEPT
+    assert cal["params"]["RISK_INTERCEPT"] == -5.5
+    assert "proxy" in cal["fit_note"]
     json.dumps(cal)

@@ -12,11 +12,11 @@
   [hidden] { display: none !important; }
   .sheet { max-width: 794px; margin: 24px auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 40px 48px; display: flex; flex-direction: column; gap: 20px; }
   .sheet h1 { font-size: 28px; line-height: 34px; font-weight: 700; }
-  .sheet header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .sheet header { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
   .mark { width: 48px; height: 48px; border-radius: var(--r-md); background: var(--primary); color: #fff; font-weight: 700; font-size: 18px; display: grid; place-items: center; flex: none; }
-  .head-text { flex: 1; min-width: 220px; }
+  .head-text { flex: 1 1 260px; min-width: 0; }
   .head-text .sub { font-size: 14px; }
-  .actions { display: flex; gap: 8px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .rule { height: 3px; background: var(--primary); border: 0; margin: 0; }
   .summary { background: var(--sunken); border-radius: var(--r-md); padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; }
   .eyebrow { font-size: 12px; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: .06em; }
@@ -31,13 +31,15 @@
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .rep-svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); }
-  .v-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .v-row { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
   .v-row:last-child { border-bottom: 0; }
-  .rank { width: 14px; color: var(--muted); font-size: 12px; }
+  .v-row { border: 1px solid var(--line); border-radius: var(--r-md); margin-bottom: 6px; }
+  .v-row:last-child { margin-bottom: 0; }
+  .rank { width: 22px; flex: none; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
   .bar { width: 6px; height: 30px; border-radius: 3px; flex: none; }
   .v-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .v-main b { font-weight: 600; }
-  .v-when { text-align: right; display: flex; flex-direction: column; white-space: nowrap; }
+  .v-when { text-align: right; display: flex; flex-direction: column; white-space: nowrap; flex: none; min-width: 64px; }
   .v-when b { font-weight: 600; }
   .crew { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
   .crew-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; }
@@ -51,10 +53,25 @@
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .sheet footer { border-top: 1px solid var(--line); padding-top: 12px; }
   .section { display: flex; flex-direction: column; gap: 10px; }
+  .stack-col { display: flex; flex-direction: column; gap: 20px; }
+  .brief-head { display: flex; flex-direction: column; gap: 4px; }
+  #briefing { gap: 12px; }
+  #briefing .kpi { padding: 10px 12px; }
+  #briefing .kpi .v { font-size: 22px; line-height: 28px; }
+  #briefing .summary p { font-size: 16px; line-height: 22px; }
+  #briefing .chip { font-size: 11px; padding: 2px 8px; }
+  #briefing .rep-svg { max-height: 110px; }
+  #briefing .section, #briefing .col { gap: 6px; }
   @media (max-width: 640px) {
     .sheet { margin: 0; border: 0; border-radius: 0; padding: 20px 16px; }
     .kpis { grid-template-columns: 1fr 1fr; }
     .cols { grid-template-columns: 1fr; }
+    /* provenance ledger: stack each row so long source text wraps inside the page width */
+    #provTable thead { display: none; }
+    #provTable, #provTable tbody, #provTable tr, #provTable td { display: block; width: 100%; }
+    #provTable tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    #provTable td { border: 0; padding: 1px 0; overflow-wrap: anywhere; }
+    #provTable td:first-child { font-weight: 600; }
   }
   @media print {
     @page { size: A4; margin: 12mm; }
@@ -86,6 +103,35 @@
   </header>
   <hr class="rule">
 
+  <div id="briefing" class="stack-col" hidden>
+    <section class="brief-head">
+      <div class="eyebrow" id="bfEyebrow">Village briefing</div>
+      <div id="bfSub" class="sub"></div>
+    </section>
+    <section class="summary"><p id="bfHeadline"></p></section>
+    <section class="kpis" id="bfKpis"></section>
+    <div class="cols">
+      <section class="col">
+        <h2 id="bfChartTitle">Chance of no 112 by hour</h2>
+        <svg id="bfSeries" class="rep-svg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Chance of no 112 by hour for this village"></svg>
+        <div id="bfChartLegend" class="sub"></div>
+      </section>
+      <section class="col">
+        <h2 id="bfAlertTitle">Warning for this village</h2>
+        <div id="bfAlert"></div>
+      </section>
+    </div>
+    <section class="section">
+      <h2 id="bfCrewTitle">Repair crews</h2>
+      <div id="bfCrew" class="sub"></div>
+    </section>
+    <section class="section">
+      <h2 id="bfProvTitle">How much can you trust these numbers?</h2>
+      <div class="chips" id="bfChips"></div>
+    </section>
+  </div>
+
+  <div id="districtView" class="stack-col">
   <section class="summary" id="summary" hidden>
     <div class="eyebrow" id="eyebrowShort">In short</div>
     <p id="summaryText"></p>
@@ -139,7 +185,9 @@
     </details>
   </section>
 
-  <footer class="sub">Map © OpenStreetMap contributors (ODbL) · Contains modified Copernicus Sentinel data (2026) and Copernicus DEM · GHSL © European Commission, JRC · Weather: LHMT (CC BY-SA 4.0) · Cell towers derived from OpenCelliD (CC BY-SA) · Galileo OSNMA via OSNMAlib (EUPL-1.2)</footer>
+  </div>
+
+  <footer id="dataCredits" class="sub"></footer>
 </main>
 
 <script type="module" src="assets/report.js"></script>

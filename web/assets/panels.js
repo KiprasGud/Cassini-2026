@@ -4,6 +4,7 @@ import { tr, ltPlural } from './i18n.js';
 import { map, paintMap } from './map.js';
 import { renderTimelineChart } from './chart.js';
 import { writeHash } from './urlstate.js';
+import { compareVillages } from './export.js';
 import { refreshOpenPopups } from './popup.js';
 import { h } from './dom.js';
 import { intervalSummary } from './intervals.js';
@@ -53,7 +54,7 @@ export function setT(nt) {
 function renderRank(vs) {
   const q = normText(state.villageQuery.trim());
   const pool = q ? vs.filter((p) => normText(p.name).includes(q)) : vs.filter((p) => p.p_silent_24h > 0.05);
-  const rank = pool.sort((a, b) => b.priority - a.priority || b.population - a.population).slice(0, 12);
+  const rank = pool.sort(compareVillages).slice(0, 12);
   const rankEl = document.getElementById('rank');
   if (!rank.length) {
     const empty = document.createElement('div');
@@ -102,6 +103,15 @@ export function showTab(name) {
   writeHash();
 }
 
+/** Shows the one-page briefing link for the selected village (report.html in briefing mode). */
+export function syncBriefLink() {
+  const el = document.getElementById('briefLink');
+  if (!el) return;
+  const id = state.selectedVillageId;
+  el.hidden = !id;
+  if (id) el.href = `report.html#v=${encodeURIComponent(id)}&lang=${state.lang}`;
+}
+
 export function zoomTo(id) {
   state.layers.villages.eachLayer((l) => {
     if (l.feature.properties.village_id === id) {
@@ -114,6 +124,7 @@ export function zoomTo(id) {
 
 export function showAlert(id, focus = false) {
   state.selectedVillageId = id;
+  syncBriefLink();
   const a = (state.D.alerts || []).find((x) => x.area && x.area.village_id === id);
   const el = document.getElementById('alert');
   writeHash();
@@ -122,7 +133,11 @@ export function showAlert(id, focus = false) {
     if (focus) el.focus();
     return;
   }
-  const content = [h('div', { className:'ewss-phone-head' }, h('span', {}, h('span', { className:'badge SIMULATED' }, 'SIMULATED'), ` EWSS · ${String(a.severity || '').toUpperCase()}`), h('span', { className:'sub' }, `${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC`)), h('p', {}, `🇱🇹 ${a.instruction_lt || ''}`), h('p', { className:'sub' }, `🇬🇧 ${a.instruction_en || ''}`)];
+  const levelLabel = String(a.alert_code || a.severity || '').toUpperCase();
+  const content = [h('div', { className:'ewss-phone-head' }, h('span', {}, h('span', { className:'badge SIMULATED' }, 'SIMULATED'), ` EWSS · ${levelLabel}`), h('span', { className:'sub' }, `${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC`)), h('p', {}, `🇱🇹 ${a.instruction_lt || ''}`), h('p', { className:'sub' }, `🇬🇧 ${a.instruction_en || ''}`)];
+  if (a.instruction_pl) content.push(h('p', { lang:'pl', className:'sub' }, `🇵🇱 ${a.instruction_pl}`));
+  if (a.instruction_ru) content.push(h('p', { lang:'ru', className:'sub' }, `🇷🇺 ${a.instruction_ru}`));
+  if (a.translation_review) content.push(h('p', { className:'sub' }, a.translation_review));
   if (a.camf_hex) content.push(h('div', { className:'camf-box' }, 'CAMF hex: ', String(a.camf_hex)));
   content.push(h('p', { className:'sub' }, `${state.lang === 'lt' ? 'Siuntėjas' : 'Sender'}: ${a.sender || ''}`));
   el.replaceChildren(...content);
@@ -147,6 +162,9 @@ export function renderPlanBox(m) {
       h('div', {}, `${(m.people_kept_connected ?? 0).toLocaleString()} ${lt ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lt ? 'išvengta žmogaus valandų be ryšio' : 'person-hours saved'}`));
     const intervals = intervalSummary(m, lt);
     if (intervals) pb.append(intervals);
+    if (m.osnma_unauthenticated_crews_excluded) pb.append(h('div', { className:'sub' },
+      lt ? `${m.osnma_unauthenticated_crews_excluded} ekipažų neįtraukta: OSNMA neautentifikuota.` :
+        `${m.osnma_unauthenticated_crews_excluded} crew(s) excluded: OSNMA not authenticated.`));
   } else {
     document.getElementById('planToggle').disabled = true;
   }

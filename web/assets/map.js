@@ -26,15 +26,44 @@ export const svgIcon = (html, cls, w, h, anchorY) => L.divIcon({
 });
 /** Power-line colour by p_fail (fitted model: most segments are below 0.05, the worst ~0.3). */
 export const lineColor = (p) => (p >= 0.1 ? '#8E2A20' : p >= 0.05 ? '#C2412F' : p >= 0.02 ? '#D9824F' : p >= 0.01 ? '#C9A227' : '#A89D8F');
+/* Swatches for layer-control rows; each mirrors the symbol its layer draws on the map. */
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const LG = {
+  lines: '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 11 H7" stroke="#A8352A" stroke-width="3"/><path d="M8 11 H14" stroke="#D9824F" stroke-width="2.5"/><path d="M15 11 H21" stroke="#A89D8F" stroke-width="1.5"/></svg>',
+  villages: '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="3.5" cy="11" r="2.5" style="fill:var(--risk-1)"/><circle cx="10.5" cy="11" r="4" style="fill:var(--risk-3)"/><circle cx="17" cy="11" r="5" style="fill:var(--risk-5)"/></svg>',
+  blocked: '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 11 H21" stroke="#6B3FA0" stroke-width="3" stroke-dasharray="4 3"/></svg>',
+  damage: '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="5" cy="7" r="1.8" fill="#6B3FA0" fill-opacity=".65"/><circle cx="11" cy="15" r="1.8" fill="#6B3FA0" fill-opacity=".65"/><circle cx="17" cy="8" r="1.8" fill="#6B3FA0" fill-opacity=".65"/></svg>',
+  osnma: '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 15 H10" stroke="#2F5DA8" stroke-width="3"/><path d="M12 7 H21" stroke="#A8352A" stroke-width="3"/></svg>',
+};
+
+/** Put each layer's map symbol in front of its name in the layer control (names are plain text, never HTML). */
+function decorateLayerControl(icons) {
+  const root = state.layerControl && state.layerControl.getContainer();
+  if (!root) return;
+  for (const label of root.querySelectorAll('.leaflet-control-layers-overlays label')) {
+    const entry = icons[label.textContent.trim()];
+    const wrap = label.querySelector(':scope > span');
+    if (!entry || !wrap || wrap.querySelector('.lg-icon')) continue;
+    const icon = document.createElement('span');
+    icon.className = `lg-icon ${entry.cls || ''}`.trim();
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = entry.html;
+    wrap.insertBefore(icon, wrap.querySelector(':scope > span') || wrap.lastChild);
+  }
+}
+
 const villageSize = (pop) => Math.round(Math.max(10, Math.min(24, Math.sqrt(pop) * 0.6 + 6)));
 
 export const map = L.map('map', { preferCanvas: true });
 state.map = map;
 window.cassiniMap = map; // for screenshots and the browser console
-const baseTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© OpenStreetMap contributors',
+// CARTO requires an application key. Supply window.CASSINI_CARTO_KEY before this module loads.
+const tileKey = window.CASSINI_CARTO_KEY;
+const baseTiles = tileKey ? L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${encodeURIComponent(tileKey)}`, {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> © <a href="https://carto.com/attribution/">CARTO</a>',
   maxZoom: 18,
-}).addTo(map);
+}).addTo(map) : null;
+if (!baseTiles) map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
 
 const offlineNote = L.control({ position: 'topright' });
 offlineNote.onAdd = () => {
@@ -44,15 +73,16 @@ offlineNote.onAdd = () => {
   return el;
 };
 offlineNote.addTo(map);
+if (!baseTiles) { offlineNote.getContainer().textContent = tr('basemapKeyMissing'); offlineNote.getContainer().hidden = false; }
 
-baseTiles.on('tileerror', () => {
+baseTiles?.on('tileerror', () => {
   const el = offlineNote.getContainer();
   if (el) {
     el.textContent = tr('basemapOffline');
     el.hidden = false;
   }
 });
-baseTiles.on('tileload', () => {
+baseTiles?.on('tileload', () => {
   const el = offlineNote.getContainer();
   if (el) el.hidden = true;
 });
@@ -65,7 +95,7 @@ export function renderLegend() {
   const hasOps = D.masts && D.masts.features.some((f) => f.properties.operator && f.properties.operator !== 'unknown');
   const row = (color, label) => { const dot = h('span', { className:'dot', 'aria-hidden':'true' }); dot.style.background = color; return h('div', {}, dot, label); };
   const rows = [h('b', {}, tr('legendTitle')), ...[[0, '<5%'], [0.1, '5–25%'], [0.3, '25–50%'], [0.6, '50–75%'], [0.8, '>75%']].map(([p, s]) => row(ramp(p), s)), h('div', {}, tr('lgMast')), h('div', {}, tr('lgDepot')), h('div', {}, tr('lgCrew'))];
-  if (hasOps) rows.push(h('b', {}, 'Operators'), ...['Telia', 'Bitė', 'Tele2'].map((op) => row(OP_COLOR[op], op)));
+  if (hasOps) rows.push(h('b', {}, tr('mapOperators')), ...['Telia', 'Bitė', 'Tele2'].map((op) => row(OP_COLOR[op], op)));
   const kinds = new Set(((D.blocked || {}).features || []).map((f) => f.properties.kind || 'blocked'));
   if (kinds.size) rows.push(h('b', {}, tr('lgBlocked')));
   for (const k of ['forecast', 's1_candidate', 's1_confirmed', 'reported', 'manual', 'blocked']) {
@@ -105,7 +135,7 @@ const OSNMA_COLOR = { AUTHENTICATED: '#2F5DA8', FAILED: '#A8352A' }; // own hue:
 const osnmaColor = (st) => OSNMA_COLOR[st] || '#8C8174';
 
 /** Draw the OSNMA fixes as one line (white casing + coloured core per status run) with markers only where they matter. */
-function buildOsnmaTrack(fc) {
+export function buildOsnmaTrack(fc) {
   const pts = fc.features
     .filter((f) => f.geometry && f.geometry.type === 'Point')
     .sort((a, b) => String(a.properties.t_utc || '').localeCompare(String(b.properties.t_utc || '')));
@@ -125,9 +155,9 @@ function buildOsnmaTrack(fc) {
     const ps = run.feats.map((f) => f.properties);
     const sats = ps.map((p) => p.n_auth_sats).filter((n) => Number.isFinite(n));
     const tag = demo ? '<span class="badge SIMULATED">SIMULATED</span>' : '<span class="badge REAL">REAL</span>';
-    return `<b>Galileo OSNMA</b> ${tag}<br>Status: <b>${run.status}</b>`
+    return `<b>Galileo OSNMA</b> ${tag}<br>${esc(tr('mapStatus'))}: <b>${esc(run.status)}</b>`
       + (sats.length ? ` (${Math.min(...sats)}–${Math.max(...sats)} sats)` : '')
-      + `<br>${ps[0].t_utc} → ${ps[ps.length - 1].t_utc}<br>${ps[0].source || ''}`;
+      + `<br>${esc(ps[0].t_utc || '')} → ${esc(ps[ps.length - 1].t_utc || '')}<br>${esc(ps[0].source || '')}`;
   };
   const op = demo ? 0.75 : 1; // demo replay reads slightly lighter; provenance badge stays in the popup
   runs.forEach((run) => {
@@ -225,7 +255,7 @@ export function buildLayers(m) {
     pointToLayer: (f, ll) => {
       const op = f.properties.operator;
       const opDot = op && op !== 'unknown' ? `<i class="op" style="background:${OP_COLOR[op] || OP_COLOR.unknown}"></i>` : '';
-      return L.marker(ll, { icon: svgIcon(MAST_SVG + opDot, 'mast-icon', 28, 28) });
+      return L.marker(ll, { title: `Mast ${f.properties.mast_id || ''}`, icon: svgIcon(MAST_SVG + opDot, 'mast-icon', 28, 28) });
     },
     onEachFeature: (f, l) => l.bindPopup(() => mastPopup(f.properties, l.getLatLng())),
   }).addTo(map);
@@ -235,7 +265,7 @@ export function buildLayers(m) {
     pointToLayer: (f, ll) => {
       const sz = villageSize(f.properties.population);
       const box = sz + 14; // room for the high-risk halo
-      return L.marker(ll, { icon: svgIcon(`<span class="vdot" style="width:${sz}px;height:${sz}px"></span>`, 'village-icon', box, box) });
+      return L.marker(ll, { title: `Village ${f.properties.name || f.properties.village_id || ''}`, icon: svgIcon(`<span class="vdot" style="width:${sz}px;height:${sz}px"></span>`, 'village-icon', box, box) });
     },
     onEachFeature: (f, l) => {
       l.on('click', () => showAlert(f.properties.village_id));
@@ -262,7 +292,7 @@ export function buildLayers(m) {
       const cs = f.geometry.type === 'MultiLineString' ? f.geometry.coordinates[f.geometry.coordinates.length - 1] : f.geometry.coordinates;
       const [lon, lat] = cs[cs.length - 1];
       const bad = String(f.properties.osnma || '').startsWith('FAILED');
-      return L.marker([lat, lon], { icon: svgIcon(CREW_SVG(bad ? '#9A6200' : '#2B746E'), 'crew-icon', 26, 26) })
+      return L.marker([lat, lon], { title: `Crew ${f.properties.crew || ''}`, icon: svgIcon(CREW_SVG(bad ? '#9A6200' : '#2B746E'), 'crew-icon', 26, 26) })
         .bindTooltip(h('span', {}, `${f.properties.crew} → ${f.properties.mast_id}`))
         .bindPopup(() => crewPopup(f.properties));
     });
@@ -271,7 +301,7 @@ export function buildLayers(m) {
 
   if (D.depots) {
     layers.depots = L.geoJSON(D.depots, {
-      pointToLayer: (f, ll) => L.marker(ll, { icon: svgIcon(DEPOT_SVG, 'depot-icon', 30, 36, 34) }),
+      pointToLayer: (f, ll) => L.marker(ll, { title: `Depot ${f.properties.name || ''}`, icon: svgIcon(DEPOT_SVG, 'depot-icon', 30, 36, 34) }),
       onEachFeature: (f, l) => l.bindTooltip(() => depotName(f.properties.name)).bindPopup(() => depotPopup(f.properties)),
     }).addTo(map);
   }
@@ -280,27 +310,54 @@ export function buildLayers(m) {
     layers.osnmaTrack = buildOsnmaTrack(D.osnmaTrack).addTo(map);
   }
 
-  const national = buildNational();
-  const overlays = {
-    ...national,
-    'Power lines at risk': layers.lines,
-    'Phone masts': layers.masts,
-    Villages: layers.villages,
-  };
-  if (layers.routes) overlays['Crew routes'] = layers.routes;
-  if (layers.blocked) overlays['Blocked roads'] = layers.blocked;
-  if (layers.s1) overlays['Storm damage (satellite)'] = layers.s1;
-  if (layers.depots) overlays['Fire stations'] = layers.depots;
-  if (layers.osnmaTrack) {
-    // the C01 track is a replay of the sample recording on a demo route unless it came from a crew phone
-    const demo = D.osnmaTrack.features.some((f) => f.properties && f.properties.simulated);
-    overlays[tr('osnmaTitle') + (demo ? tr('osnmaDemo') : '')] = layers.osnmaTrack;
-  }
   if (m.s1_images) {
     const b = m.s1_images.bounds;
-    const [d0, d1] = m.s1_images.dates;
-    overlays[`Satellite before storm (${d0})`] = L.imageOverlay(state.base + m.s1_images.pre, b, { opacity: 0.8 });
-    overlays[`Satellite after storm (${d1})`] = L.imageOverlay(state.base + m.s1_images.post, b, { opacity: 0.8 });
+    layers.s1Pre = L.imageOverlay(state.base + m.s1_images.pre, b, { opacity: 0.8 });
+    layers.s1Post = L.imageOverlay(state.base + m.s1_images.post, b, { opacity: 0.8 });
+  }
+  // Lithuania-wide layers (national.js): [label function, layer] pairs, more are added once lt/* loads
+  state.natOverlays = buildNational();
+  rebuildLayerControl();
+}
+
+export function rebuildLayerControl() {
+  const { layers, D } = state;
+  if (!baseTiles && offlineNote.getContainer()) offlineNote.getContainer().textContent = tr('basemapKeyMissing');
+  if (!layers.villages) return;
+  if (state.layerControl) map.removeControl(state.layerControl);
+  const overlays = {}, icons = {};
+  for (const [label, layer] of state.natOverlays || []) overlays[label()] = layer;
+  const add = (key, layer, icon) => {
+    if (!layer) return;
+    const label = tr(key);
+    overlays[label] = layer;
+    if (icon) icons[label] = icon;
+  };
+  add('layerLines', layers.lines, { html: LG.lines });
+  add('layerMasts', layers.masts, { cls: 'lg-mast', html: MAST_SVG });
+  add('layerVillages', layers.villages, { html: LG.villages });
+  add('layerRoutes', layers.routes, { html: CREW_SVG('#2B746E') });
+  add('layerBlocked', layers.blocked, { html: LG.blocked });
+  add('layerDamage', layers.s1, { html: LG.damage });
+  add('layerDepots', layers.depots, { html: DEPOT_SVG });
+  add('nodesTitle', layers.nodes, { html: NODE_SVG('#2B746E') });
+  if (layers.osnmaTrack) {
+    const demo = D.osnmaTrack.features.some((f) => f.properties && f.properties.simulated);
+    const label = tr('osnmaTitle') + (demo ? tr('osnmaDemo') : '');
+    overlays[label] = layers.osnmaTrack;
+    icons[label] = { html: LG.osnma };
+  }
+  if (D.meta?.s1_images) {
+    const images = D.meta.s1_images;
+    for (const [key, layer, file, date] of [
+      ['layerBefore', layers.s1Pre, images.pre, images.dates[0]],
+      ['layerAfter', layers.s1Post, images.post, images.dates[1]],
+    ]) {
+      const label = `${tr(key)} (${date})`;
+      overlays[label] = layer;
+      icons[label] = { html: `<img class="lg-thumb" alt="" src="${esc(state.base + file)}">` };
+    }
   }
   state.layerControl = L.control.layers(null, overlays, { collapsed: true }).addTo(map);
+  decorateLayerControl(icons);
 }

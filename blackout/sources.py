@@ -147,6 +147,9 @@ def power_segments() -> gpd.GeoDataFrame:
         roads = load_roads_gdf()
         lines = roads[roads["highway"].astype(str).str.contains(
             "tertiary|unclassified|secondary")].copy()
+        if {"u", "v", "key"}.issubset(lines.columns):
+            undirected = lines.apply(lambda row: (frozenset((row.u, row.v)), row.key), axis=1)
+            lines = lines.loc[~undirected.duplicated()].copy()
         lines["vclass"] = "proxy"
         lines["class_inferred"] = True
         lines = lines[["vclass", "class_inferred", "geometry"]]
@@ -163,9 +166,11 @@ def power_segments() -> gpd.GeoDataFrame:
         L = geom.length
         n = max(1, math.ceil(L / config.SEGMENT_M))
         for i in range(n):
-            segs.append((substring(geom, i * L / n, (i + 1) * L / n), *vals))
+            segs.append((substring(geom, i * L / n, (i + 1) * L / n), *vals, i == 0, i == n - 1))
     seg = gpd.GeoDataFrame({c: [s[k + 1] for s in segs] for k, c in enumerate(keep)},
                            geometry=[s[0] for s in segs], crs=config.METRIC_CRS)
+    seg["source_start"] = [s[-2] for s in segs]  # first / last piece of its source line (grid topology)
+    seg["source_end"] = [s[-1] for s in segs]
     seg["class_inferred"] = seg["class_inferred"].astype(bool)
     seg["voltage"] = seg["voltage"].fillna("").astype(str)
     seg["age_old"] = seg["age_old"].fillna(False).astype(bool)

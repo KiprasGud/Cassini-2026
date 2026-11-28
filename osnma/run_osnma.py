@@ -37,6 +37,8 @@ OUT = ROOT / "data" / "processed" / "osnma_status.json"
 TRACK_OUT = ROOT / "data" / "processed" / "osnma_track.geojson"
 LOGS = ROOT / "osnma" / "logs"
 MIN_SATS_FOR_FIX = 4          # authenticated ADKD0 (ephemeris/clock) satellites needed for a position fix
+OSNMALIB_COMMIT = "25aa61de15ea0ffc0bf1bc62ff8214d5898e89e2"
+_LIB_REVISION = None
 # Galileo System Time epoch (1999-08-22 00:00:00 UTC) and GST - UTC leap-second offset (GST is aligned to GPS)
 GST_START = datetime(1999, 8, 22, tzinfo=timezone.utc)
 GST_UTC_OFFSET_S = 18
@@ -53,16 +55,22 @@ SOURCE_LABELS = {
 
 
 def ensure_lib() -> None:
+    global _LIB_REVISION
     if not LIB.exists():
         print("Cloning OSNMAlib ...")
-        subprocess.run(["git", "clone", "--depth", "1", "https://github.com/Algafix/OSNMA.git", str(LIB)],
-                       check=True)
+        subprocess.run(["git", "init", str(LIB)], check=True)
+        subprocess.run(["git", "-C", str(LIB), "fetch", "--depth", "1", "https://github.com/Algafix/OSNMA.git", OSNMALIB_COMMIT], check=True)
+        subprocess.run(["git", "-C", str(LIB), "checkout", "--detach", OSNMALIB_COMMIT], check=True)
+    actual = subprocess.check_output(["git", "-C", str(LIB), "rev-parse", "HEAD"], text=True).strip()
+    if actual != OSNMALIB_COMMIT:
+        raise RuntimeError(f"OSNMAlib checkout is {actual}; expected {OSNMALIB_COMMIT}. Update it explicitly before running.")
+    _LIB_REVISION = actual
     if str(LIB) not in sys.path:
         sys.path.insert(0, str(LIB))
     try:
         import bitstring, ecdsa, reedsolo  # noqa: F401  (OSNMAlib requirements)
     except ImportError as e:
-        sys.exit(f"OSNMAlib requirements missing ({e}). Run: pip install -r osnma/OSNMA/requirements.txt")
+        sys.exit(f"OSNMAlib requirements missing ({e}). Run: pip install -r requirements.txt")
 
 
 def _gst_dt(wn: int, tow: int) -> datetime:
@@ -169,6 +177,7 @@ def summarise(status_file: Path, input_name: str, source_kind: str = "status_log
         "ttfaf_note": "from first logged subframe, warm start (public key pre-loaded, KROOT received "
                       "over the air)",
         "osnmalib": "https://github.com/Algafix/OSNMA (EUPL-1.2)",
+        "osnmalib_commit": _LIB_REVISION if source_kind != "status_log" else None,
     }
     if out is not None:
         out = Path(out)

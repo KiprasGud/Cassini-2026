@@ -66,8 +66,9 @@ Record answer, who said it, and time. Mentor statements are not public facts: ci
 | Q6 | What are the criteria for the Teltonika special prize? | Teltonika | No answer recorded |
 
 **Additional RRT mentor feedback** (Jorūnė Mikulėnaitė-Baušienė, RRT, mentor conversation, 28 Nov 2026 ~15:10):
-- Praised the **pre-storm prognosis** concept — recommended focusing more on **proactive forecasting** and **syncing all data layers together** (forest density, population density, terrain, weather, grid, coverage) to pinpoint high-risk locations *before* a storm so incidents can be prevented.
+- Praised the **pre-storm prognosis** concept — recommended focusing more on **proactive forecasting** and **syncing all data layers together** (forest density, population density, terrain, weather, grid, coverage) to pinpoint high-risk locations *before* a storm so operators and ESO can implement preventive upgrades in advance and prevent incidents.
 - Recommended explicitly highlighting the causal chain in the pitch: **grid/environmental failures → loss of mobile signal → loss of ability to call 112**.
+- Noted that **Galileo OSNMA anti-spoofing** directly helps dispatchers trust the **real-time, true locations of all rescue/help teams** so they can accurately assign their **next destination and rerouting**.
 
 ## 5. Input spot-check status (issue #36)
 
