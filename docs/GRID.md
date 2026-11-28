@@ -13,6 +13,31 @@ In the baseline model (`blackout/model.py:map_masts_to_feeders`), each mast depe
 `import_eso_feeder_csv(path)` accepts operator-provided feeder mappings with columns:
 `mast_id,substation_id,feeder_id,seg_ids` (where `seg_ids` is a semicolon-separated list of integer segment IDs, e.g. `12;13;18`).
 
+## 3b. ESO 10 kV network (PLAN_V2 B4, 28 Nov 2026)
+`download/get_grid.py` pages through ESO's public ArcGIS layers (EPSG:3346, 2,000 per page; ESO permitted use
+and publication, credit "ESO") into gitignored `data/raw/grid/`:
+
+| File | Layer | Features | km |
+|---|---|---|---|
+| `eso_10kv.gpkg` | `Uzdarytos_linijos_/0,1` (10 kV, feeder ID `LINIJOS_ID`) | 185,010 | 53,259 |
+| `eso_old_overhead.gpkg` | `senos_OL/3` (overhead, > 20 years) | 59,275 | 80,080 |
+| `eso_forest_lines.gpkg` | `linijos_miskams/1` (overhead lines through forest) | 12,481 | 20,523 |
+
+For comparison, OSM maps about 13,000 km of power line in all of Lithuania (10,506 km `line`, 1,961 km
+`minor_line`, 559 km `cable`).
+
+- `eso_lines()` returns the 10 kV segments of the study area with `feeder_id`, `age_old` and `eso_flag`.
+  The last two are set when the segment midpoint lies within 5 m of a `senos_OL` or `linijos_miskams` segment.
+- `eso_feeders(masts, seg)` maps each mast to its nearest ESO segment within `MAST_FEED_MAX_M` and returns
+  **every** segment on that feeder. A fault anywhere on a radial feeder trips its breaker; sectionalisers are
+  not modelled. In Varėna this gives 88 of 91 masts a feeder, against 41 with the OSM topology.
+- `nameasset` holds node-to-node names (`TR9-TR47`, `OLS_Mž226-…`). It does not say whether a segment is
+  overhead or cable, so every ESO segment is class MV and its forest share sets its risk.
+- `python -m blackout.grid --coverage` writes `data/processed/grid_coverage.csv`: km by OSM class and ESO
+  10 kV per municipality, with km per 100 km². This shows where OSM alone would be too thin (B1).
+- `ASSETTYPE` in `senos_OL` (881/902/932) is undocumented; ask ESO. The layers `TIVIS_laikinas` and
+  `Sutrikimai_test` are never used.
+
 ## 4. Known Limits
 - OpenStreetMap `power=line/minor_line` omits many rural low-voltage spur lines and lacks feeder switching/recloser state (normally open tie switches are unknown without ESO data).
 - When `web/data/lines.geojson` is used standalone (which filters `p_fail >= 0.02`), segments below 2% failure probability are omitted; full `src.power_segments()` in the pipeline includes all 1,242 segments.
