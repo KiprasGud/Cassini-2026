@@ -2,21 +2,51 @@
 const I18N = {
   en: {
     title: '112 Blackout Forecaster',
-    peopleLbl: 'people expected without 112',
-    villLbl: 'villages >50% likely silent',
-    mastsLbl: 'masts expected off air',
-    crewsLbl: 'crew jobs on time',
+    peopleLbl: 'People who may lose 112 calls',
+    villLbl: 'Villages likely cut off',
+    mastsLbl: 'Phone masts without power',
+    crewsLbl: 'Repair crews arriving in time',
+    hintPeople: 'at the chosen hour',
+    hintVill: 'more than 50% chance',
+    hintMasts: 'expected, out of all studied',
+    hintCrews: 'before batteries run out',
+    planOff: 'Without help',
+    planOn: 'With repair-crew plan',
     planToggle: 'Apply dispatch plan (generators arrive)',
+    tagline: 'Will people still be able to call for help after the storm?',
+    introEyebrow: 'What is this?',
+    introTitle: 'See which villages could lose emergency calls (112) after a storm — and how repair crews can help.',
+    introLead: 'When a storm cuts power, phone masts run on batteries for a few hours. This tool predicts which villages go silent first and where to send generators.',
+    step1h: 'Press play', step1d: 'Watch the storm unfold hour by hour.',
+    step2h: 'Read the map', step2d: 'Darker colour = more likely to be cut off.',
+    step3h: 'Compare plans', step3d: 'Switch on the repair-crew plan to see the difference.',
+    introHide: 'Hide', introShow: 'What is this?',
+    mapTitle: 'Where will phones go silent?',
+    mapSub: 'Each dot is a village. Colour shows the chance it has no 112 at the chosen hour.',
+    playBtn: '▶ Play storm', pauseBtn: '⏸ Pause',
+    emptyHint: 'Press play to simulate the storm.',
+    chartTitle: 'How many people lose 112 over time',
+    tabVillages: 'Villages', tabCrews: 'Crews', tabData: 'Data', navMap: 'Map',
+    rankSub: 'Sorted by how soon they are likely to lose 112. Tap one to zoom in and see its warning.',
+    dispSub: 'Crews bring generators to masts before their batteries run out.',
+    provSub: 'Every layer is labelled so you know what is measured and what is estimated.',
+    ewssQ: 'What is EWSS?',
+    ewssA: "Galileo's Emergency Warning Satellite Service can broadcast alerts straight to phones, even when mobile networks are down. Here the broadcast is simulated.",
+    osnmaQ: 'What is “verified by Galileo”?',
+    osnmaA: 'Galileo OSNMA lets a phone prove its satellite position signal is genuine. A crew whose location cannot be verified may be spoofed, so it is excluded from the plan.',
+    verified: 'Location verified by Galileo', unverified: 'Could not verify location',
+    cutOffAt: 'likely cut off', people: 'people', mastsNear: 'masts nearby', careTag: 'needs extra care',
+    arrives: 'Arrives', batteryEnds: 'battery lasts until', onTime: 'on time', late: 'too late',
     storyBtn: '▶ Story mode',
     storyStop: '■ Stop story',
     liveBtn: 'Live nodes',
     reportBtn: 'Printable report',
-    chartNoPlan: 'No plan',
+    chartNoPlan: 'Without help',
     chartPlan: 'With plan',
-    hRank: 'Villages going silent first',
-    hDisp: 'Dispatch plan (generators / comms kits)',
-    hAlert: 'Last-mile warning (Galileo EWSS)',
-    hProv: 'Data provenance',
+    hRank: 'Villages cut off first',
+    hDisp: 'Repair crews',
+    hAlert: 'Warning sent to residents',
+    hProv: 'Can I trust this data?',
     cVillage: 'Village',
     cPeople: 'People',
     cSilentIn: 'Silent in',
@@ -32,26 +62,57 @@ const I18N = {
     nodesTitle: 'Village resilience nodes',
     osnmaTitle: 'Galileo OSNMA track',
     osnmaDemo: ' (simulated demo route)',
-    legendTitle: 'P(village has no 112)',
+    legendTitle: 'Chance a village loses 112',
+    lgMast: 'Phone mast', lgDepot: 'Fire station', lgCrew: 'Crew heading to mast', lgBlocked: 'Blocked road',
     searchPlaceholder: 'Filter villages (e.g. Merkine, Marcinkonys)…',
   },
   lt: {
     title: '112 Ryšio Nutrūkimų Prognozė',
-    peopleLbl: 'gyventojų be 112 ryšio',
-    villLbl: 'gyvenviečių >50% be ryšio',
-    mastsLbl: 'bokštų be ryšio',
-    crewsLbl: 'ekipažų atvyko laiku',
+    peopleLbl: 'Gyventojai, galintys prarasti 112 ryšį',
+    villLbl: 'Gyvenvietės, greičiausiai be ryšio',
+    mastsLbl: 'Ryšio bokštai be elektros',
+    crewsLbl: 'Ekipažai, atvykstantys laiku',
+    hintPeople: 'pasirinktu metu',
+    hintVill: 'daugiau nei 50 % tikimybė',
+    hintMasts: 'tikėtina, iš visų tirtų',
+    hintCrews: 'kol neišseko baterijos',
+    planOff: 'Be pagalbos',
+    planOn: 'Su remonto ekipažų planu',
+    tagline: 'Ar po audros žmonės galės iškviesti pagalbą?',
+    introEyebrow: 'Kas tai?',
+    introTitle: 'Pažiūrėkite, kurios gyvenvietės po audros gali prarasti skubios pagalbos ryšį (112) ir kaip padeda remonto ekipažai.',
+    introLead: 'Dingus elektrai, ryšio bokštai kelias valandas veikia iš baterijų. Prognozuojame, kurios gyvenvietės nutils pirmos ir kur siųsti generatorius.',
+    step1h: 'Paspauskite paleisti', step1d: 'Stebėkite audrą valanda po valandos.',
+    step2h: 'Skaitykite žemėlapį', step2d: 'Tamsesnė spalva = didesnė tikimybė likti be ryšio.',
+    step3h: 'Palyginkite planus', step3d: 'Įjunkite ekipažų planą ir pamatykite skirtumą.',
+    introHide: 'Slėpti', introShow: 'Kas tai?',
+    mapTitle: 'Kur nutils telefonai?',
+    mapSub: 'Kiekvienas taškas – gyvenvietė. Spalva rodo tikimybę likti be 112 pasirinktu metu.',
+    playBtn: '▶ Paleisti audrą', pauseBtn: '⏸ Pauzė',
+    emptyHint: 'Paspauskite „Paleisti“, kad pamatytumėte audros eigą.',
+    chartTitle: 'Kiek žmonių praranda 112 laikui bėgant',
+    tabVillages: 'Gyvenvietės', tabCrews: 'Ekipažai', tabData: 'Duomenys', navMap: 'Žemėlapis',
+    rankSub: 'Rikiuota pagal tai, kaip greitai prarasite 112. Paspauskite, kad priartintumėte.',
+    dispSub: 'Ekipažai veža generatorius į bokštus, kol neišseko baterijos.',
+    provSub: 'Kiekvienas sluoksnis pažymėtas: matuota ar įvertinta.',
+    ewssQ: 'Kas yra EWSS?',
+    ewssA: 'Galileo skubių įspėjimų paslauga gali siųsti perspėjimus tiesiai į telefonus, net kai mobilieji tinklai neveikia. Čia transliacija imituojama.',
+    osnmaQ: 'Ką reiškia „patikrinta Galileo“?',
+    osnmaA: 'Galileo OSNMA leidžia įrodyti, kad palydovinis signalas tikras. Ekipažas, kurio vietos nepavyksta patikrinti, galimai apgaudinėjamas ir neįtraukiamas į planą.',
+    verified: 'Vieta patikrinta su Galileo', unverified: 'Vietos patikrinti nepavyko',
+    cutOffAt: 'tikėtina be ryšio', people: 'gyv.', mastsNear: 'bokštų netoliese', careTag: 'reikia ypatingo dėmesio',
+    arrives: 'Atvyks', batteryEnds: 'baterija veiks iki', onTime: 'laiku', late: 'per vėlu',
     planToggle: 'Taikyti generatorių planą',
     storyBtn: '▶ Istorijos režimas',
     storyStop: '■ Stabdytojas',
     liveBtn: 'Gyvi mazgai',
     reportBtn: 'Spausdinti ataskaitą',
-    chartNoPlan: 'Be plano',
+    chartNoPlan: 'Be pagalbos',
     chartPlan: 'Su planu',
-    hRank: 'Pirmosios ryšį prarandančios gyvenvietės',
-    hDisp: 'Ekipažų dispečerinė (generatoriai)',
-    hAlert: 'Galileo EWSS įspėjimas gyventojams',
-    hProv: 'Duomenų kilmė',
+    hRank: 'Pirmos ryšį prarandančios gyvenvietės',
+    hDisp: 'Remonto ekipažai',
+    hAlert: 'Gyventojams siunčiamas įspėjimas',
+    hProv: 'Ar galima pasitikėti duomenimis?',
     cVillage: 'Gyvenvietė',
     cPeople: 'Gyv.',
     cSilentIn: 'Dings po',
@@ -67,7 +128,8 @@ const I18N = {
     nodesTitle: 'Kaimų atsparumo mazgai',
     osnmaTitle: 'Galileo OSNMA trasa',
     osnmaDemo: ' (imituotas demonstracinis maršrutas)',
-    legendTitle: 'P(kaimas be 112)',
+    legendTitle: 'Tikimybė prarasti 112',
+    lgMast: 'Ryšio bokštas', lgDepot: 'Ugniagesių stotis', lgCrew: 'Ekipažas pakeliui į bokštą', lgBlocked: 'Užblokuotas kelias',
     searchPlaceholder: 'Ieškoti gyvenvietės (pvz. Merkinė, Žiūrai)…',
   },
 };
@@ -76,11 +138,11 @@ const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f
 let villageQuery = '';
 
 const OP_COLOR = {
-  Telia: '#a855f7',
-  'Bitė': '#22c55e',
-  Bite: '#22c55e',
-  Tele2: '#38bdf8',
-  unknown: '#94a3b8',
+  Telia: '#7B5EA7',
+  'Bitė': '#C9A227',
+  Bite: '#C9A227',
+  Tele2: '#2B746E',
+  unknown: '#8C8174',
 };
 
 const getJson = async (url) => {
@@ -92,12 +154,30 @@ const getJson = async (url) => {
   }
 };
 
+/* ---------- map icons (see Figma "Map icons & Report") ---------- */
+const MAST_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect class="ring" x="2" y="2" width="36" height="36" rx="11"/>'
+  + '<rect class="bg" x="5" y="5" width="30" height="30" rx="8"/>'
+  + '<path class="glyph" d="M20 12 L14.5 29 M20 12 L25.5 29 M16.4 23 H23.6 M17.6 19 H22.4M13 8.5 A9 9 0 0 0 13 14 M27 8.5 A9 9 0 0 1 27 14"/>'
+  + '<circle class="dotg" cx="20" cy="11" r="1.8"/><path class="slash" d="M9 31 L31 9"/></svg>';
+const DEPOT_SVG = '<svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 50 C22 50 5 33 5 21 A17 17 0 0 1 39 21 C39 33 22 50 22 50Z" fill="#FFFFFF"/>'
+  + '<path d="M22 46 C22 46 8 32 8 21 A14 14 0 0 1 36 21 C36 32 22 46 22 46Z" fill="#B8472F"/>'
+  + '<path d="M22 10 C25 15 29 17 29 22 A7 7 0 0 1 15 22 C15 19 17 17 18.5 15.5 C19 18 20.5 18.5 21.5 18 C21.5 15 21 12.5 22 10Z" fill="#FFFFFF"/></svg>';
+const CREW_SVG = (c) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#FFFFFF"/><circle cx="20" cy="20" r="14" fill="${c}"/>`
+  + '<path d="M22.5 9 L14 22 H20 L18 31 L27 17.5 H21Z" fill="#FFFFFF"/></svg>';
+const NODE_SVG = (c) => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L35 11.5 V28.5 L20 37 L5 28.5 V11.5Z" fill="#FFFFFF"/>`
+  + `<path d="M20 6.5 L32 13.3 V26.7 L20 33.5 L8 26.7 V13.3Z" fill="${c}"/>`
+  + '<rect x="12.5" y="15.5" width="13" height="9" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><rect x="26" y="18" width="2" height="4" rx="1" fill="#FFFFFF"/><rect x="14.5" y="17.5" width="5" height="5" rx="1" fill="#FFFFFF"/></svg>';
+const svgIcon = (html, cls, w, h, anchorY) => L.divIcon({
+  className: cls, html, iconSize: [w, h], iconAnchor: [w / 2, anchorY === undefined ? h / 2 : anchorY], popupAnchor: [0, -h / 2],
+});
+const villageSize = (pop) => Math.round(Math.max(10, Math.min(24, Math.sqrt(pop) * 0.6 + 6)));
+
 const ramp = (p) => (
-  p >= 0.75 ? '#e5484d'
-    : p >= 0.5 ? '#f2703b'
-      : p >= 0.25 ? '#f2a93b'
-        : p >= 0.05 ? '#c9d46b'
-          : '#2fbf71'
+  p >= 0.75 ? '#7E2A20'
+    : p >= 0.5 ? '#B8472F'
+      : p >= 0.25 ? '#D9824F'
+        : p >= 0.05 ? '#EBC27E'
+          : '#F3E3C3'
 );
 const fmtH = (h) => (h === null || h === undefined || Number.isNaN(h)) ? '–' : `${(+h).toFixed(1)} h`;
 const pick = (o, k) => (usePlan && o[k + '_plan'] !== undefined) ? o[k + '_plan'] : o[k];
@@ -106,7 +186,6 @@ const map = L.map('map', { preferCanvas: true });
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '© OpenStreetMap contributors',
   maxZoom: 18,
-  className: 'dark-tiles',
 }).addTo(map);
 
 let D = {};
@@ -125,34 +204,38 @@ function tr(key) {
   return (I18N[lang] || I18N.en)[key] || I18N.en[key] || key;
 }
 
+function setText(id, key) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = tr(key || id);
+}
+
 function applyLang() {
   document.documentElement.lang = lang;
-  document.getElementById('titleText').textContent = tr('title');
-  document.getElementById('lblPeople').textContent = tr('peopleLbl');
-  document.getElementById('lblVill').textContent = tr('villLbl');
-  document.getElementById('lblMasts').textContent = tr('mastsLbl');
-  document.getElementById('lblCrews').textContent = tr('crewsLbl');
-  document.getElementById('lblPlanToggle').textContent = tr('planToggle');
+  setText('titleText', 'title');
+  ['tagline', 'introEyebrow', 'introTitle', 'introLead', 'step1h', 'step1d', 'step2h', 'step3h', 'step2d', 'step3d',
+    'mapTitle', 'mapSub', 'chartTitle', 'rankSub', 'dispSub', 'provSub', 'ewssQ', 'ewssA', 'osnmaQ', 'osnmaA',
+    'hRank', 'hDisp', 'hAlert', 'hProv', 'emptyHint', 'tabVillages', 'tabCrews', 'tabData'].forEach((k) => setText(k));
+  setText('lblPeople', 'peopleLbl'); setText('lblVill', 'villLbl'); setText('lblMasts', 'mastsLbl'); setText('lblCrews', 'crewsLbl');
+  setText('hintPeople'); setText('hintVill'); setText('hintMasts'); setText('hintCrews');
+  setText('planOff'); setText('planOn');
+  setText('lblPlanToggle', 'planToggle');
+  setText('introClose', 'introHide'); setText('introOpen', 'introShow');
+  setText('reportBtn');
   document.getElementById('storyBtn').textContent = storyTimer ? tr('storyStop') : tr('storyBtn');
-  document.getElementById('reportBtn').textContent = tr('reportBtn');
-  document.getElementById('hRank').textContent = tr('hRank');
-  document.getElementById('hDisp').textContent = tr('hDisp');
-  document.getElementById('hAlert').textContent = tr('hAlert');
-  document.getElementById('hProv').textContent = tr('hProv');
-  document.getElementById('cVillage').textContent = tr('cVillage');
-  document.getElementById('cPeople').textContent = tr('cPeople');
-  document.getElementById('cSilentIn').textContent = tr('cSilentIn');
-  document.getElementById('cCrew').textContent = tr('cCrew');
-  document.getElementById('cMast').textContent = tr('cMast');
-  document.getElementById('cArrive').textContent = tr('cArrive');
-  document.getElementById('cDeadline').textContent = tr('cDeadline');
+  document.getElementById('play').textContent = playTimer ? tr('pauseBtn') : tr('playBtn');
   document.getElementById('villageSearch').placeholder = tr('searchPlaceholder');
   document.getElementById('langBtn').textContent = lang === 'en' ? 'LT' : 'EN';
+  document.querySelector('#bottomnav [data-nav="map"]').textContent = tr('navMap');
+  [['villages', 'tabVillages'], ['crews', 'tabCrews'], ['data', 'tabData']].forEach(([k, kk]) => {
+    document.querySelector(`#bottomnav [data-nav="${k}"]`).textContent = tr(kk);
+  });
   updateFooter();
   renderSpaceChips();
   renderLegend();
   if (D.meta) {
     renderTimelineChart();
+    renderDispatch();
+    if (D.villages) setT(t);
     if (selectedVillageId) showAlert(selectedVillageId);
     else document.getElementById('alert').textContent = tr('alertPrompt');
   }
@@ -171,10 +254,10 @@ function renderSpaceChips(nodesOverride = null) {
   if (!el || !D.meta) return;
   const prov = D.meta.provenance || {};
   const dotColor = {
-    REAL: '#2fbf71',
-    PARTIAL: '#f2a93b',
-    INFERRED: '#4ea1ff',
-    SIMULATED: '#e5484d',
+    REAL: '#2B746E',
+    PARTIAL: '#9A6200',
+    INFERRED: '#9A6200',
+    SIMULATED: '#A8352A',
   };
   const nodeList = nodesOverride || D.nodes;
   const chips = [
@@ -189,7 +272,7 @@ function renderSpaceChips(nodesOverride = null) {
     chips.push([`Nodes (${nodeList.length})`, anyReal ? 'REAL' : 'SIMULATED']);
   }
   el.innerHTML = chips.map(([lbl, st]) => (
-    `<span class="chip" title="${lbl}: ${st}"><span class="chip-dot" style="background:${dotColor[st] || '#94a3b8'}"></span>${lbl}</span>`
+    `<span class="chip" title="${lbl}: ${st}"><span class="chip-dot" style="background:${dotColor[st] || '#8C8174'}"></span>${lbl}</span>`
   )).join('');
 }
 
@@ -202,13 +285,16 @@ function renderLegend() {
     ? `<br><b>Operators</b><br>`
       + ['Telia', 'Bitė', 'Tele2'].map((op) => `<span class="dot" style="background:${OP_COLOR[op]}"></span>${op}`).join(' · ')
     : '';
+  const ic = (svg, w) => `<span class="lg-ic" style="width:${w}px">${svg}</span>`;
   el.innerHTML =
     `<b>${tr('legendTitle')}</b><br>`
     + [[0, '<5%'], [0.1, '5–25%'], [0.3, '25–50%'], [0.6, '50–75%'], [0.8, '>75%']]
       .map(([p, s]) => `<span class="dot" style="background:${ramp(p)}"></span>${s}`).join('<br>')
+    + `<br>${ic(MAST_SVG.replace('<svg', '<svg class="lg-mast"'), 16)}${tr('lgMast')}`
+    + `<br>${ic(DEPOT_SVG, 14)}${tr('lgDepot')}`
+    + `<br>${ic(CREW_SVG('#2B746E'), 16)}${tr('lgCrew')}`
     + opHtml
-    + `<br><span style="color:#4ea1ff">━</span> crew route · <span style="color:#f2a93b">━</span> OSNMA alert`
-    + `<br><span style="color:#ff4fd8">┅</span> blocked road`;
+    + `<br><span style="color:#6B3FA0">┅</span> ${tr('lgBlocked')}`;
 }
 
 function renderTimelineChart() {
@@ -219,7 +305,7 @@ function renderTimelineChart() {
   const n = noPlan.length;
   const maxY = Math.max(10, ...noPlan, ...(withPlan || [0]));
   const W = 360;
-  const H = 86;
+  const H = 120;
   const padL = 6;
   const padR = 6;
   const padT = 8;
@@ -230,28 +316,28 @@ function renderTimelineChart() {
   const yAt = (v) => padT + ch - (v / maxY) * ch;
 
   const ptsNo = noPlan.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
-  let areaHtml = `<polygon points="${xAt(0).toFixed(1)},${(padT + ch).toFixed(1)} ${ptsNo} ${xAt(n - 1).toFixed(1)},${(padT + ch).toFixed(1)}" fill="rgba(229,72,77,0.18)" />`;
+  let areaHtml = `<polygon points="${xAt(0).toFixed(1)},${(padT + ch).toFixed(1)} ${ptsNo} ${xAt(n - 1).toFixed(1)},${(padT + ch).toFixed(1)}" fill="#F6DAD6" />`;
   let planHtml = '';
   if (withPlan && withPlan.length === n) {
     const ptsPlan = withPlan.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
-    planHtml = `<polyline fill="none" stroke="#22d3ee" stroke-width="2" points="${ptsPlan}" />`;
+    planHtml = `<polyline fill="none" stroke="#2B746E" stroke-width="2.5" points="${ptsPlan}" />`;
   }
   const curX = xAt(t).toFixed(1);
   const curY = yAt(pick(D.meta, 'expected_people_without_112')[t] || 0).toFixed(1);
 
   svg.innerHTML =
     areaHtml
-    + `<polyline fill="none" stroke="#e5484d" stroke-width="2" points="${ptsNo}" />`
+    + `<polyline fill="none" stroke="#A8352A" stroke-width="2.5" points="${ptsNo}" />`
     + planHtml
-    + `<line x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT + ch}" stroke="#edf2f7" stroke-width="1" stroke-dasharray="3 2" />`
-    + `<circle cx="${curX}" cy="${curY}" r="3.5" fill="${usePlan ? '#22d3ee' : '#e5484d'}" stroke="#0c131c" stroke-width="1.2" />`
-    + `<text x="${padL}" y="${H - 2}" fill="#93a5bc" font-size="9.5">T+0</text>`
-    + `<text x="${(W / 2 - 12).toFixed(0)}" y="${H - 2}" fill="#93a5bc" font-size="9.5">T+18</text>`
-    + `<text x="${(W - 32).toFixed(0)}" y="${H - 2}" fill="#93a5bc" font-size="9.5">T+${n - 1}h</text>`;
+    + `<line x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT + ch}" stroke="#6E645A" stroke-width="1" stroke-dasharray="3 2" />`
+    + `<circle cx="${curX}" cy="${curY}" r="3.5" fill="${usePlan ? '#2B746E' : '#A8352A'}" stroke="#FFFFFF" stroke-width="1.5" />`
+    + `<text x="${padL}" y="${H - 2}" fill="#6E645A" font-size="10">T+0</text>`
+    + `<text x="${(W / 2 - 12).toFixed(0)}" y="${H - 2}" fill="#6E645A" font-size="10">T+18</text>`
+    + `<text x="${(W - 32).toFixed(0)}" y="${H - 2}" fill="#6E645A" font-size="10">T+${n - 1}h</text>`;
 
   document.getElementById('chartLegend').innerHTML =
-    `<span><span style="color:#e5484d">━</span> ${tr('chartNoPlan')} (${Math.max(...noPlan).toLocaleString()})</span>`
-    + (withPlan ? `<span><span style="color:#22d3ee">━</span> ${tr('chartPlan')} (${Math.max(...withPlan).toLocaleString()})</span>` : '');
+    `<span><span style="color:#A8352A">━</span> ${tr('chartNoPlan')} (${Math.max(...noPlan).toLocaleString()})</span>`
+    + (withPlan ? `<span><span style="color:#2B746E">━</span> ${tr('chartPlan')} (${Math.max(...withPlan).toLocaleString()})</span>` : '');
 }
 
 function renderNodesLayer(nodesList) {
@@ -264,13 +350,8 @@ function renderNodesLayer(nodesList) {
   const grp = L.layerGroup();
   for (const n of nodesList) {
     if (typeof n.lat !== 'number' || typeof n.lon !== 'number') continue;
-    const color = n.mains ? '#2fbf71' : (n.battery_pct <= 25 ? '#e5484d' : '#f2a93b');
-    const icon = L.divIcon({
-      className: '',
-      html: `<div title="${n.node_id}" style="width:14px;height:14px;background:${color};border:2px solid #0c131c;border-radius:3px;box-shadow:0 0 0 1px #edf2f7"></div>`,
-      iconSize: [14, 14],
-      iconAnchor: [7, 7],
-    });
+    const color = n.mains ? '#2B746E' : (n.battery_pct <= 25 ? '#A8352A' : '#D9824F');
+    const icon = svgIcon(`<span title="${n.node_id}">${NODE_SVG(color)}</span>`, 'node-icon', 28, 28);
     const badge = n.simulated ? '<span class="badge SIMULATED">SIMULATED</span>' : '<span class="badge REAL">LIVE</span>';
     const marker = L.marker([n.lat, n.lon], { icon });
     marker.bindPopup(
@@ -290,26 +371,27 @@ function setT(nt) {
   t = Math.max(0, Math.min(maxH, nt));
   document.getElementById('slider').value = t;
   document.getElementById('tlabel').textContent = `T+${t} h`;
+  if (t > 0) hideEmptyHint();
 
   if (layers.villages) {
     layers.villages.eachLayer((l) => {
       const p = pick(l.feature.properties, 'p_series')[t] || 0;
-      l.setStyle({ fillColor: ramp(p) });
+      const el = l.getElement && l.getElement();
+      if (el) {
+        el.style.setProperty('--c', ramp(p));
+        el.classList.toggle('hi', p >= 0.5);
+      }
+      if (l.setZIndexOffset) l.setZIndexOffset(Math.round(p * 1000));
     });
   }
   if (layers.masts) {
     layers.masts.eachLayer((l) => {
-      const pr = l.feature.properties;
-      const pDown = pick(pr, 'p_down_series')[t] || 0;
-      const opFill = OP_COLOR[pr.operator] || OP_COLOR.unknown;
-      const fill = pr.operator && pr.operator !== 'unknown'
-        ? opFill
-        : (pDown > 0.5 ? '#e5484d' : pDown > 0.1 ? '#f2a93b' : '#c7d2de');
-      l.setStyle({
-        fillColor: fill,
-        color: pDown > 0.5 ? '#e5484d' : '#0b0f14',
-        weight: pDown > 0.5 ? 2.2 : 1,
-      });
+      const pDown = pick(l.feature.properties, 'p_down_series')[t] || 0;
+      const el = l.getElement && l.getElement();
+      if (el) {
+        el.classList.toggle('down', pDown > 0.5);
+        el.classList.toggle('batt', pDown > 0.1 && pDown <= 0.5);
+      }
     });
   }
 
@@ -324,18 +406,61 @@ function setT(nt) {
   const q = normText(villageQuery.trim());
   const pool = q ? vs.filter((p) => normText(p.name).includes(q)) : vs.filter((p) => p.p_silent_24h > 0.05);
   const rank = pool.sort((a, b) => b.priority - a.priority || b.population - a.population).slice(0, 12);
-  document.querySelector('#rank tbody').innerHTML = rank.map((p) => (
-    `<tr class="click" data-id="${p.village_id}">
-      <td>${p.name}${p.vulnerability > 1 ? ' <span class="badge PARTIAL">care</span>' : ''}</td>
-      <td class="num">${p.population}</td>
-      <td class="num">${fmtH(p.median_silent_start_h)}</td>
-      <td class="num" style="color:${ramp(p.p_silent_24h)}">${(p.p_silent_24h * 100).toFixed(0)}%</td>
-    </tr>`
+  document.getElementById('rank').innerHTML = rank.map((p) => (
+    `<button type="button" class="v-row" data-id="${p.village_id}">
+      <span class="risk-bar" style="background:${ramp(p.p_silent_24h)}"></span>
+      <span class="v-main"><b>${p.name}${p.vulnerability > 1 ? `<span class="care">${tr('careTag')}</span>` : ''}</b>
+        <span class="sub">${p.population.toLocaleString()} ${tr('people')} · ${p.n_masts_covering} ${tr('mastsNear')}</span></span>
+      <span class="v-when"><b style="color:${p.p_silent_24h >= 0.5 ? '#A8352A' : 'inherit'}">${p.median_silent_start_h === null || p.median_silent_start_h === undefined ? '–' : 'T+' + Math.round(p.median_silent_start_h) + ' h'}</b>
+        <span class="sub">${(p.p_silent_24h * 100).toFixed(0)}% · ${tr('cutOffAt')}</span></span>
+    </button>`
   )).join('');
-  document.querySelectorAll('#rank tr.click').forEach((row) => {
+  document.querySelectorAll('#rank .v-row').forEach((row) => {
     row.onclick = () => zoomTo(row.dataset.id);
   });
+  syncPlanUI();
   renderTimelineChart();
+}
+
+function syncPlanUI() {
+  const on = document.getElementById('planToggle').checked;
+  document.getElementById('planOn').setAttribute('aria-pressed', String(on));
+  document.getElementById('planOff').setAttribute('aria-pressed', String(!on));
+}
+
+function hideEmptyHint() {
+  const h = document.getElementById('emptyHint');
+  if (h) h.style.display = 'none';
+}
+
+function setPlan(on) {
+  const chk = document.getElementById('planToggle');
+  if (chk.disabled) return;
+  chk.checked = on;
+  usePlan = on;
+  hideEmptyHint();
+  setT(t);
+}
+
+function renderDispatch() {
+  const legs = D.routes ? D.routes.features.map((f) => f.properties) : [];
+  document.getElementById('disp').innerHTML = legs.map((p) => {
+    const bad = String(p.osnma || '').startsWith('FAILED');
+    const pct = Math.max(4, Math.min(100, (p.arrive_h / Math.max(p.deadline_h, 0.1)) * 100));
+    return `<div class="crew-card">
+      <div class="crew-head"><b>${p.crew}</b>
+        <span class="badge ${bad ? 'SIMULATED' : 'REAL'}" title="${p.osnma}">${bad ? tr('unverified') : tr('verified')}</span></div>
+      <div class="muted">→ ${p.mast_id} <span class="sub">(${p.operator})</span></div>
+      <div class="crew-bar ${p.on_time ? '' : 'late'}"><i style="width:${pct.toFixed(0)}%"></i></div>
+      <div class="sub">${tr('arrives')} T+${p.arrive_h} h · ${tr('batteryEnds')} T+${p.deadline_h} h · ${p.on_time ? tr('onTime') + ' ✔' : tr('late') + ' ✖'}</div>
+    </div>`;
+  }).join('') || `<div class="sub">${tr('noDispatch')}</div>`;
+}
+
+function showTab(name) {
+  document.querySelectorAll('.lower .panel').forEach((p) => p.classList.toggle('on', p.dataset.panel === name));
+  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  document.querySelectorAll('#bottomnav button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.nav === name)));
 }
 
 function zoomTo(id) {
@@ -372,7 +497,7 @@ function stopPlay() {
   if (playTimer) {
     clearInterval(playTimer);
     playTimer = null;
-    document.getElementById('play').textContent = '▶';
+    document.getElementById('play').textContent = tr('playBtn');
   }
 }
 
@@ -495,14 +620,15 @@ function toggleLiveNodes() {
 
   const m = D.meta;
   document.getElementById('scenario').textContent =
-    `${m.area} · ${m.storm} · ${m.simulations} Monte Carlo runs · ${m.villages} villages, ${m.masts} masts`;
+    `${m.area} · ${m.storm}`;
+  document.getElementById('scenario').title = `${m.simulations} Monte Carlo runs · ${m.villages} villages, ${m.masts} masts`;
   const [w, s, e, n] = m.bbox;
   map.fitBounds([[s, w], [n, e]]);
 
   if (D.lines) {
     layers.lines = L.geoJSON(D.lines, {
       style: (f) => ({
-        color: f.properties.p_fail > 0.3 ? '#e5484d' : f.properties.p_fail > 0.1 ? '#f2a93b' : '#55657a',
+        color: f.properties.p_fail > 0.3 ? '#A8352A' : f.properties.p_fail > 0.1 ? '#D9824F' : '#A89D8F',
         weight: f.properties.p_fail > 0.1 ? 2.5 : 1.2,
         opacity: 0.85,
       }),
@@ -514,17 +640,21 @@ function toggleLiveNodes() {
   }
 
   if (D.blocked) {
-    layers.blocked = L.geoJSON(D.blocked, { style: { color: '#ff4fd8', weight: 3, dashArray: '4 4' } }).addTo(map);
+    layers.blocked = L.geoJSON(D.blocked, { style: { color: '#6B3FA0', weight: 3, dashArray: '4 4' } }).addTo(map);
   }
 
   if (D.s1) {
     layers.s1 = L.geoJSON(D.s1, {
-      pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 1.8, color: '#b48cff', weight: 0, fillOpacity: 0.65 }),
+      pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 1.8, color: '#6B3FA0', weight: 0, fillOpacity: 0.65 }),
     });
   }
 
   layers.masts = L.geoJSON(D.masts, {
-    pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 4.5, weight: 1, color: '#0b0f14', fillOpacity: 0.95 }),
+    pointToLayer: (f, ll) => {
+      const op = f.properties.operator;
+      const opDot = op && op !== 'unknown' ? `<i class="op" style="background:${OP_COLOR[op] || OP_COLOR.unknown}"></i>` : '';
+      return L.marker(ll, { icon: svgIcon(MAST_SVG + opDot, 'mast-icon', 28, 28) });
+    },
     onEachFeature: (f, l) => l.bindPopup(() => {
       const p = f.properties;
       return `<b>Mast ${p.mast_id}</b> (${p.operator})<br>`
@@ -532,14 +662,14 @@ function toggleLiveNodes() {
         + `Median off-air at ${fmtH(p.deadline_h)} · P(off air now) ${((pick(p, 'p_down_series')[t] || 0) * 100).toFixed(0)}%`;
     }),
   }).addTo(map);
+  layers.masts.on('add', () => setTimeout(() => setT(t), 0));
 
   layers.villages = L.geoJSON(D.villages, {
-    pointToLayer: (f, ll) => L.circleMarker(ll, {
-      radius: Math.max(3.5, Math.min(16, Math.sqrt(f.properties.population) / 2.2)),
-      weight: 1,
-      color: '#0b0f14',
-      fillOpacity: 0.9,
-    }),
+    pointToLayer: (f, ll) => {
+      const sz = villageSize(f.properties.population);
+      const box = sz + 14; // room for the high-risk halo
+      return L.marker(ll, { icon: svgIcon(`<span class="vdot" style="width:${sz}px;height:${sz}px"></span>`, 'village-icon', box, box) });
+    },
     onEachFeature: (f, l) => {
       l.on('click', () => showAlert(f.properties.village_id));
       l.bindPopup(() => {
@@ -551,11 +681,13 @@ function toggleLiveNodes() {
       });
     },
   }).addTo(map);
+  layers.villages.on('add', () => setTimeout(() => setT(t), 0));
+  try { map.fitBounds(layers.villages.getBounds().pad(0.08)); } catch { /* keep bbox view */ }
 
   if (D.routes) {
-    layers.routes = L.geoJSON(D.routes, {
+    const routeLines = L.geoJSON(D.routes, {
       style: (f) => ({
-        color: String(f.properties.osnma || '').startsWith('FAILED') ? '#f2a93b' : '#4ea1ff',
+        color: String(f.properties.osnma || '').startsWith('FAILED') ? '#9A6200' : '#2B746E',
         weight: 3,
         opacity: 0.9,
         dashArray: f.properties.on_time ? null : '6 6',
@@ -565,12 +697,20 @@ function toggleLiveNodes() {
         + `Arrive T+${f.properties.arrive_h} h · deadline T+${f.properties.deadline_h} h ${f.properties.on_time ? '✔' : '✖ late'}<br>`
         + `OSNMA: ${f.properties.osnma}`,
       ),
-    }).addTo(map);
+    });
+    const stops = D.routes.features.filter((f) => f.geometry && f.geometry.coordinates && f.geometry.coordinates.length).map((f) => {
+      const cs = f.geometry.type === 'MultiLineString' ? f.geometry.coordinates[f.geometry.coordinates.length - 1] : f.geometry.coordinates;
+      const [lon, lat] = cs[cs.length - 1];
+      const bad = String(f.properties.osnma || '').startsWith('FAILED');
+      return L.marker([lat, lon], { icon: svgIcon(CREW_SVG(bad ? '#9A6200' : '#2B746E'), 'crew-icon', 26, 26) })
+        .bindTooltip(`${f.properties.crew} → ${f.properties.mast_id}`);
+    });
+    layers.routes = L.featureGroup([routeLines, ...stops]).addTo(map);
   }
 
   if (D.depots) {
     layers.depots = L.geoJSON(D.depots, {
-      pointToLayer: (f, ll) => L.marker(ll, { icon: L.divIcon({ className: '', html: '🚒', iconSize: [18, 18] }) }),
+      pointToLayer: (f, ll) => L.marker(ll, { icon: svgIcon(DEPOT_SVG, 'depot-icon', 30, 36, 34) }),
       onEachFeature: (f, l) => l.bindTooltip(f.properties.name),
     }).addTo(map);
   }
@@ -579,8 +719,8 @@ function toggleLiveNodes() {
     layers.osnmaTrack = L.geoJSON(D.osnmaTrack, {
       pointToLayer: (f, ll) => {
         const st = f.properties.osnma;
-        const c = st === 'AUTHENTICATED' ? '#2fbf71' : st === 'FAILED' ? '#e5484d' : '#94a3b8';
-        return L.circleMarker(ll, { radius: 4, color: '#0c131c', weight: 1, fillColor: c, fillOpacity: 0.95 });
+        const c = st === 'AUTHENTICATED' ? '#2B746E' : st === 'FAILED' ? '#A8352A' : '#8C8174';
+        return L.circleMarker(ll, { radius: 4, color: '#FFFFFF', weight: 1.5, fillColor: c, fillOpacity: 0.95 });
       },
       onEachFeature: (f, l) => {
         const p = f.properties;
@@ -591,14 +731,14 @@ function toggleLiveNodes() {
   }
 
   const overlays = {
-    'Power line risk': layers.lines,
-    Masts: layers.masts,
+    'Power lines at risk': layers.lines,
+    'Phone masts': layers.masts,
     Villages: layers.villages,
   };
   if (layers.routes) overlays['Crew routes'] = layers.routes;
   if (layers.blocked) overlays['Blocked roads'] = layers.blocked;
-  if (layers.s1) overlays['Sentinel-1 change'] = layers.s1;
-  if (layers.depots) overlays.Depots = layers.depots;
+  if (layers.s1) overlays['Storm damage (satellite)'] = layers.s1;
+  if (layers.depots) overlays['Fire stations'] = layers.depots;
   if (layers.osnmaTrack) {
     // the C01 track is a replay of the sample recording on a demo route unless it came from a crew phone
     const demo = D.osnmaTrack.features.some((f) => f.properties && f.properties.simulated);
@@ -607,8 +747,8 @@ function toggleLiveNodes() {
   if (m.s1_images) {
     const b = m.s1_images.bounds;
     const [d0, d1] = m.s1_images.dates;
-    overlays[`Sentinel-1 pre (${d0})`] = L.imageOverlay('data/' + m.s1_images.pre, b, { opacity: 0.8 });
-    overlays[`Sentinel-1 post (${d1})`] = L.imageOverlay('data/' + m.s1_images.post, b, { opacity: 0.8 });
+    overlays[`Satellite before storm (${d0})`] = L.imageOverlay('data/' + m.s1_images.pre, b, { opacity: 0.8 });
+    overlays[`Satellite after storm (${d1})`] = L.imageOverlay('data/' + m.s1_images.post, b, { opacity: 0.8 });
   }
   layerControl = L.control.layers(null, overlays, { collapsed: true }).addTo(map);
 
@@ -618,36 +758,54 @@ function toggleLiveNodes() {
   legendControl.onAdd = () => L.DomUtil.create('div', 'legend');
   legendControl.addTo(map);
 
-  document.querySelector('#prov tbody').innerHTML = Object.entries(m.provenance || {}).map(([k, v]) => (
-    `<tr><td>${k}</td><td><span class="badge ${v.status}">${v.status}</span></td>`
-    + `<td class="sub">${v.source}${v.detail ? ' – ' + v.detail : ''}</td></tr>`
+  document.getElementById('prov').innerHTML = Object.entries(m.provenance || {}).map(([k, v]) => (
+    `<div class="prov-row"><span>${k.replace(/_/g, ' ')}<span class="sub">${v.source}${v.detail ? ' – ' + v.detail : ''}</span></span>`
+    + `<span class="badge ${v.status}">${v.status.charAt(0) + v.status.slice(1).toLowerCase()}</span></div>`
   )).join('');
 
   const legs = D.routes ? D.routes.features.map((f) => f.properties) : [];
-  document.querySelector('#disp tbody').innerHTML = legs.map((p) => (
-    `<tr><td>${p.crew}</td><td>${p.mast_id}<br><span class="sub">${p.operator}</span></td>`
-    + `<td class="num">T+${p.arrive_h}</td><td class="num">T+${p.deadline_h} ${p.on_time ? '✔' : '✖'}</td>`
-    + `<td class="${String(p.osnma || '').startsWith('FAILED') ? 'trust-bad' : 'trust-ok'}">${p.osnma}</td></tr>`
-  )).join('') || `<tr><td colspan="5" class="sub">${tr('noDispatch')}</td></tr>`;
+  renderDispatch();
   document.getElementById('sCrews').textContent = legs.length ? `${legs.filter((p) => p.on_time).length}/${legs.length}` : '–';
 
   if (m.expected_people_without_112_plan && m.peak_people_without_112) {
     const pb = document.getElementById('planBox');
     pb.style.display = 'block';
     pb.innerHTML =
-      `<div class="l">Plan effect (model, 0–36 h) <span class="badge INFERRED">INFERRED</span></div>`
-      + `<div>Peak without 112: <b>${m.peak_people_without_112.no_plan.toLocaleString()}</b> → <b>${m.peak_people_without_112.plan.toLocaleString()}</b> with plan</div>`
-      + `<div>Keeps <b>${(m.people_kept_connected ?? 0).toLocaleString()}</b> connected · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} people-hours avoided</div>`;
+      `<div class="l">${lang === 'lt' ? 'Plano poveikis (modelis, 0–36 val.)' : 'What the plan changes (model, 0–36 h)'} <span class="badge INFERRED">Inferred</span></div>`
+      + `<div>${lang === 'lt' ? 'Didžiausias skaičius be 112' : 'Peak without 112'}: <b>${m.peak_people_without_112.no_plan.toLocaleString()}</b> → <b>${m.peak_people_without_112.plan.toLocaleString()}</b></div>`
+      + `<div><b>${(m.people_kept_connected ?? 0).toLocaleString()}</b> ${lang === 'lt' ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lang === 'lt' ? 'žmogaus valandų sutaupyta' : 'person-hours saved'}</div>`;
   } else {
     document.getElementById('planToggle').disabled = true;
   }
 
   const slider = document.getElementById('slider');
   slider.max = String((m.hours ? m.hours.length : 37) - 1);
+  document.getElementById('planOff').addEventListener('click', () => setPlan(false));
+  document.getElementById('planOn').addEventListener('click', () => setPlan(true));
   document.getElementById('planToggle').addEventListener('change', (ev) => {
     usePlan = ev.target.checked;
     setT(t);
   });
+  document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  document.querySelectorAll('#bottomnav button').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.nav;
+    if (k === 'map') { window.scrollTo({ top: 0, behavior: 'smooth' }); document.querySelectorAll('#bottomnav button').forEach((x) => x.setAttribute('aria-current', String(x === b))); return; }
+    showTab(k);
+    document.querySelector('.lower').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  const introEl = document.getElementById('intro');
+  const introWrap = introEl.parentElement;
+  const setIntro = (show) => {
+    introWrap.hidden = !show;
+    document.getElementById('introOpen').hidden = show;
+    try { localStorage.setItem('introHidden', show ? '0' : '1'); } catch { /* storage may be blocked */ }
+  };
+  document.getElementById('introClose').addEventListener('click', () => setIntro(false));
+  document.getElementById('introOpen').addEventListener('click', () => setIntro(true));
+  let hidden = false;
+  try { hidden = localStorage.getItem('introHidden') === '1'; } catch { /* ignore */ }
+  setIntro(!hidden);
+  window.addEventListener('resize', () => map.invalidateSize());
   slider.addEventListener('input', (ev) => {
     stopStory();
     setT(+ev.target.value);
@@ -658,7 +816,8 @@ function toggleLiveNodes() {
       stopPlay();
       return;
     }
-    document.getElementById('play').textContent = '⏸';
+    document.getElementById('play').textContent = tr('pauseBtn');
+    hideEmptyHint();
     playTimer = setInterval(() => {
       const maxH = (D.meta.hours ? D.meta.hours.length : 37) - 1;
       setT((t + 1) % (maxH + 1));
@@ -691,11 +850,12 @@ function toggleLiveNodes() {
     if (ev.code === 'ArrowLeft') { stopStory(); setT(t - 1); }
     if (ev.key === 'p' || ev.key === 'P') {
       const chk = document.getElementById('planToggle');
-      if (!chk.disabled) { chk.checked = !chk.checked; usePlan = chk.checked; setT(t); }
+      if (!chk.disabled) setPlan(!chk.checked);
     }
     if (ev.key === 's' || ev.key === 'S') startStory();
   });
 
   applyLang();
   setT(0);
+  requestAnimationFrame(() => map.invalidateSize());
 })();

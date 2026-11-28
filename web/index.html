@@ -4,97 +4,140 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>112 Blackout Forecaster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<main class="map-wrap">
-  <div id="map" aria-label="District blackout forecast map"></div>
-  <div id="storyBanner" class="story-banner" role="status" aria-live="polite">
-    <div>
-      <div id="storyStep" class="story-step"></div>
-      <div id="storyText" class="story-text"></div>
+<div class="page">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">112</div>
+      <div>
+        <h1 id="titleText">112 Blackout Forecaster</h1>
+        <span class="sub" id="tagline">Will people still be able to call for help after the storm?</span>
+      </div>
     </div>
-    <button id="storyClose" type="button" aria-label="Close story caption">✕</button>
-  </div>
-</main>
-
-<aside>
-  <div class="header-row">
-    <div>
-      <h1 id="titleText">112 Blackout Forecaster</h1>
-      <div class="sub" id="scenario">loading…</div>
+    <div class="topbar-actions">
+      <span class="scenario-chip" id="scenario">loading…</span>
+      <button id="storyBtn" type="button">▶ Story mode</button>
+      <button id="liveNodesBtn" type="button" title="Poll http://127.0.0.1:8080/nodes">Live nodes</button>
+      <button id="langBtn" type="button" title="Toggle Lithuanian / English">LT</button>
+      <a id="reportBtn" class="btn-link primary" href="report.html" target="_blank" rel="noopener">Printable report</a>
     </div>
-    <button id="langBtn" type="button" title="Toggle Lithuanian / English">LT</button>
+  </header>
+
+  <div class="intro-wrap">
+    <section class="card intro" id="intro" aria-labelledby="introTitle">
+      <div>
+        <div class="eyebrow" id="introEyebrow">What is this?</div>
+        <h2 id="introTitle">See which villages could lose emergency calls (112) after a storm — and how repair crews can help.</h2>
+        <p class="lead" id="introLead">When a storm cuts power, phone masts run on batteries for a few hours. This tool predicts which villages go silent first and where to send generators.</p>
+      </div>
+      <ol class="steps" style="list-style:none;margin:0;padding:0">
+        <li class="step"><span class="n">1</span><b id="step1h">Press play</b><span id="step1d">Watch the storm unfold hour by hour.</span></li>
+        <li class="step"><span class="n">2</span><b id="step2h">Read the map</b><span id="step2d">Darker colour = more likely to be cut off.</span></li>
+        <li class="step"><span class="n">3</span><b id="step3h">Compare plans</b><span id="step3d">Switch on the repair-crew plan to see the difference.</span></li>
+      </ol>
+    </section>
+    <button type="button" class="intro-close" id="introClose" aria-label="Hide introduction">Hide</button>
+  </div>
+  <button type="button" class="intro-open" id="introOpen" hidden>What is this?</button>
+
+  <div class="main">
+    <section class="card map-card" aria-label="Forecast map">
+      <div class="map-head">
+        <h2 id="mapTitle">Where will phones go silent?</h2>
+        <p id="mapSub">Each dot is a village. Colour shows the chance it has no 112 at the chosen hour.</p>
+      </div>
+      <div class="map-wrap">
+        <div id="map" aria-label="District blackout forecast map"></div>
+        <div id="storyBanner" class="story-banner" role="status" aria-live="polite">
+          <div>
+            <div id="storyStep" class="story-step"></div>
+            <div id="storyText" class="story-text"></div>
+          </div>
+          <button id="storyClose" type="button" aria-label="Close story caption">✕</button>
+        </div>
+      </div>
+      <div class="timeline">
+        <button id="play" type="button" aria-label="Play or pause timeline">▶ Play storm</button>
+        <input id="slider" type="range" min="0" max="36" value="0" step="1" aria-label="Hours after the storm">
+        <b id="tlabel">T+0 h</b>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="empty-hint" id="emptyHint">Press play to simulate the storm.</div>
+      <div class="seg" role="group" aria-label="Dispatch plan">
+        <button type="button" id="planOff" aria-pressed="true">Without help</button>
+        <button type="button" id="planOn" aria-pressed="false">With repair-crew plan</button>
+      </div>
+      <input type="checkbox" id="planToggle" class="visually-hidden" tabindex="-1" aria-hidden="true">
+      <span id="lblPlanToggle" class="visually-hidden">Apply dispatch plan (generators arrive)</span>
+
+      <div class="stats">
+        <div class="stat s-bad" id="sPeopleCard"><div class="v" id="sPeople">–</div><div class="l" id="lblPeople">People who may lose 112 calls</div><div class="h" id="hintPeople">at the chosen hour</div></div>
+        <div class="stat s-bad"><div class="v" id="sVill">–</div><div class="l" id="lblVill">Villages likely cut off</div><div class="h" id="hintVill">more than 50% chance</div></div>
+        <div class="stat"><div class="v" id="sMasts">–</div><div class="l" id="lblMasts">Phone masts without power</div><div class="h" id="hintMasts">expected, out of all studied</div></div>
+        <div class="stat s-good"><div class="v" id="sCrews">–</div><div class="l" id="lblCrews">Repair crews arriving in time</div><div class="h" id="hintCrews">before batteries run out</div></div>
+      </div>
+      <div class="plan-box" id="planBox"></div>
+
+      <div class="card chart-card">
+        <h2 id="chartTitle">How many people lose 112 over time</h2>
+        <svg id="timelineSvg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Expected people without 112 over time"></svg>
+        <div id="chartLegend" class="chart-legend"></div>
+      </div>
+      <div class="kbd-hint">Keys: <code>Space</code> play · <code>←/→</code> step · <code>P</code> plan · <code>S</code> story</div>
+    </aside>
   </div>
 
-  <div class="toolbar">
-    <button id="storyBtn" type="button">▶ Story mode</button>
-    <button id="liveNodesBtn" type="button" title="Poll http://127.0.0.1:8080/nodes">Live nodes</button>
-    <a id="reportBtn" class="btn-link" href="report.html" target="_blank" rel="noopener">Printable report</a>
-  </div>
-  <div id="spaceChips" class="chip-strip" aria-label="Space data status"></div>
-
-  <div class="clock">
-    <button id="play" type="button" aria-label="Play or pause timeline">▶</button>
-    <b id="tlabel">T+0 h</b>
-    <input id="slider" type="range" min="0" max="36" value="0" step="1" aria-label="Forecast hour">
-  </div>
-  <div class="sub kbd-hint">Keys: <code>Space</code> play · <code>←/→</code> step · <code>P</code> plan · <code>S</code> story</div>
-
-  <div class="chart-box">
-    <div id="chartLegend" class="chart-legend"></div>
-    <svg id="timelineSvg" viewBox="0 0 360 86" preserveAspectRatio="none" aria-label="Expected people without 112 over time"></svg>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Details">
+    <button type="button" role="tab" data-tab="villages" aria-selected="true" id="tabVillages">Villages</button>
+    <button type="button" role="tab" data-tab="crews" aria-selected="false" id="tabCrews">Crews</button>
+    <button type="button" role="tab" data-tab="data" aria-selected="false" id="tabData">Data</button>
   </div>
 
-  <div class="stats">
-    <div class="stat" id="sPeopleCard"><div class="v" id="sPeople">–</div><div class="l" id="lblPeople">people expected without 112</div></div>
-    <div class="stat"><div class="v" id="sVill">–</div><div class="l" id="lblVill">villages &gt;50% likely silent</div></div>
-    <div class="stat"><div class="v" id="sMasts">–</div><div class="l" id="lblMasts">masts expected off air</div></div>
-    <div class="stat"><div class="v" id="sCrews">–</div><div class="l" id="lblCrews">crew jobs on time</div></div>
+  <div class="lower">
+    <section class="card panel on" data-panel="villages">
+      <h2 id="hRank">Villages cut off first</h2>
+      <p class="sub" id="rankSub">Sorted by how soon they are likely to lose 112. Tap one to zoom in and see its warning.</p>
+      <input id="villageSearch" class="search-input" type="search" placeholder="Filter villages (e.g. Merkine, Marcinkonys)…" aria-label="Search villages">
+      <div id="rank" class="stack"></div>
+      <h2 id="hAlert" style="margin-top:8px">Warning sent to residents</h2>
+      <div id="alert" class="alert">Click a village to preview its Galileo EWSS warning.</div>
+      <details class="explain"><summary id="ewssQ">What is EWSS?</summary>
+        <p id="ewssA">Galileo's Emergency Warning Satellite Service can broadcast alerts straight to phones, even when mobile networks are down. Here the broadcast is simulated.</p></details>
+    </section>
+
+    <section class="card panel" data-panel="crews">
+      <h2 id="hDisp">Repair crews</h2>
+      <p class="sub" id="dispSub">Crews bring generators to masts before their batteries run out.</p>
+      <div id="disp" class="stack"></div>
+      <details class="explain"><summary id="osnmaQ">What is “verified by Galileo”?</summary>
+        <p id="osnmaA">Galileo OSNMA lets a phone prove its satellite position signal is genuine. A crew whose location cannot be verified may be spoofed, so it is excluded from the plan.</p></details>
+    </section>
+
+    <section class="card panel" data-panel="data">
+      <h2 id="hProv">Can I trust this data?</h2>
+      <p class="sub" id="provSub">Every layer is labelled so you know what is measured and what is estimated.</p>
+      <div id="spaceChips" class="chip-strip" aria-label="Space data status"></div>
+      <div id="prov"></div>
+      <p class="credits" id="footerText">Map data © OpenStreetMap contributors. Contains modified Copernicus data.</p>
+    </section>
   </div>
+</div>
 
-  <label class="plan-toggle-row sub">
-    <input type="checkbox" id="planToggle">
-    <span id="lblPlanToggle">Apply dispatch plan (generators arrive)</span>
-  </label>
-  <div class="stat" id="planBox" style="display:none;margin-top:8px"></div>
-
-  <h2 id="hRank">Villages going silent first</h2>
-  <input id="villageSearch" class="search-input" type="search" placeholder="Filter villages (e.g. Merkine, Marcinkonys)…" aria-label="Search villages">
-  <table id="rank">
-    <thead>
-      <tr>
-        <th id="cVillage">Village</th>
-        <th class="num" id="cPeople">People</th>
-        <th class="num" id="cSilentIn">Silent in</th>
-        <th class="num">P(24h)</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-
-  <h2 id="hDisp">Dispatch plan (generators / comms kits)</h2>
-  <table id="disp">
-    <thead>
-      <tr>
-        <th id="cCrew">Crew</th>
-        <th id="cMast">Mast</th>
-        <th class="num" id="cArrive">Arrive</th>
-        <th class="num" id="cDeadline">Deadline</th>
-        <th>Galileo OSNMA</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-
-  <h2 id="hAlert">Last-mile warning (Galileo EWSS)</h2>
-  <div id="alert" class="alert">Click a village to preview its Galileo EWSS warning.</div>
-
-  <h2 id="hProv">Data provenance</h2>
-  <table id="prov"><tbody></tbody></table>
-  <p class="sub" id="footerText">Map data © OpenStreetMap contributors. Contains modified Copernicus data.</p>
-</aside>
+<nav class="bottomnav" id="bottomnav" aria-label="Sections">
+  <button type="button" data-nav="map" aria-current="true">Map</button>
+  <button type="button" data-nav="villages">Villages</button>
+  <button type="button" data-nav="crews">Crews</button>
+  <button type="button" data-nav="data">Data</button>
+</nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="assets/app.js"></script>
