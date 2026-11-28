@@ -53,10 +53,11 @@ try {
       await page.click('#play');
       await page.click('#planOn');
       await page.click('#langBtn');
+      await page.click('#langBtn');
+    } else if (await page.locator('#tabs').isVisible()) {
       await page.click('#tabs [data-tab="crews"]');
       await page.click('#tabs [data-tab="data"]');
       await page.click('#tabs [data-tab="villages"]');
-      await page.click('#langBtn');
     }
 
     await page.screenshot({ path: `tests/smoke_${width}.png`, fullPage: false });
