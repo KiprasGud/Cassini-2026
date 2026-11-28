@@ -52,3 +52,8 @@ Speakers: **TODO (team)** — assign names to "Business lead", "Demo driver", "G
   trips; the data can stay inside an RRT/PAGD environment." (Hypothesis — confirm with RRT mentor, RESEARCH Q2/Q3.)
 - *"Isn't grid/mast location data sensitive?"* — "The demo uses only public OSM data. In the pilot, operator
   and ESO asset data stays inside the authority's environment; public outputs are village-level."
+- *"Who pays?"* — "Municipalities, civil-protection authorities (PAGD/RRT), and mobile operators facing
+  mid-2028 resilience obligations [F06] and ESO outage-compensation penalties [F08] — see `docs/BUSINESS.md`
+  for the resilience-audit, Storm-Ops licence, and village-kit tiers."
+- *"Why not just cell broadcast?"* — "Cell broadcast requires a working mobile mast; once a mast's backup
+  battery dies, Galileo EWSS is the channel that can still reach phones directly."
