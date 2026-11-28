@@ -10,6 +10,7 @@ import { startStory, stopStory, stopPlay, togglePlay } from './story.js';
 import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox } from './panels.js';
 import { readHash, writeHash } from './urlstate.js';
 import { wirePopupActions } from './popup.js';
+import { DETAIL_SLUG, renderNationalBox } from './national.js';
 
 function applyLang() {
   const { D } = state;
@@ -161,6 +162,14 @@ function wireControls() {
 
 async function init() {
   const { D } = state;
+  // a municipality chosen on the national map (#m=<slug>) loads its own data folder (C09 v2)
+  const view0 = readHash();
+  if (view0.m && view0.m !== DETAIL_SLUG) {
+    state.muni = view0.m;
+    state.base = `data/m/${view0.m}/`;
+  }
+  [D.national, D.municipalities, D.fireStations] = await Promise.all(
+    ['national.json', 'municipalities.geojson', 'fire_stations.geojson'].map((f) => getData(f, true)));
   [D.meta, D.villages, D.masts, D.lines, D.routes, D.depots, D.blocked, D.s1, D.alerts, D.osnmaTrack, D.nodes] = await Promise.all([
     'meta.json',
     'villages.geojson',
@@ -173,7 +182,7 @@ async function init() {
     'alerts.json',
     'osnma_track.geojson',
     'nodes.json',
-  ].map(getData));
+  ].map((f) => getData(f)));
 
   if (!D.meta || !D.villages || !D.masts) {
     status.fatal = true;
@@ -197,6 +206,7 @@ async function init() {
   document.getElementById('scenario').textContent =
     `${m.area} · ${m.storm}`;
   document.getElementById('scenario').title = `${m.simulations} Monte Carlo runs · ${m.villages} villages, ${m.masts} masts`;
+  renderNationalBox();
 
   buildLayers(m);
   if (D.nodes) renderNodesLayer(D.nodes);
