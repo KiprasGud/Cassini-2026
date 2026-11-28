@@ -1,50 +1,97 @@
 [
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF-like fields (not bit-encoded)",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "severe",
+  "onset_utc": "2026-08-22T20:30:00",
+  "area": {
+   "village": "Zervynos",
+   "village_id": "V018",
+   "radius_km": 3
+  },
+  "probability": 0.863,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Marcinkonių ugniagesių komanda (8.6 km).",
+  "lon": 24.497734,
+  "lat": 54.110305,
+  "camf_hex": "4fc06f20ef0122ccf4916b2530072400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "severe",
   "onset_utc": "2026-08-22T18:00:00",
   "area": {
-   "village": "Mergežeris",
-   "village_id": "V130",
-   "radius_km": 3
-  },
-  "probability": 0.583,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 6 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Varėnos technologijos ir verslo mokykla (3.1 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 6 h. Nearest help point: Varėnos technologijos ir verslo mokykla (3.1 km)."
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF-like fields (not bit-encoded)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "severe",
-  "onset_utc": "2026-08-22T23:00:00",
-  "area": {
    "village": "Žiūrai",
    "village_id": "V019",
    "radius_km": 3
   },
-  "probability": 0.673,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (9.6 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Marcinkonių ugniagesių komanda (9.6 km)."
+  "probability": 0.937,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 8 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (9.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 8 h. Nearest help point: Marcinkonių ugniagesių komanda (9.6 km).",
+  "lon": 24.401778,
+  "lat": 54.145199,
+  "camf_hex": "4fc06f20590122cd009159a5301fa400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF-like fields (not bit-encoded)",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "severe",
-  "onset_utc": "2026-08-22T23:00:00",
+  "onset_utc": "2026-08-22T20:30:00",
+  "area": {
+   "village": "Mančiagirė",
+   "village_id": "V137",
+   "radius_km": 3
+  },
+  "probability": 0.863,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Marcinkonių ugniagesių komanda (8.9 km).",
+  "lon": 24.456233,
+  "lat": 54.131833,
+  "camf_hex": "4fc06f20ef0122ccfc9163a53002a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T21:00:00",
+  "area": {
+   "village": "Maskauka",
+   "village_id": "V173",
+   "radius_km": 3
+  },
+  "probability": 0.637,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Senosios Varėnos Andriaus Ryliškio pagrindinė mokykla (6.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Senosios Varėnos Andriaus Ryliškio pagrindinė mokykla (6.4 km).",
+  "lon": 24.616325,
+  "lat": 54.294167,
+  "camf_hex": "4fc06ea10d0122cd3791812530042400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "severe",
+  "onset_utc": "2026-08-22T18:00:00",
   "area": {
    "village": "Bižai",
    "village_id": "V106",
    "radius_km": 3
   },
-  "probability": 0.673,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.7 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Marcinkonių ugniagesių komanda (8.7 km)."
+  "probability": 0.937,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 8 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.7 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 8 h. Nearest help point: Marcinkonių ugniagesių komanda (8.7 km).",
+  "lon": 24.404024,
+  "lat": 54.137479,
+  "camf_hex": "4fc06f20590122ccfe915a253002a400"
  }
 ]

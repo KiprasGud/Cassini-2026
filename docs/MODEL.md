@@ -9,7 +9,7 @@ p_fail = sigmoid(z) × voltage_factor × length_factor
 - `gust`: ERA5 peak 10 m gust at the segment; the hour of the peak is the failure onset.
 - `voltage_factor`: LV/MV 1.0, MV 0.9, HV 0.25, EHV 0.1 — transmission corridors are wide and cleared.
 - Slopes are set by judgement; the intercept is calibrated so the peak expected share of masts off air is
-  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations). Intercept −6 → 9 %,
+  ~13 %, matching the 22 Aug 2026 national figure (~800 of ~6,000 base stations, [LRT](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)). Intercept −6 → 9 %,
   −5 → 17 %, −4.5 → 23 %. **Next: backtest per municipality on ESO outage records.**
 - Post-storm correction: if Sentinel-1 shows > 3 dB change along > 30 % of a segment, p_fail ≥ 0.8.
   Change is **forest-masked VV drops only**: log-ratio(post/pre, 3×3 mean) < −3 dB on a rasterized OSM
@@ -19,10 +19,21 @@ p_fail = sigmoid(z) × voltage_factor × length_factor
   orbit. Imagery is a ~70 m browser export; a 10–20 m re-export over the district only is still to do.
 
 ## 2. Masts
-- Sites: OpenCelliD cells per operator clustered within 250 m; coverage radius = median cell range
-  (1.5–10 km). Fallbacks: OSM masts, then a synthetic 3-operator layout.
-- Feeder: each mast depends on its 5 nearest segments within 3 km (proxy for its distribution feeder).
-- Battery autonomy: uniform 2–12 h (published range). Restoration: lognormal, median 20 h (assumption).
+- Sites (`blackout/masts.py`, WP03): OpenCelliD cells per operator clustered within 250 m; coverage radius
+  = median cell range (1.5–10 km). Without OpenCelliD (current demo): OSM masts with non-mobile towers
+  removed (lighting, broadcast/TV/radio, observation, foreign): **91 of 126** OSM candidates, operator
+  unknown, fixed 5 km radius. Last fallback: a synthetic 3-operator layout.
+- Feeder: where the OSM grid connects a substation to the mast, the segments on that path (`blackout/grid.py`,
+  WP04; 41 of 91 masts). Otherwise its 5 nearest distribution segments within 3 km of their midpoints.
+  Masts with no mapped segment at all get a **synthetic feeder**: loss probability 3 × the district median
+  segment risk, district-median onset, independent of any other mast (no spatial correlation).
+- Battery autonomy: unknown per mast (SIMULATED) — drawn per mast **and per run** from uniform 2–12 h, so
+  no single draw is treated as known; `battery_h` in the export is the median over runs. A live village
+  node (WP08) on battery fixes the value for masts it sits under. Restoration: lognormal, median 20 h
+  (assumption), independent per segment, no repair-crew capacity.
+- Not covered: **villages with no mapped mast within 5 km** (98 villages, ~2,650 people) are *unknown*, not
+  safe — they are excluded from "people without 112" and reported separately
+  (`meta.people_without_mapped_coverage`).
 
 ## 3. Monte Carlo (300 runs, 0–48 h, 30 min steps)
 For each run: segments fail with p_fail at their onset hour (+0–1 h); a mast loses grid when any feeder
@@ -31,7 +42,11 @@ A **village is without 112** when *every* mast covering it — any operator — 
 (EU 112 calls can use any available network).
 
 Outputs per village: P(no 112) per hour, P(within 12 h / 24 h), median start hour, expected hours without
-112. Priority = population × vulnerability (×2 near care homes/hospitals) × P(24 h) ÷ start hour.
+112 (over the whole 0–48 h horizon). Priority = population × vulnerability (×2 near care homes/hospitals) ×
+P(24 h) ÷ start hour. Storm onset T+0 = 22 Aug 2026 10:00 UTC, the first hour the Varėna AMS station gust
+reached 15 m/s (LHMT, WP02). Until ERA5 is downloaded the gust is a **uniform simulated 28 m/s** — well
+above the 18.3 m/s maximum observed at Varėna AMS — so the line-risk intercept (calibrated against the
+national ~13 % of masts off air) must be re-fitted on ERA5 gusts.
 
 Population per village: every Copernicus GHSL 2025 cell inside the municipality is assigned to its single
 nearest village point (≤ 3 km; farther cells are not counted, ~30 people), so neighbours never share people.
@@ -43,22 +58,40 @@ the town's cells (only Girežeris lies within 3.6 km).
 
 ## 4. Dispatch
 - Value of a mast = people who depend on it, shared between the masts covering them.
-- Crews start at OSM fire stations at T+1 h; greedy assignment by value ÷ arrival time, bonus for arriving
-  before the mast's median battery deadline; up to 3 jobs per crew; 30 min set-up.
+- Crews start at OSM fire stations at T+2 h (after the gust front, WP06); greedy assignment by value ÷
+  arrival time, bonus for arriving before the mast's median battery deadline; only the 40 most valuable
+  masts with value > 1 person are candidates; up to 3 jobs per crew; 30 min set-up; travel times ×1.5 for
+  debris on roads that are not fully blocked.
 - Routing on OSM drivable roads (osmnx travel times) minus blocked roads (Sentinel-1 change, or forest roads
   next to high-risk lines when no imagery).
   With Sentinel-1 a road is blocked when > 30 % of its sample points have a forest VV drop within 1 pixel
   (3×3; a fallen tree lies beside the road, not on it) and ≥ 50 % are within 1 pixel of forest. Not
-  field-validated; at ~70 m pixels this is an indication, not a road-by-road observation.
-- Galileo OSNMA: real result from `osnma/run_osnma.py` on recorded data once a log is processed (flags are simulated until then); crew C2 shows a scripted
-  "FAILED — possible spoofing" for the demo.
+  field-validated; at ~70 m pixels this is an indication, not a road-by-road observation. The post image is
+  from 27 Aug, five days after the storm: using it for a dispatch at T+2 h is hindsight, so read it as the
+  "post-event update" mode of the tool, not as a forecast input. Without imagery, a random 50 % of forest
+  roads next to high-risk lines is blocked and labelled SIMULATED. Counts are distinct roads (a two-way road
+  is two graph edges).
+  Only non-residential roads inside the municipality count: WP05's validation (docs/S1_VALIDATION.md) found
+  that 40 of the 45 unfiltered hits were town streets in Alytus/Druskininkai, where a ~70 m pixel mixes
+  buildings, gardens and trees. **With that filter the current 70 m imagery blocks 0 roads** — so routing
+  in this demo is on the open network, and Sentinel-1 confirms no road closure until a 20 m export exists.
+- Galileo OSNMA (WP01): `osnma/run_osnma.py --sample` runs a real OSNMAlib cryptographic verification of
+  OSNMAlib's bundled Septentrio recording (12 Dec 2025, 11 satellites authenticated, TTFAF 90 s). That is a
+  real Galileo signal but **not a crew device**, so the crew flags are PARTIAL; they become REAL only with a
+  crew phone GnssLogger recording. Crew C2 shows a hard-coded "FAILED - simulated spoofing (demo scenario)"
+  with its own SIMULATED provenance row (`osnma_spoof_demo`).
 
 ## 4b. Plan effect
-The forecast is re-run with the dispatch plan applied: every served mast is on air from the crew's arrival
-(`arrive_h`, 30 min set-up included) to the end of the horizon — generator until the grid returns, grid
-after. Assumption: generator fuel lasts the 36 h window. An early crew prevents the outage; a late one
-shortens it. The village rule (silent only when *every* covering mast is off air) is unchanged, so the
-plan can only lower P(no 112); the pipeline asserts this per village and hour.
+The forecast is re-run with the dispatch plan applied (`calibrate.apply_plan_realistic`, WP06): a served
+mast is on air from the crew's arrival (`arrive_h`, 30 min set-up included) — generator until the grid
+returns, grid after — **unless its generator fails (20 % per mast and run)**. Crews are assumed to circle
+their masts and refuel them (`PLAN_REFUEL`); without refuelling a 12 h tank runs dry right at the T+13–14 h
+peak and most of the effect is lost (see `docs/VALIDATION.md`). Generators delivered by a crew whose OSNMA
+check FAILED are not counted. An early crew prevents the outage; a late one shortens it. The village rule
+(silent only when *every* covering mast is off air) is unchanged, so the plan can only lower P(no 112); the
+pipeline checks this per village and hour and stops if it is violated. All plan parameters are
+assumptions (config.py, overridable by `data/processed/calibration.json`); `meta.plan_assumptions` records
+them and `meta.plan_range` the min–max peak over WP06's variants.
 - `expected_people_without_112_plan`: Σ population × P(no 112) per hour, with the plan.
 - `people_hours_avoided_0_36`: Σ over hours 0–36 of (no plan − plan), 1 h step.
 - `people_kept_connected` (headline): Σ population × [P(silent at any time 0–36 h, no plan) −

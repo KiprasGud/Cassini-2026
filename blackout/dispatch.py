@@ -19,8 +19,13 @@ import config
 from blackout.sources import note, _sample_points_along
 
 MAX_JOBS_PER_CREW = 3
-MOBILISE_H = 1.0
+MOBILISE_H = config.MOBILISE_H  # crews leave the depot after the gust front (WP06 audit)
 BLOCK_CLASSES = ("unclassified", "track", "service", "residential", "tertiary")
+
+
+def n_roads(edge_index) -> int:
+    """Number of distinct roads in a list of directed (u, v, key) edges: a two-way road is 2 edges."""
+    return len({frozenset((u, v)) for u, v, *_ in edge_index})
 
 
 def blocked_edges(G, seg, p_seg, forest_gdf, s1_change=None):
@@ -35,10 +40,21 @@ def blocked_edges(G, seg, p_seg, forest_gdf, s1_change=None):
     if s1_change is not None:
         from blackout.s1_change import road_fractions
         adj, forest_adj = road_fractions(cand, s1_change)
-        blocked = cand[(adj > 0.3) & (forest_adj >= 0.5)]
+        # Only inside the study area and not residential streets: at ~70 m a town-street pixel mixes
+        # buildings, gardens and trees, and WP05 found 40 of 45 unfiltered hits were town streets in
+        # Alytus/Druskininkai (docs/S1_VALIDATION.md).
+        from blackout.sources import _osm
+        area = _osm("area")
+        mid = cand.geometry.interpolate(0.5, normalized=True)
+        inside = mid.within(area.union_all()).values if area is not None else np.ones(len(cand), bool)
+        rural = ~cand["highway"].astype(str).str.contains("residential").values
+        raw = (adj > 0.3) & (forest_adj >= 0.5)
+        blocked = cand[raw & inside & rural]
         note("road_blockage", "INFERRED", "Sentinel-1 change along forest roads",
-             f"forest-masked S1 VV drop > 3 dB next to forest roads: {len(blocked)} road segments "
-             "blocked (~70 m pixels; not field-validated)")
+             f"forest-masked S1 VV drop > 3 dB next to non-residential roads in the study area: "
+             f"{n_roads(blocked.index)} roads (of {n_roads(cand[raw].index)} before the area/street filter) "
+             "blocked (~70 m pixels; not field-validated; post-event image of 27 Aug used as if known "
+             "at dispatch time)")
     else:
         risky = seg[p_seg > 0.15]
         if len(risky) == 0 or forest_gdf is None:
@@ -53,24 +69,44 @@ def blocked_edges(G, seg, p_seg, forest_gdf, s1_change=None):
         blocked = cand.loc[in_forest]
         r = np.random.default_rng(config.SEED + 7)
         blocked = blocked[r.random(len(blocked)) < 0.5]
-        note("road_blockage", "INFERRED", "forest roads next to high-risk lines (50% sampled)",
-             f"{len(blocked)} road segments; replace with Sentinel-1 change when available")
+        note("road_blockage", "SIMULATED", "random 50% of forest roads next to high-risk lines",
+             f"{n_roads(blocked.index)} roads; replace with Sentinel-1 change when available")
     return list(blocked.index)
 
 
-def osnma_crew_status(n_crews: int):
+def load_osnma_status() -> dict | None:
     f = config.PROCESSED / "osnma_status.json"
-    if f.exists():
-        s = json.loads(f.read_text())
-        real = "AUTHENTICATED" if s.get("authenticated") else "NOT AUTHENTICATED"
-        note("osnma", "REAL", "OSNMAlib on recorded Galileo data",
-             f"{s.get('input')}: {real}, TTFAF {s.get('ttfaf_s')} s")
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+
+
+def osnma_crew_status(n_crews: int):
+    """Trust flag per crew from Galileo OSNMA (contract C01, see docs/handoff/WP01.md).
+
+    REAL only for a crew-phone recording that authenticated; OSNMAlib's bundled sample is a real
+    cryptographic check of real Galileo signals but not of a crew device, so it is PARTIAL.
+    Crew C2's spoofing failure is a hard-coded demo scenario and is labelled as such.
+    """
+    s = load_osnma_status()
+    if s is not None:
+        ok = "AUTHENTICATED" if s.get("authenticated") else "NOT AUTHENTICATED"
+        detail = (f"{s.get('input')}: {ok}, {s.get('max_authenticated_satellites')} sats, "
+                  f"TTFAF {s.get('ttfaf_s')} s")
+        if s.get("crew_device") and s.get("authenticated"):
+            real = ok
+            note("osnma", "REAL", "OSNMAlib on crew phone GnssLogger recording", detail)
+        else:
+            real = f"{ok} (OSNMAlib sample recording, not crew device)" if not s.get("crew_device") else ok
+            note("osnma", "PARTIAL", s.get("label", "OSNMAlib on recorded Galileo data"),
+                 f"real OSNMA verification of the {s.get('recording_start_utc')} recording: {detail}; "
+                 "the same result is applied to every crew for the demo")
     else:
         real = "AUTHENTICATED (simulated)"
-        note("osnma", "SIMULATED", "no OSNMA run yet", "run osnma/run_osnma.py")
+        note("osnma", "SIMULATED", "no OSNMA run yet", "run osnma/run_osnma.py --sample")
     status = [real] * n_crews
     if n_crews > 1:
-        status[1] = "FAILED - possible spoofing (demo scenario)"
+        status[1] = "FAILED - simulated spoofing (demo scenario)"
+        note("osnma_spoof_demo", "SIMULATED", "hard-coded spoofing failure on crew C2",
+             "demo scenario only; no spoofing was observed")
     return status
 
 
@@ -87,6 +123,7 @@ def dispatch(G, masts, villages, covers, depots, block):
     targets = targets[(targets.value > 1) & targets.deadline_h.notna()].sort_values(
         "value", ascending=False).head(40)
     if not len(targets) or not len(depots):
+        osnma_crew_status(0)  # still record where crew trust would come from
         return gpd.GeoDataFrame(columns=["geometry"], crs=config.METRIC_CRS), []
 
     tnode = dict(zip(targets.mast_id, ox.distance.nearest_nodes(
@@ -117,7 +154,7 @@ def dispatch(G, masts, villages, covers, depots, block):
             if c["jobs"] >= MAX_JOBS_PER_CREW:
                 continue
             dist, paths = times_from(c["node"])
-            for mid in remaining:
+            for mid in sorted(remaining):  # deterministic tie-breaking across processes
                 tt = dist.get(tnode[mid])
                 if tt is None:
                     continue

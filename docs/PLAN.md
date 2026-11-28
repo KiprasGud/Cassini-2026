@@ -1,6 +1,6 @@
 # Implementation plan — 112 Blackout Forecaster
 
-**Goal:** win the Kaunas edition of the 12th CASSINI Hackathon (submission Sun 29 Nov 15:00), win the EU
+**Goal:** win the Kaunas edition of the 12th CASSINI Hackathon (Taikai submission Sun 29 Nov 14:30, closes 15:00), win the EU
 Demo Day (Wed 2 Dec), then be pilot-ready for one Lithuanian municipality.
 
 **How the work is organised:** 10 parallel work packages (WP01–WP10) plus one integrator (WP00). Each WP
@@ -23,13 +23,13 @@ Working end-to-end on real Varėna data (`python run_pipeline.py` → `web/index
 | Dispatch + plan effect | INFERRED | peak 1,235 → 15 people without 112 with the plan looks too good (fuel 36 h, every served mast fully fixed) |
 | **Galileo OSNMA** | **SIMULATED** | OSNMAlib wrapper written but never run — **mandatory Galileo use is not yet real** |
 | Galileo EWSS warnings | SIMULATED | CAMF-like JSON, not bit-encoded |
-| Tests / CI | none | download scripts for ERA5, OpenCelliD and Sentinel Hub API never run |
+| Tests / CI | CI + pipeline smoke test on `wp/00-integrator` (28 Nov) | download scripts for ERA5, OpenCelliD and Sentinel Hub API never run end-to-end |
 
 ## 2. Work packages and file ownership
 
 | WP | Name | Owns (exclusive) | Brief |
 |---|---|---|---|
-| WP00 | Integrator & QA | `run_pipeline.py`, `config.py`, `blackout/sources.py`, `blackout/model.py`, `blackout/dispatch.py`, `blackout/alerts.py`, `requirements.txt`, `README.md`, `docs/PLAN.md`, `docs/CONTRACTS.md`, `docs/MODEL.md`, `docs/DATA.md`, `docs/TEAM_TODO.md`, `AGENTS.md`, `CLAUDE.md`, `.github/**`, `tests/test_pipeline.py`, `tests/conftest.py`, `web/data/**`, `data/raw/osm`, `data/raw/dem`, `data/raw/ghsl` | [WP00](workpackages/WP00-integrator.md) |
+| WP00 | Integrator & QA | `run_pipeline.py`, `config.py`, `blackout/sources.py`, `blackout/model.py`, `blackout/dispatch.py`, `blackout/alerts.py`, `requirements.txt`, `README.md`, `docs/PLAN.md`, `docs/CONTRACTS.md`, `docs/MODEL.md`, `docs/DATA.md`, `docs/TEAM_TODO.md`, `AGENTS.md`, `CLAUDE.md`, `.github/**`, `tests/test_pipeline.py`, `tests/conftest.py`, `web/data/**`, `data/raw/osm`, `data/raw/dem`, `data/raw/ghsl`, `data/raw/era5/lhmt_obs.json` (committed for WP02) | [WP00](workpackages/WP00-integrator.md) |
 | WP01 | Galileo OSNMA | `osnma/**`, `data/raw/gnss/**`, `tests/test_osnma.py`, `tests/fixtures/wp01/**`, `docs/OSNMA.md` | [WP01](workpackages/WP01-galileo-osnma.md) |
 | WP02 | Environment (ERA5, CLMS forest, storm onset) | `download/get_era5.py`, `download/get_landcover.py`, `blackout/environment.py`, `data/raw/era5/**`, `data/raw/clms/**`, `tests/test_environment.py`, `tests/fixtures/wp02/**`, `docs/ENVIRONMENT.md` | [WP02](workpackages/WP02-environment.md) |
 | WP03 | Masts, operators, coverage | `download/get_cells.py`, `blackout/masts.py`, `data/raw/cells/**`, `tests/test_masts.py`, `tests/fixtures/wp03/**`, `docs/MASTS.md` | [WP03](workpackages/WP03-masts.md) |

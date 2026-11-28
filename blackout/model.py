@@ -38,11 +38,12 @@ def map_masts_to_feeders(masts: gpd.GeoDataFrame, seg: gpd.GeoDataFrame, k: int 
     Masts with no mapped line nearby get a synthetic feeder with the district-median risk."""
     # Masts are fed from the distribution network, not from 110-330 kV transmission lines.
     dist_idx = np.where(seg["vclass"].isin(["LV/MV", "MV", "MV?", "proxy"]).values)[0]
-    pool = dist_idx if len(dist_idx) >= k else np.arange(len(seg))
+    pool = dist_idx if len(dist_idx) else np.arange(len(seg))  # HV only if no distribution line at all
     mids = seg.geometry.iloc[pool].interpolate(0.5, normalized=True)
     tree = cKDTree(np.c_[mids.x, mids.y])
     d, idx = tree.query(np.c_[masts.geometry.x, masts.geometry.y], k=min(k, len(pool)))
-    d, idx = np.atleast_2d(d), np.atleast_2d(idx)
+    # k=1 returns 1-D arrays; force (n_masts, k)
+    d, idx = np.asarray(d).reshape(len(masts), -1), np.asarray(idx).reshape(len(masts), -1)
     feeders = [list(pool[i[dd <= config.MAST_FEED_MAX_M]]) for dd, i in zip(d, idx)]
     masts = masts.copy()
     masts["feeder_mapped"] = [len(f) > 0 for f in feeders]
@@ -68,7 +69,13 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
     down = np.zeros((M, N, len(T)), dtype=bool)
     p_grid_loss = np.zeros(M)
     deadline = np.full(M, np.nan)
-    batt = masts["battery_h"].values
+    # Battery autonomy is unknown per mast (SIMULATED): draw it per mast AND per run from the published
+    # range, so no single random draw is treated as known. Masts with a measured value (battery_fixed,
+    # e.g. a live village node) keep it in every run. battery_h is reported as the median over runs.
+    batt_run = rng(4).uniform(*config.BATTERY_H, (M, N))
+    if "battery_fixed" in masts:
+        fixed = masts["battery_fixed"].fillna(False).astype(bool).values
+        batt_run[fixed] = masts["battery_h"].values[fixed][:, None]
     for m in range(M):
         f = feeders[m]
         if f:
@@ -79,7 +86,7 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
             lost = r.random(N) < fallback_p * 3
             t_loss = fallback_onset + r.uniform(0, 1, N)
             t_rest = t_loss + r.lognormal(np.log(config.RESTORE_MEDIAN_H), config.RESTORE_SIGMA, N)
-        t_silent = t_loss + batt[m]
+        t_silent = t_loss + batt_run[m]
         on_air_gap = lost & (t_rest > t_silent)
         down[m] = on_air_gap[:, None] & (T[None, :] >= t_silent[:, None]) & (T[None, :] < t_rest[:, None])
         p_grid_loss[m] = lost.mean()
@@ -89,6 +96,7 @@ def simulate(seg, p_seg, onset_h, masts, feeders):
     masts["p_grid_loss"] = p_grid_loss.round(3)
     masts["p_silent_any"] = down.any(axis=2).mean(axis=1).round(3)
     masts["deadline_h"] = np.round(deadline, 1)
+    masts["battery_h"] = np.round(np.median(batt_run, axis=1), 1)
     return T, down, masts
 
 
@@ -142,8 +150,10 @@ def plan_effect(villages, covers, down, down_plan, T):
     ps, _, _, _, _, any0 = _silence_stats(down, covers, T)
     pp, _, p24p, _, _, any1 = _silence_stats(down_plan, covers, T)
     pop = villages["population"].values
-    assert (pp <= ps + 1e-9).all() and (any1 <= any0 + 1e-9).all()
-    assert ((pp * pop[:, None]).sum(0) <= (ps * pop[:, None]).sum(0) + 1e-6).all()
+    # explicit checks (not assert, which python -O strips): a plan can never add silence
+    if not ((pp <= ps + 1e-9).all() and (any1 <= any0 + 1e-9).all()
+            and ((pp * pop[:, None]).sum(0) <= (ps * pop[:, None]).sum(0) + 1e-6).all()):
+        raise RuntimeError("plan effect made some village worse - apply_plan is broken")
     return pp, p24p, any0, any1
 
 
@@ -153,15 +163,18 @@ def village_silence(villages, masts, down, T, facilities=None):
     vxy = np.c_[villages.geometry.x, villages.geometry.y]
     mxy = np.c_[masts.geometry.x, masts.geometry.y]
     dist = np.sqrt(((vxy[:, None, :] - mxy[None, :, :]) ** 2).sum(-1))
-    covers = dist <= masts["coverage_m"].values[None, :]
+    from blackout import masts as wp03  # WP03 coverage model; radius rule if it returns None
+    covers = wp03.coverage_matrix(villages, masts)
+    if covers is None:
+        covers = dist <= masts["coverage_m"].values[None, :]
 
     V = len(villages)
     n_cov = covers.sum(1)
     p_series, p12, p24, med_start, exp_hours, _ = _silence_stats(down, covers, T)
 
     vul = np.ones(V)
-    if facilities is not None and len(facilities):
-        care = facilities[facilities.get("amenity", pd.Series(dtype=str)).isin(
+    if facilities is not None and len(facilities) and "amenity" in facilities:
+        care = facilities[facilities["amenity"].isin(
             ["nursing_home", "social_facility", "hospital", "clinic"])]
         if len(care):
             d, _ = cKDTree(np.c_[care.geometry.x, care.geometry.y]).query(vxy)

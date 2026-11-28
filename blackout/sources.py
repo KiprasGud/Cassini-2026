@@ -211,6 +211,12 @@ def elevation_z(seg: gpd.GeoDataFrame) -> np.ndarray:
 
 # ----------------------------------------------------------------------------- masts
 def masts() -> gpd.GeoDataFrame:
+    # WP03 (blackout/masts.py): OpenCelliD sites per operator merged with OSM masts, non-mobile towers
+    # (lighting, broadcast, TV/radio) removed. Registers its own provenance note.
+    from blackout import masts as wp03
+    m = wp03.load_masts()
+    if m is not None and len(m) >= 5:
+        return _finish_masts(m)
     f = config.RAW / "cells" / "246.csv.gz"
     if f.exists():
         m = _masts_from_opencellid(f)
@@ -294,6 +300,10 @@ def _synthetic_masts() -> gpd.GeoDataFrame:
 
 def _finish_masts(m: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     m = m.reset_index(drop=True)
+    if "source" not in m:  # every loader path exports the same columns (WP03 sets its own)
+        m["source"] = "osm" if (m["operator"] == "unknown").all() else "opencellid"
+    if "n_cells" not in m:
+        m["n_cells"] = 0
     m["mast_id"] = [f"M{i:03d}" for i in range(len(m))]
     m["battery_h"] = rng(2).uniform(*config.BATTERY_H, len(m)).round(1)
     note("battery", "SIMULATED", f"uniform {config.BATTERY_H[0]}-{config.BATTERY_H[1]} h per mast",

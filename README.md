@@ -4,14 +4,18 @@
 
 > *Which Lithuanian village loses mobile coverage — and with it 112 — next, and where should the next generator go?*
 
-On 22 August 2026 a storm left 268,000+ customers without power in Lithuania and took ~800 of ~6,000 mobile
-base stations off the grid. Their backup batteries last 2–12 hours. When they die, people in that area
-cannot call 112. Each operator sees only its own masts; nobody sees which **communities** go silent across
+On 22 August 2026 a storm left about 268,000 customers without power in Lithuania
+([LRT](https://www.lrt.lt/naujienos/lietuvoje/2/3030011/lietuva-nusiaube-audra-elektros-neturi-183-tukst-gyventoju-atstatymas-gali-uztrukti))
+and put ~800 of ~6,000 mobile base stations out of service; their backup batteries last 2–12 hours
+([LRT English](https://www.lrt.lt/en/news-in-english/19/3035169/lithuania-s-storm-exposed-a-weak-link-how-resilient-is-the-mobile-network)).
+When they die, people in that area cannot call 112. Each operator sees only its own masts; nobody sees which **communities** go silent across
 all operators (a 112 call works on *any* operator's network) and the power grid together.
 
 The 112 Blackout Forecaster:
 
-1. **Forecasts power-line failures** from Copernicus forest cover, terrain, soil moisture and ERA5 storm gusts.
+1. **Forecasts power-line failures** from forest cover, Copernicus terrain and storm gusts (built for
+   Copernicus CLMS tree cover, ERA5 gusts and ERA5-Land soil moisture; the demo still uses OSM forest and a
+   simulated uniform gust until those downloads are set up — see the table below).
 2. **Counts down mast batteries** and computes, for every village, the probability and time at which *all*
    masts covering it are off air (Monte Carlo, 300 runs).
 3. **Dispatches generator / comms-kit crews** on roads that are still open (Sentinel-1 change detection),
@@ -45,9 +49,9 @@ This project is built by ~10 parallel work packages that do not coordinate direc
 | Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (orbit 153) | windthrow, blocked roads | **real** (forest-masked, ~70 m) |
 | Copernicus | Copernicus DEM GLO-30 | terrain exposure | **real** |
 | Copernicus | GHSL population grid 2025 | people per village | **real** |
-| Copernicus | ERA5 gusts, ERA5-Land soil moisture | storm forcing, uprooting risk | simulated until WP02 lands |
-| Copernicus | CLMS Tree Cover Density | forest exposure of power lines | OSM forest (partial) until WP02 lands |
-| Galileo | OSNMA (Open Service Navigation Message Authentication) | trust flag on crew positions | simulated until a recorded log is processed (WP01) |
+| Copernicus | ERA5 gusts, ERA5-Land soil moisture | storm forcing, uprooting risk | **simulated** (uniform 28 m/s) until a CDS account is set up; loaders built and tested (WP02). Storm onset is **real** from LHMT station gusts |
+| Copernicus | CLMS Tree Cover Density | forest exposure of power lines | OSM forest (**partial**) until the CLMS raster is downloaded; loader built (WP02) |
+| Galileo | OSNMA (Open Service Navigation Message Authentication) | trust flag on crew positions | **partial**: real OSNMAlib verification of a real recorded Galileo signal (OSNMAlib's bundled sample, 11 satellites, TTFAF 90 s), not yet of a crew phone; crew C2's spoofing alarm is a simulated demo scenario |
 | Galileo | EWSS (Emergency Warning Satellite Service) | last-mile warning | **simulated** (service not operational) |
 
 Every layer falls back to a labelled placeholder if its data is missing; the map shows a

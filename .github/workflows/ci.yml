@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+  ownership:
+    # A PR from branch wp/<xx>-<slug> may only touch files WPxx owns (docs/PLAN.md section 2),
+    # plus its own docs/handoff/WPxx.md. Anything not listed for another WP belongs to WP00.
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'wp/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check changed files against the ownership table
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git diff --name-only "origin/${BASE_REF}...HEAD" > changed.txt
+          python - <<'EOF'
+          import os, re, sys
+          from fnmatch import fnmatch
+
+          wp = "WP" + re.match(r"wp/(\d\d)", os.environ["HEAD_REF"]).group(1)
+          owners = {}
+          for line in open("docs/PLAN.md", encoding="utf-8"):
+              m = re.match(r"\|\s*(WP\d\d)\s*\|[^|]*\|([^|]*)\|", line)
+              # "(not `x`)" in a row is an exclusion note, not an owned path
+              cell = re.sub(r"\(not [^)]*\)", "", m.group(2)) if m else ""
+              paths = re.findall(r"`([^`]+)`", cell)
+              if paths:  # first table with paths is the ownership table; later tables are milestones
+                  owners.setdefault(m.group(1), paths)
+
+          def owns(w, path):
+              if path == f"docs/handoff/{w}.md":
+                  return True
+              for pat in owners.get(w, []):
+                  pat = pat.rstrip("/")
+                  if fnmatch(path, pat) or (pat.endswith("/**") and path.startswith(pat[:-2])) \
+                          or path.startswith(pat + "/"):
+                      return True
+              return False
+
+          changed = [p for p in open("changed.txt").read().split() if p]
+          if wp == "WP00":
+              # an explicit WP00 entry (e.g. a hand-off file WP00 was asked to commit) wins over a wildcard
+              bad = [p for p in changed if not owns("WP00", p)
+                     and any(owns(w, p) for w in owners if w != "WP00")]
+          else:
+              bad = [p for p in changed if not owns(wp, p)]
+          print(f"{wp}: {len(changed)} changed file(s)")
+          for p in bad:
+              print(f"::error file={p}::{p} is not owned by {wp} (docs/PLAN.md section 2)")
+          sys.exit(1 if bad else 0)
+          EOF

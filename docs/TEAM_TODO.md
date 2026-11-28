@@ -7,17 +7,21 @@ EU Demo Day **Wed 2 Dec**.
 
 | WP | Owner | M1 | M2 | M3 | Merged into main | Layer status in app |
 |---|---|---|---|---|---|---|
-| WP00 Integrator | | ☐ | ☐ | ☐ | baseline | — |
-| WP01 Galileo OSNMA | | ☐ | ☐ | ☐ | | osnma: SIMULATED |
-| WP02 Environment | | ☐ | ☐ | ☐ | | wind/soil: SIMULATED, forest: PARTIAL |
-| WP03 Masts | | ☐ | ☐ | ☐ | | masts: PARTIAL (no operators) |
-| WP04 Grid | | ☐ | ☐ | ☐ | | feeders: k-nearest |
-| WP05 Sentinel-1 | | ☐ | ☐ | ☐ | | s1_change: REAL (70 m, unvalidated) |
-| WP06 Calibration | | ☐ | ☐ | ☐ | | intercept only |
-| WP07 EWSS | | ☐ | ☐ | ☐ | | ewss_alerts: SIMULATED (no CAMF bits) |
-| WP08 Node | | ☐ | ☐ | ☐ | | battery: SIMULATED |
-| WP09 Web | | ☐ | ☐ | ☐ | | — |
-| WP10 Business | | ☐ | ☐ | ☐ | | — |
+Status as of Sat 28 Nov ~03:30 (branch `wp/00-integrator`, which wires every WP below that has a branch).
+
+| WP | Owner | M1 | M2 | M3 | Merged into main | Layer status in app |
+|---|---|---|---|---|---|---|
+| WP00 Integrator | | ◐ CI, smoke tests, wiring done; PR pending | ☐ | ☐ | baseline | — |
+| WP01 Galileo OSNMA | | ☑ sample run real; phone log pending | ☐ | ☐ | branch `wp/01-osnma` | osnma: PARTIAL (real check, not a crew device); spoof demo: SIMULATED |
+| WP02 Environment | | ◐ code + tests; ERA5 needs CDS account | ☐ | ☐ | branch `wp/02-environment` | wind/soil: SIMULATED, onset: REAL (LHMT), forest: PARTIAL |
+| WP03 Masts | | ◐ code + tests; OpenCelliD needs token | ☐ | ☐ | branch `wp/03-masts` | masts: PARTIAL (91 OSM masts, no operators) |
+| WP04 Grid | | ☑ | ☐ | ☐ | ☑ PR #2 | feeders: INFERRED (41/91 topological) |
+| WP05 Sentinel-1 | | ◐ in progress | ☐ | ☐ | | s1_change: REAL (70 m, unvalidated, post-event) |
+| WP06 Calibration | | ☑ plan audit | ☐ | ☐ | branch `wp/06-calibration` | calibration: INFERRED; plan peak 1,217 → 107 (range 1–1,170) |
+| WP07 EWSS | | ◐ in progress | ☐ | ☐ | | ewss_alerts: SIMULATED (no CAMF bits yet) |
+| WP08 Node | | ☑ (no hardware test) | ☐ | ☐ | ☑ PR #1 | battery: SIMULATED (node override wired, no live node) |
+| WP09 Web | | ☑ assets + report | ☐ | ☐ | on main | — |
+| WP10 Business | | ◐ honesty pass in progress | ☐ | ☐ | | — |
 
 ## Things only a human can do
 - Record a ≥ 30 min GnssLogger log outdoors (WP01).

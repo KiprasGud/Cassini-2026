@@ -19,7 +19,7 @@ METRIC_CRS = "EPSG:3346"  # LKS94 / Lithuania TM, metres
 
 # --- Storm scenario -----------------------------------------------------------
 STORM_NAME = "22 August 2026 storm"
-STORM_START_UTC = "2026-08-22T12:00:00"   # T+0 of the timeline (adjust to real onset)
+STORM_START_UTC = "2026-08-22T10:00:00"   # T+0: first hour Varena AMS gust >= 15 m/s (LHMT, docs/ENVIRONMENT.md)
 # Sentinel-1 passes found in the CDSE catalogue: relative orbit 153, descending, ~04:42 UTC
 S1_PRE = ("2026-08-21", "2026-08-21")     # S1D, day before the storm
 S1_POST = ("2026-08-27", "2026-08-27")    # S1C, 5 days after (same geometry -> clean change detection)
@@ -45,7 +45,16 @@ MAST_FEED_MAX_M = 3000    # masts further than this from any mapped line get a s
 DEFAULT_COVERAGE_M = 5000 # rural mast coverage radius when unknown
 SETUP_H = 0.5             # time to hook up a generator on site
 CREWS_PER_DEPOT = 1
-OPERATORS = {"01": "Telia", "02": "Bitė", "03": "Tele2"}  # MCC 246 network codes (verify)
+OPERATORS = {"01": "Telia", "02": "Bitė", "03": "Tele2"}  # MCC 246 MNCs, ITU E.212 (see blackout/masts.py)
+
+# --- Dispatch plan realism (WP06 audit, docs/VALIDATION.md). All are assumptions without a source yet;
+# data/processed/calibration.json "params" overrides them when present.
+MOBILISE_H = 2.0          # crews leave the depot once the gust front has passed
+PLAN_TRAVEL_MULT = 1.5    # storm debris slows roads that are not fully blocked
+PLAN_GEN_FAIL = 0.2       # share of generators that fail to start / wrong connector
+PLAN_REFUEL = True        # crews circle their masts and refuel them (fuel not binding)
+PLAN_FUEL_H = 12.0        # tank runtime at load, used only when PLAN_REFUEL is False
+PLAN_EXCLUDE_UNVERIFIED_CREWS = True  # crews whose OSNMA check FAILED deliver nothing in the plan effect
 
 # Population fallbacks when neither OSM population tags nor GHSL are available
 PLACE_POP_DEFAULT = {"town": 3000, "village": 150, "hamlet": 25, "isolated_dwelling": 4}
