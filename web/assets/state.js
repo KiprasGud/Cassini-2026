@@ -44,6 +44,5 @@ export const ramp = (p) => (
         : p >= 0.05 ? '#EBC27E'
           : '#F3E3C3'
 );
-export const fmtH = (h) => (h === null || h === undefined || Number.isNaN(h)) ? '–' : `${(+h).toFixed(1)} h`;
 export const pick = (o, k) => (state.usePlan && o[k + '_plan'] !== undefined) ? o[k + '_plan'] : o[k];
 export const maxHour = () => (state.D.meta.hours ? state.D.meta.hours.length : 37) - 1;

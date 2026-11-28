@@ -8,6 +8,7 @@ import { renderNodesLayer, renderSpaceChips, toggleLiveNodes } from './nodes.js'
 import { startStory, stopStory, togglePlay } from './story.js';
 import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox } from './panels.js';
 import { readHash, writeHash } from './urlstate.js';
+import { wirePopupActions } from './popup.js';
 
 function applyLang() {
   const { D } = state;
@@ -160,6 +161,7 @@ function wireControls() {
   renderCrewStat();
   renderPlanBox(m);
   wireControls();
+  wirePopupActions();
 
   // restore a shared view from the URL hash (#63)
   const view = readHash();

@@ -1,7 +1,10 @@
 /* Leaflet map: icons, data layers, layer control, legend, and per-hour marker colouring. */
-import { state, OP_COLOR, ramp, fmtH, pick } from './state.js';
+import { state, OP_COLOR, ramp, pick } from './state.js';
 import { tr } from './i18n.js';
 import { setT, showAlert } from './panels.js';
+import {
+  villagePopup, mastPopup, depotPopup, crewPopup, linePopup, osnmaPopup, depotName,
+} from './popup.js';
 
 /* ---------- map icons (see Figma "Map icons & Report") ---------- */
 export const MAST_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect class="ring" x="2" y="2" width="36" height="36" rx="11"/>'
@@ -95,10 +98,7 @@ export function buildLayers(m) {
         weight: f.properties.p_fail > 0.1 ? 2.5 : 1.2,
         opacity: 0.85,
       }),
-      onEachFeature: (f, l) => l.bindPopup(
-        `<b>Power line segment</b><br>P(fail) ${(f.properties.p_fail * 100).toFixed(0)}%<br>`
-        + `Forest ${(f.properties.forest * 100).toFixed(0)}% · gust ${f.properties.gust} m/s<br>Class ${f.properties.vclass}`,
-      ),
+      onEachFeature: (f, l) => l.bindPopup(() => linePopup(f.properties)),
     }).addTo(map);
   }
 
@@ -118,12 +118,7 @@ export function buildLayers(m) {
       const opDot = op && op !== 'unknown' ? `<i class="op" style="background:${OP_COLOR[op] || OP_COLOR.unknown}"></i>` : '';
       return L.marker(ll, { icon: svgIcon(MAST_SVG + opDot, 'mast-icon', 28, 28) });
     },
-    onEachFeature: (f, l) => l.bindPopup(() => {
-      const p = f.properties;
-      return `<b>Mast ${p.mast_id}</b> (${p.operator})<br>`
-        + `P(grid loss) ${(p.p_grid_loss * 100).toFixed(0)}% · battery ${p.battery_h} h (simulated)<br>`
-        + `Median off-air at ${fmtH(p.deadline_h)} · P(off air now) ${((pick(p, 'p_down_series')[state.t] || 0) * 100).toFixed(0)}%`;
-    }),
+    onEachFeature: (f, l) => l.bindPopup(() => mastPopup(f.properties, l.getLatLng())),
   }).addTo(map);
   layers.masts.on('add', () => setTimeout(() => setT(state.t), 0));
 
@@ -135,13 +130,7 @@ export function buildLayers(m) {
     },
     onEachFeature: (f, l) => {
       l.on('click', () => showAlert(f.properties.village_id));
-      l.bindPopup(() => {
-        const p = f.properties;
-        return `<b>${p.name}</b> (${p.place})<br>${p.population} people · ${p.n_masts_covering} masts cover it<br>`
-          + `${p.baseline_no_coverage ? '<b>No coverage even in normal times</b><br>' : ''}`
-          + `P(no 112 now) ${((pick(p, 'p_series')[state.t] || 0) * 100).toFixed(0)}% · within 24 h ${(pick(p, 'p_silent_24h') * 100).toFixed(0)}%${state.usePlan ? ' (with plan)' : ''}<br>`
-          + `Median silent from ${fmtH(p.median_silent_start_h)} · expected ${p.expected_silent_h} h without 112`;
-      });
+      l.bindPopup(() => villagePopup(f.properties));
     },
   }).addTo(map);
   layers.villages.on('add', () => setTimeout(() => setT(state.t), 0));
@@ -155,18 +144,15 @@ export function buildLayers(m) {
         opacity: 0.9,
         dashArray: f.properties.on_time ? null : '6 6',
       }),
-      onEachFeature: (f, l) => l.bindPopup(
-        `<b>${f.properties.crew}</b> job ${f.properties.seq} → ${f.properties.mast_id}<br>`
-        + `Arrive T+${f.properties.arrive_h} h · deadline T+${f.properties.deadline_h} h ${f.properties.on_time ? '✔' : '✖ late'}<br>`
-        + `OSNMA: ${f.properties.osnma}`,
-      ),
+      onEachFeature: (f, l) => l.bindPopup(() => crewPopup(f.properties)),
     });
     const stops = D.routes.features.filter((f) => f.geometry && f.geometry.coordinates && f.geometry.coordinates.length).map((f) => {
       const cs = f.geometry.type === 'MultiLineString' ? f.geometry.coordinates[f.geometry.coordinates.length - 1] : f.geometry.coordinates;
       const [lon, lat] = cs[cs.length - 1];
       const bad = String(f.properties.osnma || '').startsWith('FAILED');
       return L.marker([lat, lon], { icon: svgIcon(CREW_SVG(bad ? '#9A6200' : '#2B746E'), 'crew-icon', 26, 26) })
-        .bindTooltip(`${f.properties.crew} → ${f.properties.mast_id}`);
+        .bindTooltip(`${f.properties.crew} → ${f.properties.mast_id}`)
+        .bindPopup(() => crewPopup(f.properties));
     });
     layers.routes = L.featureGroup([routeLines, ...stops]).addTo(map);
   }
@@ -174,7 +160,7 @@ export function buildLayers(m) {
   if (D.depots) {
     layers.depots = L.geoJSON(D.depots, {
       pointToLayer: (f, ll) => L.marker(ll, { icon: svgIcon(DEPOT_SVG, 'depot-icon', 30, 36, 34) }),
-      onEachFeature: (f, l) => l.bindTooltip(f.properties.name),
+      onEachFeature: (f, l) => l.bindTooltip(() => depotName(f.properties.name)).bindPopup(() => depotPopup(f.properties.name)),
     }).addTo(map);
   }
 
@@ -185,11 +171,7 @@ export function buildLayers(m) {
         const c = st === 'AUTHENTICATED' ? '#2B746E' : st === 'FAILED' ? '#A8352A' : '#8C8174';
         return L.circleMarker(ll, { radius: 4, color: '#FFFFFF', weight: 1.5, fillColor: c, fillOpacity: 0.95 });
       },
-      onEachFeature: (f, l) => {
-        const p = f.properties;
-        const tag = p.simulated ? '<span class="badge SIMULATED">SIMULATED</span>' : '<span class="badge REAL">REAL</span>';
-        l.bindPopup(`<b>Galileo OSNMA</b> ${tag}<br>Status: <b>${p.osnma}</b> (${p.n_auth_sats} sats)<br>${p.t_utc}<br>${p.source || ''}`);
-      },
+      onEachFeature: (f, l) => l.bindPopup(() => osnmaPopup(f.properties)),
     }).addTo(map);
   }
 
