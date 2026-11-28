@@ -133,7 +133,8 @@ export function showAlert(id, focus = false) {
     if (focus) el.focus();
     return;
   }
-  const content = [h('div', { className:'ewss-phone-head' }, h('span', {}, h('span', { className:'badge SIMULATED' }, 'SIMULATED'), ` EWSS · ${String(a.severity || '').toUpperCase()}`), h('span', { className:'sub' }, `${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC`)), h('p', {}, `🇱🇹 ${a.instruction_lt || ''}`), h('p', { className:'sub' }, `🇬🇧 ${a.instruction_en || ''}`)];
+  const levelLabel = String(a.alert_code || a.severity || '').toUpperCase();
+  const content = [h('div', { className:'ewss-phone-head' }, h('span', {}, h('span', { className:'badge SIMULATED' }, 'SIMULATED'), ` EWSS · ${levelLabel}`), h('span', { className:'sub' }, `${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC`)), h('p', {}, `🇱🇹 ${a.instruction_lt || ''}`), h('p', { className:'sub' }, `🇬🇧 ${a.instruction_en || ''}`)];
   if (a.instruction_pl) content.push(h('p', { lang:'pl', className:'sub' }, `🇵🇱 ${a.instruction_pl}`));
   if (a.instruction_ru) content.push(h('p', { lang:'ru', className:'sub' }, `🇷🇺 ${a.instruction_ru}`));
   if (a.translation_review) content.push(h('p', { className:'sub' }, a.translation_review));
