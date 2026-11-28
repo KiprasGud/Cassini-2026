@@ -92,7 +92,7 @@
         <svg id="timelineSvg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Expected people without 112 over time"></svg>
         <div id="chartLegend" class="chart-legend"></div>
       </div>
-      <div class="kbd-hint">Keys: <code>Space</code> play · <code>←/→</code> step · <code>P</code> plan · <code>S</code> story</div>
+      <div id="kbdHint" class="kbd-hint">Keys: <code>Space</code> play · <code>←/→</code> step · <code>P</code> plan · <code>S</code> story</div>
     </aside>
   </div>
 
@@ -107,6 +107,23 @@
       <h2 id="hRank">Villages cut off first</h2>
       <p class="sub" id="rankSub">Sorted by how soon they are likely to lose 112. Tap one to zoom in and see its warning.</p>
       <input id="villageSearch" class="search-input" type="search" placeholder="Filter villages (e.g. Merkine, Marcinkonys)…" aria-label="Search villages">
+      <div class="filter-row">
+        <select id="villageSort" class="filter-select" aria-label="Sort villages">
+          <option value="priority">Sort: Priority</option>
+          <option value="probability">Sort: Probability</option>
+          <option value="population">Sort: Population</option>
+          <option value="silent_h">Sort: Silent hours</option>
+        </select>
+        <select id="villageMinProb" class="filter-select" aria-label="Minimum outage probability">
+          <option value="0">Risk: All</option>
+          <option value="0.05" selected>Risk: &gt; 5%</option>
+          <option value="0.25">Risk: ≥ 25%</option>
+          <option value="0.5">Risk: ≥ 50%</option>
+        </select>
+        <select id="villageOp" class="filter-select" aria-label="Filter by operator" hidden>
+          <option value="">Operators: All</option>
+        </select>
+      </div>
       <div id="rank" class="stack"></div>
       <h2 id="hAlert" style="margin-top:8px">Warning sent to residents</h2>
       <div id="alert" class="alert">Click a village to preview its Galileo EWSS warning.</div>
@@ -140,6 +157,7 @@
 </nav>
 
 <script src="assets/vendor/leaflet/leaflet.js"></script>
+<script src="assets/i18n.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

@@ -42,7 +42,8 @@ def build_alerts(villages, facilities, threshold=0.5):
             "hazard": "Loss of mobile network and 112 access after storm power outage",
             "severity": "severe" if v["p_silent_12h"] >= 0.5 else "moderate",
             "onset_utc": onset,
-            "area": {"village": v["name"], "village_id": v["village_id"], "radius_km": 3},
+            "area": {"village": v["name"], "village_id": v["village_id"],
+                     "radius_km": round(config.DEFAULT_COVERAGE_M / 1000, 1)},
             "probability": float(v["p_silent_24h"]),
             "instruction_lt": (f"Dėmesio: dėl audros maždaug po {h:.0f} val. gali dingti mobilusis "
                                f"ryšys ir 112. Artimiausias pagalbos punktas: {point}"

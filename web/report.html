@@ -85,18 +85,19 @@
   <header>
     <div class="mark" aria-hidden="true">112</div>
     <div class="head-text">
-      <h1>Storm summary for emergency planners</h1>
+      <h1 id="repTitle">Storm summary for emergency planners</h1>
       <div id="metaSub" class="sub">Loading scenario…</div>
     </div>
     <div class="actions">
-      <a class="btn" href="index.html">Back to map</a>
-      <button type="button" class="btn primary" onclick="window.print()">Print / Save PDF</button>
+      <button type="button" class="btn" id="langBtn">LT</button>
+      <a class="btn" id="repBack" href="index.html">Back to map</a>
+      <button type="button" class="btn primary" id="repPrint" onclick="window.print()">Print / Save PDF</button>
     </div>
   </header>
   <hr class="rule">
 
   <section class="summary" id="summary" hidden>
-    <div class="eyebrow">In short</div>
+    <div class="eyebrow" id="repInShort">In short</div>
     <p id="summaryText"></p>
   </section>
 
@@ -104,106 +105,144 @@
 
   <div class="cols">
     <section class="col">
-      <h2>Villages to protect first</h2>
-      <div class="sub">Ranked by people affected and how soon they lose signal.</div>
+      <h2 id="repVillHeading">Villages to protect first</h2>
+      <div class="sub" id="repVillSub">Ranked by people affected and how soon they lose signal.</div>
       <div id="villList"></div>
     </section>
     <section class="col">
-      <h2>Repair crews</h2>
-      <div class="sub">Generators must arrive before the mast battery runs out.</div>
+      <h2 id="repCrewHeading">Repair crews</h2>
+      <div class="sub" id="repCrewSub">Generators must arrive before the mast battery runs out.</div>
       <div id="crewList" class="col"></div>
     </section>
   </div>
 
   <section class="section" id="nodesSection" hidden>
-    <h2>Village resilience nodes</h2>
+    <h2 id="repNodesHeading">Village resilience nodes</h2>
     <table id="nodesTable">
-      <thead><tr><th>Node</th><th>Village</th><th>Mains</th><th class="num">Battery</th><th>Timestamp</th><th>Tag</th></tr></thead>
+      <thead><tr><th id="repThNode">Node</th><th id="repThVillage">Village</th><th id="repThMains">Mains</th><th class="num" id="repThBattery">Battery</th><th id="repThTimestamp">Timestamp</th><th id="repThTag">Tag</th></tr></thead>
       <tbody></tbody>
     </table>
   </section>
 
   <section class="section">
-    <h2>How much can you trust these numbers?</h2>
-    <div class="sub">Real = measured data. Partial = incomplete. Inferred = estimated by the model. Simulated = stand-in values for the demo.</div>
+    <h2 id="repProvHeading">How much can you trust these numbers?</h2>
+    <div class="sub" id="repProvSub">Real = measured data. Partial = incomplete. Inferred = estimated by the model. Simulated = stand-in values for the demo.</div>
     <div class="chips" id="provChips"></div>
     <details class="ledger" open>
-      <summary>Full data ledger (sources and details)</summary>
+      <summary id="repLedgerSummary">Full data ledger (sources and details)</summary>
       <table id="provTable">
-        <thead><tr><th>Layer</th><th>Status</th><th>Source &amp; detail</th></tr></thead>
+        <thead><tr><th id="repThLayer">Layer</th><th id="repThStatus">Status</th><th id="repThSource">Source &amp; detail</th></tr></thead>
         <tbody></tbody>
       </table>
     </details>
   </section>
 
-  <footer class="sub">Map © OpenStreetMap contributors (ODbL) · Contains modified Copernicus Sentinel data (2026) and Copernicus DEM · GHSL © European Commission, JRC · Weather: LHMT (CC BY-SA 4.0) · Cell towers derived from OpenCelliD (CC BY-SA) · Galileo OSNMA via OSNMAlib (EUPL-1.2)</footer>
+  <footer class="sub" id="repFooter">Map © OpenStreetMap contributors (ODbL) · Contains modified Copernicus Sentinel data (2026) and Copernicus DEM · GHSL © European Commission, JRC · Weather: LHMT (CC BY-SA 4.0) · Cell towers derived from OpenCelliD (CC BY-SA) · Galileo OSNMA via OSNMAlib (EUPL-1.2)</footer>
 </main>
 
+<script src="assets/i18n.js"></script>
 <script>
+const { getInitialLang, saveLang, tr: i18nTr, fmtNum: i18nFmtNum, fmtUtc } = window.I18N_API;
+let lang = getInitialLang();
+const tr = (k, vars) => i18nTr(k, lang, vars);
+const fmtNum = (n) => i18nFmtNum(n, lang);
 const get = async (f) => { try { const r = await fetch('data/' + f, { cache: 'no-store' }); return r.ok ? r.json() : null; } catch { return null; } };
 const RISK = ['#F3E3C3', '#EBC27E', '#D9824F', '#B8472F', '#7E2A20'];
 const riskColor = (p) => RISK[p >= 0.75 ? 4 : p >= 0.5 ? 3 : p >= 0.25 ? 2 : p >= 0.05 ? 1 : 0];
-const cap = (s) => String(s).charAt(0) + String(s).slice(1).toLowerCase();
-(async () => {
-  const [meta, villages, routes, nodes] = await Promise.all([
-    get('meta.json'), get('villages.geojson'), get('routes.geojson'), get('nodes.json'),
-  ]);
-  if (!meta) { document.getElementById('metaSub').textContent = 'No data/meta.json found.'; return; }
+
+let state = null;
+
+function renderReport() {
+  document.documentElement.lang = lang;
+  document.title = tr('reportPageTitle');
+  const langBtn = document.getElementById('langBtn');
+  langBtn.textContent = lang === 'en' ? 'LT' : 'EN';
+  langBtn.title = tr('langBtnTitle');
+
+  ['repTitle', 'repBack', 'repPrint', 'repInShort', 'repVillHeading', 'repVillSub',
+    'repCrewHeading', 'repCrewSub', 'repNodesHeading', 'repThNode', 'repThVillage',
+    'repThMains', 'repThBattery', 'repThTimestamp', 'repThTag', 'repProvHeading',
+    'repProvSub', 'repLedgerSummary', 'repThLayer', 'repThStatus', 'repThSource',
+    'repFooter'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = tr(id);
+  });
+
+  if (!state) return;
+  const { meta, villages, routes, nodes } = state;
+  if (!meta) {
+    document.getElementById('metaSub').textContent = tr('repNoMeta');
+    return;
+  }
   document.getElementById('metaSub').textContent =
-    `${meta.area} · ${meta.storm} · ${meta.simulations} simulations · Generated ${String(meta.generated_utc || '').slice(0, 19).replace('T', ' ')} UTC`;
+    `${meta.area} · ${meta.storm} · ${fmtNum(meta.simulations)} ${tr('repSimulations')} · ${tr('repGenerated')} ${fmtUtc(meta.generated_utc, lang)}`;
 
   const peakNo = meta.peak_people_without_112 ? meta.peak_people_without_112.no_plan : Math.max(...(meta.expected_people_without_112 || [0]));
   const peakPlan = meta.peak_people_without_112 ? meta.peak_people_without_112.plan : null;
   if (meta.peak_people_without_112) {
     document.getElementById('summary').hidden = false;
     document.getElementById('summaryText').textContent =
-      `Without help, up to ${peakNo.toLocaleString()} people could be unable to call 112 at the worst moment. `
-      + `Sending generators to the right masts in time cuts that to ${peakPlan.toLocaleString()}.`;
+      tr('repSummaryText', { peakNo: fmtNum(peakNo), peakPlan: fmtNum(peakPlan) });
   }
   document.getElementById('kpis').innerHTML = [
-    [peakNo.toLocaleString(), 'Peak people without 112', 'no plan', 'bad'],
-    [peakPlan === null ? '–' : peakPlan.toLocaleString(), 'Peak with repair plan', 'model estimate', 'good'],
-    [(meta.people_kept_connected ?? 0).toLocaleString(), 'People kept connected', 'by the plan (model)', 'good'],
-    [`${meta.villages} / ${meta.masts}`, 'Villages / masts', 'studied', ''],
+    [fmtNum(peakNo), tr('repKpiPeakNo'), tr('repKpiPeakNoSub'), 'bad'],
+    [peakPlan === null ? '–' : fmtNum(peakPlan), tr('repKpiPeakPlan'), tr('repKpiPeakPlanSub'), 'good'],
+    [fmtNum(meta.people_kept_connected ?? 0), tr('repKpiKept'), tr('repKpiKeptSub'), 'good'],
+    [`${fmtNum(meta.villages)} / ${fmtNum(meta.masts)}`, tr('repKpiCounts'), tr('repKpiCountsSub'), ''],
   ].map(([v, l, h, c]) => `<div class="kpi ${c}"><div class="v">${v}</div><div class="l">${l}</div><div class="sub">${h}</div></div>`).join('');
 
   if (villages && villages.features) {
     const top = villages.features.map((f) => f.properties).sort((a, b) => b.priority - a.priority).slice(0, 10);
     document.getElementById('villList').innerHTML = top.map((p, i) => (
       `<div class="v-row"><span class="rank">${i + 1}</span><span class="bar" style="background:${riskColor(p.p_silent_24h)}"></span>`
-      + `<span class="v-main"><b>${p.name}</b><span class="sub">${p.population.toLocaleString()} people</span></span>`
-      + `<span class="v-when"><b style="color:${p.p_silent_24h >= 0.5 ? 'var(--bad)' : 'inherit'}">cut off ${(p.p_silent_24h * 100).toFixed(0)}%</b>`
-      + `<span class="sub">${p.median_silent_start_h == null ? 'start unknown' : 'from T+' + Math.round(p.median_silent_start_h) + ' h'}</span></span></div>`
+      + `<span class="v-main"><b>${p.name}</b><span class="sub">${fmtNum(p.population)} ${tr('people')}</span></span>`
+      + `<span class="v-when"><b style="color:${p.p_silent_24h >= 0.5 ? 'var(--bad)' : 'inherit'}">${tr('repVillCutOff')} ${(p.p_silent_24h * 100).toFixed(0)}%</b>`
+      + `<span class="sub">${p.median_silent_start_h == null ? tr('repVillStartUnknown') : tr('repVillFrom', { h: Math.round(p.median_silent_start_h) })}</span></span></div>`
     )).join('');
   }
 
   if (routes && routes.features) {
     document.getElementById('crewList').innerHTML = routes.features.map((f) => f.properties).slice(0, 8).map((r) => {
       const bad = String(r.osnma || '').startsWith('FAILED');
-      return `<div class="crew"><div class="crew-head"><span>Crew ${r.crew} → mast ${r.mast_id}</span>`
-        + `<span class="badge ${bad ? 'SIMULATED' : 'REAL'}" title="${r.osnma}">${bad ? 'Not verified' : 'Verified'}</span></div>`
-        + `<div class="sub">${bad ? 'Location could not be verified (Galileo OSNMA) · treat with caution'
-          : `Arrives T+${r.arrive_h} h · battery until T+${r.deadline_h} h · ${r.on_time ? 'on time ✔' : 'too late ✖'}`}</div></div>`;
-    }).join('') || '<div class="sub">No dispatch plan.</div>';
+      const statusText = r.on_time ? `${tr('onTime')} ✔` : `${tr('late')} ✖`;
+      return `<div class="crew"><div class="crew-head"><span>${tr('repCrewLabel')} ${r.crew} → ${tr('repCrewMast')} ${r.mast_id}</span>`
+        + `<span class="badge ${bad ? 'SIMULATED' : 'REAL'}" title="${r.osnma}">${bad ? tr('repCrewUnverified') : tr('repCrewVerified')}</span></div>`
+        + `<div class="sub">${bad ? tr('repCrewWarn') : tr('repCrewLine', { arr: r.arrive_h, dead: r.deadline_h, status: statusText })}</div></div>`;
+    }).join('') || `<div class="sub">${tr('repNoDispatch')}</div>`;
   }
 
   if (Array.isArray(nodes) && nodes.length) {
     document.getElementById('nodesSection').hidden = false;
     document.querySelector('#nodesTable tbody').innerHTML = nodes.map((n) => (
       `<tr><td>${n.node_id}</td><td>${n.village_name || n.village_id || '–'}</td>`
-      + `<td>${n.mains ? 'ON' : 'OFF'}</td><td class="num">${n.battery_pct}%</td><td>${n.ts_utc}</td>`
-      + `<td><span class="badge ${n.simulated ? 'SIMULATED' : 'REAL'}">${n.simulated ? 'Simulated' : 'Real'}</span></td></tr>`
+      + `<td>${n.mains ? tr('popMainsOn') : tr('popMainsOff')}</td><td class="num">${n.battery_pct}%</td><td>${n.ts_utc}</td>`
+      + `<td><span class="badge ${n.simulated ? 'SIMULATED' : 'REAL'}">${tr(n.simulated ? 'stSIMULATED' : 'stREAL')}</span></td></tr>`
     )).join('');
   }
 
   const prov = Object.entries(meta.provenance || {});
   document.getElementById('provChips').innerHTML = prov.map(([k, v]) => (
-    `<span class="chip" title="${v.source || ''}">${k.replace(/_/g, ' ')}<span class="badge ${v.status}">${cap(v.status)}</span></span>`
+    `<span class="chip" title="${v.source || ''}">${k.replace(/_/g, ' ')}<span class="badge ${v.status}">${tr('st' + v.status)}</span></span>`
   )).join('');
   document.querySelector('#provTable tbody').innerHTML = prov.map(([k, v]) => (
-    `<tr><td>${k.replace(/_/g, ' ')}</td><td><span class="badge ${v.status}">${cap(v.status)}</span></td>`
+    `<tr><td>${k.replace(/_/g, ' ')}</td><td><span class="badge ${v.status}">${tr('st' + v.status)}</span></td>`
     + `<td>${v.source}${v.detail ? ' — ' + v.detail : ''}</td></tr>`
   )).join('');
+}
+
+document.getElementById('langBtn').addEventListener('click', () => {
+  lang = lang === 'en' ? 'lt' : 'en';
+  saveLang(lang);
+  renderReport();
+});
+
+renderReport();
+(async () => {
+  const [meta, villages, routes, nodes] = await Promise.all([
+    get('meta.json'), get('villages.geojson'), get('routes.geojson'), get('nodes.json'),
+  ]);
+  state = { meta, villages, routes, nodes };
+  renderReport();
 })();
 </script>
 </body>

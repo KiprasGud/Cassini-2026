@@ -72,9 +72,12 @@ def apply_grid_topology(masts, seg, feeders):
     return feeders
 
 
-def to_web(gdf, name, cols):
+def to_web(gdf, name, cols, simplify_m=15.0):
     config.WEB_DATA.mkdir(parents=True, exist_ok=True)
-    out = gdf[cols + ["geometry"]].to_crs("EPSG:4326")
+    sub = gdf[cols + ["geometry"]].copy()
+    if simplify_m and len(sub) and sub.geom_type.isin(["LineString", "MultiLineString"]).any():
+        sub["geometry"] = sub.geometry.simplify(simplify_m, preserve_topology=True)
+    out = sub.to_crs("EPSG:4326")
     for c in cols:  # list columns -> JSON text (the web map parses them back)
         if len(out) and isinstance(out[c].iloc[0], (list, tuple, np.ndarray)):
             out[c] = out[c].apply(lambda v: json.dumps([round(float(x), 3) for x in v]))
@@ -83,7 +86,9 @@ def to_web(gdf, name, cols):
 
 
 def main():
-    t0 = time.time()
+    t0 = time.perf_counter()
+    timings = {}
+    t_stage = t0
     print(f"== {config.AREA_NAME} | {config.STORM_NAME} ==")
     print("Loading inputs:")
     cal = apply_calibration()
@@ -114,6 +119,8 @@ def main():
     fac = src.facilities()
     nodes = apply_nodes(masts)
 
+    timings["load"] = time.perf_counter() - t_stage
+    t_stage = time.perf_counter()
     print("Modelling:")
     p_seg = model.line_risk(seg, forest, gust, soil, elev, s1_damage)
     seg = seg.assign(p_fail=p_seg.round(3), forest=forest.round(2), gust=np.round(gust, 1),
@@ -126,6 +133,8 @@ def main():
     masts["p_down_series"] = [list(np.round(down[m][:, np.searchsorted(T, hours)].mean(0), 2))
                               for m in range(len(masts))]
 
+    timings["model"] = time.perf_counter() - t_stage
+    t_stage = time.perf_counter()
     print("Dispatch:")
     G = src.load_roads_graph()
     forest_gdf = src._osm("forest")
@@ -177,6 +186,8 @@ def main():
             a["lon"], a["lat"] = round(float(p.x), 6), round(float(p.y), 6)
     ewss.annotate(alert_list, sent_utc=config.STORM_START_UTC)  # adds a["camf_hex"], notes ewss_camf
 
+    timings["dispatch"] = time.perf_counter() - t_stage
+    t_stage = time.perf_counter()
     print("Export:")
     to_web(seg[seg.p_fail >= 0.02], "lines", ["seg_id", "vclass", "p_fail", "forest", "gust", "onset_h"])
     to_web(masts, "masts", ["mast_id", "operator", "source", "n_cells", "coverage_m", "battery_h",
@@ -203,7 +214,9 @@ def main():
     s1_images = None
     if ch is not None:
         to_web(s1_change.changed_points(ch).to_crs(config.METRIC_CRS).assign(c=1), "s1_change", ["c"])
+        t_png = time.perf_counter()
         s1_images = s1_change.render_pngs(config.WEB_DATA, config.BBOX)
+        timings["s1_png"] = time.perf_counter() - t_png
     (config.WEB_DATA / "alerts.json").write_text(json.dumps(alert_list, ensure_ascii=False, indent=1),
                                                  encoding="utf-8")
     # contract C08; always written ([] without nodes) so the page gets no 404 for the optional layer
@@ -250,7 +263,9 @@ def main():
     }
     (config.WEB_DATA / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1),
                                                encoding="utf-8")
-    print(f"Done in {time.time() - t0:.0f} s. Peak expected people without 112: "
+    timings["export"] = time.perf_counter() - t_stage
+    stage_str = ", ".join(f"{k} {v:.2f}s" for k, v in timings.items())
+    print(f"Done in {time.perf_counter() - t0:.1f} s ({stage_str}). Peak expected people without 112: "
           f"{max(meta['expected_people_without_112'])}")
     print(f"With the dispatch plan: peak {meta['peak_people_without_112']['plan']}, "
           f"{meta['people_hours_avoided_0_36']} people-hours without 112 avoided (0-36 h), "

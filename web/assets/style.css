@@ -201,6 +201,11 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); height:
   width: 100%; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--line);
   background: var(--bg); color: var(--text); font: inherit; font-size: 14px;
 }
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-select {
+  flex: 1; min-width: 110px; padding: 7px 10px; border-radius: var(--r-md); border: 1px solid var(--line);
+  background: var(--bg); color: var(--text); font: inherit; font-size: 12px;
+}
 
 .v-row {
   display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
@@ -320,6 +325,7 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); height:
   box-sizing: border-box;
 }
 .village-icon.hi .vdot { box-shadow: 0 0 0 1px rgba(43, 38, 34, .35), 0 0 0 5px rgba(184, 71, 47, .28); }
+.village-icon.match .vdot { box-shadow: 0 0 0 2px #2B746E, 0 0 0 7px rgba(43, 116, 110, .35); }
 .leaflet-marker-icon:hover { z-index: 1000 !important; }
 
 

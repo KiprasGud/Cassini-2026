@@ -33,6 +33,7 @@ def test_build_alerts_threshold_order_and_fields():
         assert {"hazard", "severity", "onset_utc", "probability", "instruction_lt",
                 "instruction_en", "sender", "format"} <= x.keys()
     v1 = a[1]
+    assert v1["area"]["radius_km"] == pytest.approx(config.DEFAULT_COVERAGE_M / 1000)
     assert v1["severity"] == "severe" and a[0]["severity"] == "moderate"
     assert v1["probability"] == 0.9
     assert pd.Timestamp(v1["onset_utc"]) == pd.Timestamp(config.STORM_START_UTC) + pd.Timedelta(hours=8)
