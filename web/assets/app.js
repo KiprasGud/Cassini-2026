@@ -6,10 +6,16 @@ import { map, buildLayers, addLegend, renderLegend } from './map.js';
 import { renderTimelineChart } from './chart.js';
 import { renderDispatch, renderCrewStat } from './dispatch.js';
 import { renderNodesLayer, renderSpaceChips, toggleLiveNodes } from './nodes.js';
+<<<<<<< HEAD
 import { startStory, stopStory, stopPlay, togglePlay } from './story.js';
 import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox } from './panels.js';
 import { readHash, writeHash } from './urlstate.js';
 import { wirePopupActions } from './popup.js';
+=======
+import { startStory, stopStory, togglePlay } from './story.js';
+import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox } from './panels.js';
+import { readHash, writeHash } from './urlstate.js';
+>>>>>>> 32b7411 (WP09: shareable view state in the URL hash (#63))
 
 function applyLang() {
   const { D } = state;
@@ -199,6 +205,18 @@ async function init() {
   renderPlanBox(m);
   wireControls();
   wirePopupActions();
+
+  // restore a shared view from the URL hash (#63)
+  const view = readHash();
+  if (view.lang) state.lang = view.lang;
+  const chk = document.getElementById('planToggle');
+  if (view.plan !== undefined && !chk.disabled) {
+    chk.checked = view.plan;
+    state.usePlan = view.plan;
+  }
+  if (view.tab) showTab(view.tab);
+  const village = view.village && D.villages.features.some((f) => f.properties.village_id === view.village) ? view.village : null;
+  if (village) state.selectedVillageId = village;
 
   // restore a shared view from the URL hash (#63)
   const view = readHash();
