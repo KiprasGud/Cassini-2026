@@ -67,22 +67,22 @@ const I18N = {
     searchPlaceholder: 'Filter villages (e.g. Merkine, Marcinkonys)…',
   },
   lt: {
-    title: '112 Ryšio Nutrūkimų Prognozė',
+    title: '112 ryšio nutrūkimų prognozė',
     peopleLbl: 'Gyventojai, galintys prarasti 112 ryšį',
-    villLbl: 'Gyvenvietės, greičiausiai be ryšio',
+    villLbl: 'Gyvenvietės, kurios tikriausiai liks be ryšio',
     mastsLbl: 'Ryšio bokštai be elektros',
     crewsLbl: 'Ekipažai, atvykstantys laiku',
     hintPeople: 'pasirinktu metu',
-    hintVill: 'daugiau nei 50 % tikimybė',
-    hintMasts: 'tikėtina, iš visų tirtų',
-    hintCrews: 'kol neišseko baterijos',
-    planOff: 'Be pagalbos',
+    hintVill: 'tikimybė didesnė nei 50 %',
+    hintMasts: 'tikėtinas skaičius iš visų tirtų',
+    hintCrews: 'kol dar veikia baterijos',
+    planOff: 'Be plano',
     planOn: 'Su remonto ekipažų planu',
     tagline: 'Ar po audros žmonės galės iškviesti pagalbą?',
     introEyebrow: 'Kas tai?',
     introTitle: 'Pažiūrėkite, kurios gyvenvietės po audros gali prarasti skubios pagalbos ryšį (112) ir kaip padeda remonto ekipažai.',
     introLead: 'Dingus elektrai, ryšio bokštai kelias valandas veikia iš baterijų. Prognozuojame, kurios gyvenvietės nutils pirmos ir kur siųsti generatorius.',
-    step1h: 'Paspauskite paleisti', step1d: 'Stebėkite audrą valanda po valandos.',
+    step1h: 'Paspauskite „Paleisti“', step1d: 'Stebėkite audrą valanda po valandos.',
     step2h: 'Skaitykite žemėlapį', step2d: 'Tamsesnė spalva = didesnė tikimybė likti be ryšio.',
     step3h: 'Palyginkite planus', step3d: 'Įjunkite ekipažų planą ir pamatykite skirtumą.',
     introHide: 'Slėpti', introShow: 'Kas tai?',
@@ -90,24 +90,24 @@ const I18N = {
     mapSub: 'Kiekvienas taškas – gyvenvietė. Spalva rodo tikimybę likti be 112 pasirinktu metu.',
     playBtn: '▶ Paleisti audrą', pauseBtn: '⏸ Pauzė',
     emptyHint: 'Paspauskite „Paleisti“, kad pamatytumėte audros eigą.',
-    chartTitle: 'Kiek žmonių praranda 112 laikui bėgant',
+    chartTitle: 'Kiek žmonių lieka be 112 ryšio laikui bėgant',
     tabVillages: 'Gyvenvietės', tabCrews: 'Ekipažai', tabData: 'Duomenys', navMap: 'Žemėlapis',
-    rankSub: 'Rikiuota pagal tai, kaip greitai prarasite 112. Paspauskite, kad priartintumėte.',
-    dispSub: 'Ekipažai veža generatorius į bokštus, kol neišseko baterijos.',
-    provSub: 'Kiekvienas sluoksnis pažymėtas: matuota ar įvertinta.',
+    rankSub: 'Surikiuota pagal tai, kaip greitai gyvenvietė gali likti be 112. Paspauskite, kad priartintumėte ir pamatytumėte įspėjimą.',
+    dispSub: 'Ekipažai atveža generatorius į bokštus, kol dar neišsikrovė baterijos.',
+    provSub: 'Kiekvienas sluoksnis pažymėtas, kad matytumėte, kas išmatuota, o kas įvertinta.',
     ewssQ: 'Kas yra EWSS?',
-    ewssA: 'Galileo skubių įspėjimų paslauga gali siųsti perspėjimus tiesiai į telefonus, net kai mobilieji tinklai neveikia. Čia transliacija imituojama.',
-    osnmaQ: 'Ką reiškia „patikrinta Galileo“?',
-    osnmaA: 'Galileo OSNMA leidžia įrodyti, kad palydovinis signalas tikras. Ekipažas, kurio vietos nepavyksta patikrinti, galimai apgaudinėjamas ir neįtraukiamas į planą.',
+    ewssA: 'Galileo palydovinė skubiųjų perspėjimų paslauga (EWSS) gali siųsti perspėjimus tiesiai į telefonus, net kai mobilieji tinklai neveikia. Čia transliacija imituojama.',
+    osnmaQ: 'Ką reiškia „patikrinta su Galileo“?',
+    osnmaA: 'Galileo OSNMA leidžia telefonui įrodyti, kad palydovinis padėties signalas tikras. Ekipažo, kurio vietos nepavyksta patikrinti, signalas gali būti suklastotas, todėl jis neįtraukiamas į planą.',
     verified: 'Vieta patikrinta su Galileo', unverified: 'Vietos patikrinti nepavyko',
-    cutOffAt: 'tikėtina be ryšio', people: 'gyv.', mastsNear: 'bokštų netoliese', careTag: 'reikia ypatingo dėmesio',
+    cutOffAt: 'tikimybė likti be ryšio', people: 'gyv.', mastsNear: 'bokštų netoliese', careTag: 'reikia ypatingo dėmesio',
     arrives: 'Atvyks', batteryEnds: 'baterija veiks iki', onTime: 'laiku', late: 'per vėlu',
     planToggle: 'Taikyti generatorių planą',
-    storyBtn: '▶ Istorijos režimas',
-    storyStop: '■ Stabdytojas',
-    liveBtn: 'Gyvi mazgai',
+    storyBtn: '▶ Pasakojimo režimas',
+    storyStop: '■ Sustabdyti pasakojimą',
+    liveBtn: 'Mazgai realiuoju laiku',
     reportBtn: 'Spausdinti ataskaitą',
-    chartNoPlan: 'Be pagalbos',
+    chartNoPlan: 'Be plano',
     chartPlan: 'Su planu',
     hRank: 'Pirmos ryšį prarandančios gyvenvietės',
     hDisp: 'Remonto ekipažai',
@@ -115,22 +115,22 @@ const I18N = {
     hProv: 'Ar galima pasitikėti duomenimis?',
     cVillage: 'Gyvenvietė',
     cPeople: 'Gyv.',
-    cSilentIn: 'Dings po',
+    cSilentIn: 'Be ryšio po',
     cCrew: 'Ekipažas',
     cMast: 'Bokštas',
     cArrive: 'Atvyksta',
-    cDeadline: 'Riba',
+    cDeadline: 'Baterija iki',
     alertPrompt: 'Paspauskite gyvenvietę, kad peržiūrėtumėte EWSS įspėjimą.',
     noAlert: 'Šiai gyvenvietei įspėjimas nereikalingas (P(24 val.) < 50 %).',
     noDispatch: 'Ekipažų maršrutų nėra',
-    footerBase: 'Žemėlapis © OpenStreetMap bendruomenė (ODbL). Naudojami modifikuoti Copernicus Sentinel (2026) ir Copernicus DEM duomenys; GHSL gyventojai © Europos Komisija, JRC. Orų stebėjimai: LHMT (meteo.lt, CC BY-SA 4.0). Galileo OSNMA tikrinimas su OSNMAlib (EUPL-1.2).',
-    footerOcid: 'Bokštų duomenys iš OpenCelliD (CC BY-SA).',
+    footerBase: 'Žemėlapio duomenys © OpenStreetMap bendraautoriai (ODbL). Naudojami modifikuoti Copernicus Sentinel (2026) ir Copernicus DEM duomenys; GHSL gyventojų duomenys © Europos Komisija, JRC. Orų stebėjimai: LHMT (meteo.lt, CC BY-SA 4.0). Galileo OSNMA patikra atliekama su OSNMAlib (EUPL-1.2).',
+    footerOcid: 'Bokštų vietos gautos iš OpenCelliD duomenų (CC BY-SA).',
     nodesTitle: 'Kaimų atsparumo mazgai',
     osnmaTitle: 'Galileo OSNMA trasa',
     osnmaDemo: ' (imituotas demonstracinis maršrutas)',
     legendTitle: 'Tikimybė prarasti 112',
     lgMast: 'Ryšio bokštas', lgDepot: 'Ugniagesių stotis', lgCrew: 'Ekipažas pakeliui į bokštą', lgBlocked: 'Užblokuotas kelias',
-    searchPlaceholder: 'Ieškoti gyvenvietės (pvz. Merkinė, Žiūrai)…',
+    searchPlaceholder: 'Ieškoti gyvenvietės (pvz., Merkinė, Žiūrai)…',
   },
 };
 
@@ -199,6 +199,14 @@ let liveTimer = null;
 let usePlan = false;
 let lang = 'en';
 let selectedVillageId = null;
+
+// Lithuanian noun form after a number: 1, 21, 31… -> one; 2–9, 22–29… -> few; 0, 10–20, 30… -> many.
+function ltPlural(n, one, few, many) {
+  const n10 = n % 10, n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return one;
+  if (n10 >= 2 && (n100 < 10 || n100 >= 20)) return few;
+  return many;
+}
 
 function tr(key) {
   return (I18N[lang] || I18N.en)[key] || I18N.en[key] || key;
@@ -410,7 +418,7 @@ function setT(nt) {
     `<button type="button" class="v-row" data-id="${p.village_id}">
       <span class="risk-bar" style="background:${ramp(p.p_silent_24h)}"></span>
       <span class="v-main"><b>${p.name}${p.vulnerability > 1 ? `<span class="care">${tr('careTag')}</span>` : ''}</b>
-        <span class="sub">${p.population.toLocaleString()} ${tr('people')} · ${p.n_masts_covering} ${tr('mastsNear')}</span></span>
+        <span class="sub">${p.population.toLocaleString()} ${tr('people')} · ${p.n_masts_covering} ${lang === 'lt' ? `${ltPlural(p.n_masts_covering, 'bokštas', 'bokštai', 'bokštų')} netoliese` : tr('mastsNear')}</span></span>
       <span class="v-when"><b style="color:${p.p_silent_24h >= 0.5 ? '#A8352A' : 'inherit'}">${p.median_silent_start_h === null || p.median_silent_start_h === undefined ? '–' : 'T+' + Math.round(p.median_silent_start_h) + ' h'}</b>
         <span class="sub">${(p.p_silent_24h * 100).toFixed(0)}% · ${tr('cutOffAt')}</span></span>
     </button>`
@@ -490,7 +498,7 @@ function showAlert(id) {
     + `<p style="margin:6px 0 4px">🇱🇹 ${a.instruction_lt}</p>`
     + `<p style="margin:0" class="sub">🇬🇧 ${a.instruction_en}</p>`
     + camfHtml
-    + `<p class="sub" style="margin:6px 0 0">Broadcast via Galileo EWSS · Sender: ${a.sender}</p>`;
+    + `<p class="sub" style="margin:6px 0 0">${lang === 'lt' ? 'Transliuojama per Galileo EWSS · Siuntėjas' : 'Broadcast via Galileo EWSS · Sender'}: ${a.sender}</p>`;
 }
 
 function stopPlay() {
@@ -529,10 +537,10 @@ function startStory() {
 
   const steps = lang === 'lt'
     ? [
-      { h: 0, plan: false, delay: 2200, label: '1/4 · Audros pradžia (T+0 val.)', text: `${D.meta.area}: ${D.meta.villages} gyvenvietės, ${D.meta.masts} ryšio bokštų stebima prieš audrą.` },
-      { h: Math.min(6, peakH), plan: false, delay: 2600, label: '2/4 · Baterijos senka (T+6 val.)', text: `Pirmieji miško bokštai praranda elektrą; be 112 lieka ~${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()} gyv.` },
-      { h: peakH, plan: false, delay: 3000, label: `3/4 · Pikas be plano (T+${peakH} val.)`, text: `Maksimalus efektas be dispečerinės: ~${peakNo.toLocaleString()} gyv. be 112 ryšio.` },
-      { h: peakH, plan: true, delay: 4500, label: '4/4 · Taikomas generatorių planas', text: `Su generatorių planu pikas krenta ${peakNo.toLocaleString()} → ${peakPlan.toLocaleString()} gyv. (apsaugota ${kept.toLocaleString()} gyv.).` },
+      { h: 0, plan: false, delay: 2200, label: '1/4 · Audros pradžia (T+0 val.)', text: `${D.meta.area}: prieš audrą stebima gyvenviečių – ${D.meta.villages}, ryšio bokštų – ${D.meta.masts}.` },
+      { h: Math.min(6, peakH), plan: false, delay: 2600, label: '2/4 · Senka pirmosios baterijos (T+6 val.)', text: `Miškingose vietose nutrūksta elektros linijos; be 112 lieka apie ${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()} gyv.` },
+      { h: peakH, plan: false, delay: 3000, label: `3/4 · Pikas be plano (T+${peakH} val.)`, text: `Daugiausia be plano: apie ${peakNo.toLocaleString()} gyv. be 112 ryšio.` },
+      { h: peakH, plan: true, delay: 4500, label: '4/4 · Taikomas generatorių planas', text: `Su generatorių planu pikas sumažėja: ${peakNo.toLocaleString()} → ${peakPlan.toLocaleString()} gyv. (ryšį išlaiko ${kept.toLocaleString()} gyv.).` },
     ]
     : [
       { h: 0, plan: false, delay: 2200, label: '1/4 · Storm onset (T+0 h)', text: `${D.meta.area}: monitoring ${D.meta.villages} settlements and ${D.meta.masts} mobile masts before landfall.` },
@@ -772,8 +780,8 @@ function toggleLiveNodes() {
     pb.style.display = 'block';
     pb.innerHTML =
       `<div class="l">${lang === 'lt' ? 'Plano poveikis (modelis, 0–36 val.)' : 'What the plan changes (model, 0–36 h)'} <span class="badge INFERRED">Inferred</span></div>`
-      + `<div>${lang === 'lt' ? 'Didžiausias skaičius be 112' : 'Peak without 112'}: <b>${m.peak_people_without_112.no_plan.toLocaleString()}</b> → <b>${m.peak_people_without_112.plan.toLocaleString()}</b></div>`
-      + `<div><b>${(m.people_kept_connected ?? 0).toLocaleString()}</b> ${lang === 'lt' ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lang === 'lt' ? 'žmogaus valandų sutaupyta' : 'person-hours saved'}</div>`;
+      + `<div>${lang === 'lt' ? 'Daugiausia žmonių be 112' : 'Peak without 112'}: <b>${m.peak_people_without_112.no_plan.toLocaleString()}</b> → <b>${m.peak_people_without_112.plan.toLocaleString()}</b></div>`
+      + `<div><b>${(m.people_kept_connected ?? 0).toLocaleString()}</b> ${lang === 'lt' ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lang === 'lt' ? 'išvengta žmogaus valandų be ryšio' : 'person-hours saved'}</div>`;
   } else {
     document.getElementById('planToggle').disabled = true;
   }
