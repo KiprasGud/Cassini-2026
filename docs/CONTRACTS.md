@@ -1,0 +1,122 @@
+# Contracts between work packages
+
+Every work package (WP) builds against these interfaces, not against each other's code. If you need a
+contract changed, say so in your hand-off note; **only WP00 edits this file**. Contract version: **v1
+(2026-11-28)**.
+
+## 0. Shared conventions
+| Item | Rule |
+|---|---|
+| Internal CRS | `config.METRIC_CRS` = `EPSG:3346` (LKS94, metres). All GeoDataFrames passed between modules use it. |
+| Export CRS | `EPSG:4326`, only in `web/data/` (written by WP00). |
+| Study area | `config.BBOX` (lon/lat box) and `data/raw/osm/area.gpkg` (municipality polygon). |
+| Time axis | Hours after `config.STORM_START_UTC` (T+0). Simulation grid `T = 0..HORIZON_H step STEP_H`; web series are hourly 0..36 (37 values). |
+| Randomness | Use `blackout.sources.rng(offset)` with a WP-specific offset (WPxx → offset `xx*100`). |
+| Provenance | `blackout.sources.note(layer, status, source, detail)`; status ∈ REAL, PARTIAL, INFERRED, SIMULATED. |
+| Missing inputs | Return `None` (or the documented fallback) — never raise because optional data is absent. |
+| Outputs on disk | `data/processed/<wp-name>_*.{json,geojson,gpkg,tif}`; never write to `web/data/` (WP00 does). |
+
+## 1. Core objects (owned by WP00, read by everyone)
+**Line segments** `seg` — `blackout.sources.power_segments()`
+`GeoDataFrame[seg_id:int, vclass:str ∈ {LV/MV, MV, MV?, HV, EHV, proxy}, geometry:LineString]`, ~1 km each.
+
+**Masts** — `blackout.sources.masts()` (until WP03 lands)
+`GeoDataFrame[mast_id:str "M###", operator:str, coverage_m:float, n_cells:int, battery_h:float, geometry:Point]`
+
+**Villages** — `blackout.sources.villages()`
+`GeoDataFrame[village_id:str "V###", name:str, place:str, population:int, geometry:Point]` (inside municipality)
+
+**Simulation output** — `blackout.model.simulate(...) -> (T, down, masts)` where
+`down: bool ndarray (n_masts, N_SIMULATIONS, len(T))` = mast off air.
+
+## 2. Contracts per work package
+
+### C01 — Galileo OSNMA (WP01)
+Files written by `python osnma/run_osnma.py ...`:
+- `data/processed/osnma_status.json`
+  `{input:str, subframes:int, authenticated:bool, max_authenticated_satellites:int, ttfaf_s:int|null,
+    osnmalib_final_state:str, status_log:str}` ← already read by `blackout/dispatch.py`; keep these keys.
+- `data/processed/osnma_track.geojson` (new, optional) — Points EPSG:4326 with properties
+  `{t_utc:str ISO8601, osnma:str ∈ AUTHENTICATED|UNAUTHENTICATED|FAILED, n_auth_sats:int, source:str}`.
+
+### C02 — Environment: storm forcing + land cover (WP02)
+Module `blackout/environment.py`:
+```python
+def storm_forcing(seg) -> dict | None
+    # {"gust_ms": ndarray(len(seg)), "onset_h": ndarray(len(seg)) hours after T+0,
+    #  "soil_z": ndarray(len(seg)) in -1..1, "source": str}
+def forest_fraction(seg) -> ndarray | None   # 0..1 share of the 30 m corridor that is forest
+def forest_raster() -> tuple[ndarray(bool), Affine, CRS] | None   # forest mask for WP05 (optional)
+def storm_onset_utc() -> str | None          # best estimate of real onset, ISO8601, with source in note()
+```
+
+### C03 — Masts and coverage (WP03)
+Module `blackout/masts.py`:
+```python
+def load_masts() -> GeoDataFrame | None
+    # columns: mast_id "M###", operator str (Telia|Bitė|Tele2|unknown), coverage_m float,
+    #          n_cells int, source str (opencellid|osm|merged), geometry Point EPSG:3346
+    # MUST NOT set battery_h (WP00 does).
+def coverage_matrix(villages, masts) -> ndarray(bool) (n_villages, n_masts) | None
+    # True if the mast serves the village (may use DEM line-of-sight); None -> WP00 uses radius rule.
+```
+
+### C04 — Grid topology (WP04)
+Module `blackout/grid.py`:
+```python
+def feeders(masts, seg) -> list[list[int]]
+    # for each mast row: positional indices into seg of every segment whose failure de-energises the mast
+    # (path from its substation). Empty list = unknown (WP00 falls back to k-nearest).
+def substations() -> GeoDataFrame | None    # Point, columns sub_id, voltage
+```
+
+### C05 — Sentinel-1 change (WP05)
+Module `blackout/s1_change.py` — keep these signatures stable:
+```python
+change_raster() -> (changed:bool ndarray, transform, crs, forest:bool ndarray) | None
+fraction_changed(gdf, ch, grid=None) -> ndarray
+road_fractions(gdf, ch) -> (adjacent_change:ndarray, near_forest:ndarray)
+changed_points(ch, step_px=1, limit=4000) -> GeoDataFrame
+render_pngs(out_dir, bbox) -> {"pre","post","dates","bounds"} | None
+```
+New optional: `validation_report() -> dict` written to `data/processed/s1_validation.json`.
+
+### C06 — Calibration and validation (WP06)
+Writes `data/processed/calibration.json`:
+```json
+{"version": 1, "params": {"RISK_INTERCEPT": -5.5, "B_FOREST": 3.0, "B_GUST": 0.20,
+  "B_SOIL": 0.6, "B_ELEV": 0.25, "RESTORE_MEDIAN_H": 20.0, "FUEL_H": 36},
+ "metrics": {"...": 0}, "evidence": [{"claim": "...", "url": "..."}]}
+```
+Only keys present are applied by WP00. Validation data lives in `validation/` (CSV with sources).
+
+### C07 — EWSS / CAMF (WP07)
+Module `blackout/ewss.py`:
+```python
+def encode_camf(alert: dict) -> str      # hex string of the CAMF message bits
+def decode_camf(hex_str: str) -> dict    # inverse; round-trip must preserve the encodable fields
+FIELDS: list[dict]                       # name, bit length, meaning, spec reference
+```
+`alert` = one item of `web/data/alerts.json`:
+`{status, format, sender, hazard, severity, onset_utc, area:{village, village_id, radius_km}, probability,
+instruction_lt, instruction_en}` (+ optional `lon`, `lat` added by WP00).
+
+### C08 — Village resilience node (WP08)
+- Node → server: `POST /node` JSON `{node_id, lon, lat, mains:bool, battery_pct:0..100, ts_utc, osnma?:str}`
+- Server writes `data/processed/nodes.json` = list of the latest message per node.
+- Optional CLI `python -m node.sim --nodes 5` emits fake messages labelled `"simulated": true`.
+
+### C09 — Web map (WP09)
+Reads only `web/data/*`. Must tolerate any optional key being absent. Current files and keys:
+| File | Key fields |
+|---|---|
+| `meta.json` | area, bbox, storm, storm_start_utc, simulations, hours, expected_people_without_112[37], expected_people_without_112_plan[37]?, peak_people_without_112{no_plan,plan}?, people_hours_avoided_0_36?, people_kept_connected?, villages, masts, crews[], s1_images{pre,post,dates,bounds}?, provenance{layer:{status,source,detail}} |
+| `villages.geojson` | village_id, name, place, population, n_masts_covering, baseline_no_coverage, p_silent_12h, p_silent_24h, median_silent_start_h, expected_silent_h, vulnerability, priority, p_series (JSON text, 37), p_series_plan?, p_silent_24h_plan? |
+| `masts.geojson` | mast_id, operator, coverage_m, battery_h, p_grid_loss, p_silent_any, deadline_h, feeder_mapped, p_down_series (JSON text), p_down_series_plan? |
+| `lines.geojson` | seg_id, vclass, p_fail, forest, gust, onset_h |
+| `routes.geojson` | crew, depot, seq, mast_id, operator, depart_h, arrive_h, deadline_h, on_time, people_value, osnma |
+| `depots.geojson`, `blocked_roads.geojson`, `s1_change.geojson`, `alerts.json`, `s1_pre.png`, `s1_post.png` | see files |
+| future (WP00 adds when ready) | `osnma_track.geojson` (C01), `nodes.json` (C08), `alerts.json[*].camf_hex` (C07) |
+
+### C10 — Business documents (WP10)
+Markdown only, in `docs/` files it owns and `pitch/`. Numbers must cite a URL or `web/data/meta.json`.

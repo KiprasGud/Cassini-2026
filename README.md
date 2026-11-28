@@ -15,61 +15,87 @@ The 112 Blackout Forecaster:
 2. **Counts down mast batteries** and computes, for every village, the probability and time at which *all*
    masts covering it are off air (Monte Carlo, 300 runs).
 3. **Dispatches generator / comms-kit crews** on roads that are still open (Sentinel-1 change detection),
-   with **Galileo OSNMA**-authenticated crew positions (GNSS spoofing is common near Kaliningrad/Belarus).
+   with **Galileo OSNMA**-authenticated crew positions (GNSS spoofing is common near Kaliningrad/Belarus),
+   and shows how many people the plan keeps connected to 112.
 4. **Warns the villages** that will go silent through a **Galileo EWSS** satellite message — the one channel
    that does not depend on the masts that just died (simulated: EWSS is not operational yet).
+
+## 👉 Working on this repo? Start here
+This project is built by ~10 parallel work packages that do not coordinate directly.
+1. Read **[AGENTS.md](AGENTS.md)** — the rules (file ownership, branches, hand-off notes).
+2. Find your work package in **[docs/PLAN.md](docs/PLAN.md)** (timeline, ownership table, milestones).
+3. Read **[docs/CONTRACTS.md](docs/CONTRACTS.md)** and **only your brief** in [docs/workpackages/](docs/workpackages/).
+4. Leave a hand-off note in [docs/handoff/](docs/handoff/) with your PR. Status: [docs/TEAM_TODO.md](docs/TEAM_TODO.md).
+
+| WP | Work package | WP | Work package |
+|---|---|---|---|
+| [WP00](docs/workpackages/WP00-integrator.md) | Integrator & QA | [WP06](docs/workpackages/WP06-calibration.md) | Calibration & validation |
+| [WP01](docs/workpackages/WP01-galileo-osnma.md) | Galileo OSNMA | [WP07](docs/workpackages/WP07-ewss.md) | Galileo EWSS / CAMF |
+| [WP02](docs/workpackages/WP02-environment.md) | ERA5 + Copernicus forest | [WP08](docs/workpackages/WP08-node.md) | Village node (Teltonika) |
+| [WP03](docs/workpackages/WP03-masts.md) | Masts, operators, coverage | [WP09](docs/workpackages/WP09-frontend.md) | Web map & report |
+| [WP04](docs/workpackages/WP04-grid.md) | Grid topology | [WP10](docs/workpackages/WP10-business.md) | Business, pitch, submission |
+| [WP05](docs/workpackages/WP05-sentinel1.md) | Sentinel-1 change | | |
+
+**Deadlines:** feature freeze Sun 29 Nov 11:00 · Taikai submission Sun 29 Nov 14:30 · EU Demo Day Wed 2 Dec.
 
 ## EU Space data used
 
 | Programme | Data / service | Role | Status in demo |
 |---|---|---|---|
-| Copernicus | Sentinel-1 IW GRD (pre/post storm) | confirm damage, find blocked roads | real (when downloaded) |
-| Copernicus | CLMS Tree Cover Density / Forest Type | forest exposure of power lines | real (when downloaded) |
-| Copernicus | Copernicus DEM GLO-30 | terrain exposure | real |
-| Copernicus | ERA5 gusts, ERA5-Land soil moisture | storm forcing, uprooting risk | real (when downloaded) |
-| Copernicus | GHSL population grid | people per village | real (when downloaded) |
-| Galileo | OSNMA (Open Service Navigation Message Authentication) | trust flag on crew positions | real on recorded data |
-| Galileo | EWSS (Emergency Warning Satellite Service) | last-mile warning | **simulated** |
+| Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (orbit 153) | windthrow, blocked roads | **real** (forest-masked, ~70 m) |
+| Copernicus | Copernicus DEM GLO-30 | terrain exposure | **real** |
+| Copernicus | GHSL population grid 2025 | people per village | **real** |
+| Copernicus | ERA5 gusts, ERA5-Land soil moisture | storm forcing, uprooting risk | simulated until WP02 lands |
+| Copernicus | CLMS Tree Cover Density | forest exposure of power lines | OSM forest (partial) until WP02 lands |
+| Galileo | OSNMA (Open Service Navigation Message Authentication) | trust flag on crew positions | simulated until a recorded log is processed (WP01) |
+| Galileo | EWSS (Emergency Warning Satellite Service) | last-mile warning | **simulated** (service not operational) |
 
 Every layer falls back to a labelled placeholder if its data is missing; the map shows a
-**REAL / PARTIAL / INFERRED / SIMULATED** badge for each one.
+**REAL / PARTIAL / INFERRED / SIMULATED** badge for each one (`web/data/meta.json → provenance`).
 
 ## Quick start
 
 ```powershell
+# Windows: if the repo sits in a deep folder, create the venv at a short path (MAX_PATH breaks numpy otherwise)
+#   uv venv C:\venvs\cassini ; uv pip install --python C:\venvs\cassini\Scripts\python.exe -r requirements.txt
 pip install -r requirements.txt
-python download/get_osm.py        # OSM power lines, masts, roads, villages (no account)
-python download/get_dem.py        # Copernicus DEM (no account)
-python run_pipeline.py            # model + dispatch -> web/data/
-python -m http.server 8000 --directory web
+python -m http.server 8000 --directory web      # the committed web/data already shows the demo
 # open http://localhost:8000
 ```
 
-Then add the account-based data (see [docs/DATA.md](docs/DATA.md)) and re-run `python run_pipeline.py`.
+To recompute from data:
+```powershell
+python download/get_osm.py        # OSM power lines, masts, roads, villages, forest (no account; 5–20 min)
+python run_pipeline.py            # model + dispatch -> web/data/
+```
+Account-based data (ERA5, OpenCelliD, CLMS, Sentinel Hub API): see [docs/DATA.md](docs/DATA.md).
 
 ## Repository layout
 
 ```
-config.py            study area, storm dates, model parameters
-download/            one script per data source
-blackout/            sources (loading + provenance), model, s1_change, dispatch, alerts
-osnma/run_osnma.py   Galileo OSNMA authentication via OSNMAlib
-run_pipeline.py      runs everything, writes web/data/*.geojson + meta.json
-web/index.html       dispatcher map with time slider (Leaflet)
-docs/                DATA.md (how to get data), MODEL.md (method + assumptions), TEAM_TODO.md
+AGENTS.md / CLAUDE.md  rules for agents and teammates
+config.py              study area, storm dates, model parameters            (WP00)
+run_pipeline.py        runs everything, writes web/data/*                    (WP00)
+blackout/              sources, model, dispatch, alerts (WP00) · s1_change (WP05) ·
+                       environment (WP02) · masts (WP03) · grid (WP04) · calibrate (WP06) · ewss (WP07)
+download/              one script per data source
+osnma/                 Galileo OSNMA via OSNMAlib                            (WP01)
+node/                  village resilience node server + simulator            (WP08)
+validation/            evidence for calibration                              (WP06)
+web/                   dispatcher map (index.html, WP09) + generated data (web/data, WP00)
+docs/                  PLAN, CONTRACTS, workpackages/, handoff/, MODEL, DATA, SUBMISSION, PITCH
 ```
 
 ## Honest limits
-
-- Mast locations: OpenCelliD crowdsourced cells clustered into approximate sites (or synthetic). Exact sites,
-  battery capacity and feeder topology belong to operators/ESO — **the pilot ask is RRT-mandated data sharing.**
+- Mast locations come from OSM (operator unknown) until OpenCelliD is merged (WP03). Exact sites, battery
+  capacity and feeder topology belong to operators/ESO — **the pilot ask is RRT-facilitated data sharing.**
 - Battery autonomy is drawn from the published 2–12 h range.
-- The failure model is a calibrated-by-judgement logistic score, to be backtested against ESO outage records.
-- EWSS messages are simulated (CAMF-like JSON, not bit-encoded).
+- Line-risk slopes are judgement; the intercept is calibrated to the national Aug 2026 outage share (WP06 extends this).
+- The plan effect (people kept connected) is a model output with optimistic assumptions; WP06 audits it.
+- EWSS messages are simulated (CAMF-like JSON, not bit-encoded until WP07 lands).
 
 ## Data already in the repo
-
-To let everyone run the demo immediately, small area-cropped inputs are committed:
+Small area-cropped inputs are committed so everyone can run the demo immediately:
 
 | File | What |
 |---|---|
@@ -78,7 +104,7 @@ To let everyone run the demo immediately, small area-cropped inputs are committe
 | `data/raw/dem/copernicus_dem_area.tif` | Copernicus DEM GLO-30 merged and cropped to the box |
 | `data/raw/ghsl/ghsl_pop_2025_area.tif` | GHSL population 2025, 3 arc-second, cropped |
 
-OSM layers are not committed — run `python download/get_osm.py` (5–20 min; the public Overpass server is slow).
+OSM layers are not committed — run `python download/get_osm.py`.
 
 Data: © OpenStreetMap contributors (ODbL). Contains modified Copernicus Sentinel data 2026 and Copernicus Service
 information 2026. GHSL: European Commission, Joint Research Centre. If OpenCelliD data is used, the map must
