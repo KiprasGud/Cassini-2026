@@ -1,0 +1,74 @@
+/* Playwright smoke test for web/index.html at 1280px and 390px viewports. */
+import { chromium } from 'playwright';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const WEB_DIR = path.resolve('web');
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.geojson': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+};
+
+const server = http.createServer((req, res) => {
+  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  let filePath = path.join(WEB_DIR, urlPath === '/' ? 'index.html' : urlPath);
+  if (!filePath.startsWith(WEB_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    res.writeHead(404);
+    res.end('Not found');
+    return;
+  }
+  const ext = path.extname(filePath);
+  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+  fs.createReadStream(filePath).pipe(res);
+});
+
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+const baseUrl = `http://127.0.0.1:${port}/`;
+
+const browser = await chromium.launch();
+const errors = [];
+
+try {
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await context.newPage();
+    page.on('pageerror', (err) => errors.push(`[${width}] pageerror: ${err.message}`));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(`[${width}] console.error: ${msg.text()}`);
+    });
+
+    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#rank .v-row', { timeout: 10000 });
+
+    if (width === 1280) {
+      await page.click('#play');
+      await page.waitForTimeout(500);
+      await page.click('#play');
+      await page.click('#planOn');
+      await page.click('#langBtn');
+      await page.click('#tabs [data-tab="crews"]');
+      await page.click('#tabs [data-tab="data"]');
+      await page.click('#tabs [data-tab="villages"]');
+      await page.click('#langBtn');
+    }
+
+    await page.screenshot({ path: `tests/smoke_${width}.png`, fullPage: false });
+    await context.close();
+  }
+} finally {
+  await browser.close();
+  server.close();
+}
+
+if (errors.length) {
+  console.error(errors.join('\n'));
+  process.exit(1);
+}
+console.log('UI smoke test passed (1280px & 390px, 0 console/page errors).');

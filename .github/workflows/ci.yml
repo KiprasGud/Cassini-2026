@@ -17,6 +17,16 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
 
+  ui-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install --no-save playwright && npx playwright install chromium
+      - run: node tests/ui_smoke.mjs
+
   ownership:
     # A PR from branch wp/<xx>-<slug> may only touch files WPxx owns (docs/PLAN.md section 2),
     # plus its own docs/handoff/WPxx.md. Anything not listed for another WP belongs to WP00.
