@@ -269,7 +269,7 @@
   "s1_change": {
    "status": "REAL",
    "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 27 Aug 2026)",
-   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.12% of forest pixels, 0.013% of all pixels (unmasked |change| > 3.0 dB: 1.3%; ~68 m pixels)"
+   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.83% of forest pixels, 0.469% of all pixels (unmasked |change| > 3.0 dB: 2.5%; ~20 m pixels; must be stable 15->21 Aug (202262 unstable forest pixels excluded))"
   },
   "masts": {
    "status": "PARTIAL",
@@ -304,7 +304,7 @@
   "road_blockage": {
    "status": "INFERRED",
    "source": "Sentinel-1 change along forest roads",
-   "detail": "forest-masked S1 VV drop > 3 dB next to non-residential roads in the study area: 0 roads (of 45 before the area/street filter) blocked (~70 m pixels; not field-validated; post-event image of 27 Aug used as if known at dispatch time)"
+   "detail": "forest-masked S1 VV drop > 3 dB next to non-residential roads in the study area: 0 roads (of 12 before the area/street filter) blocked (~20 m pixels; not field-validated; post-event image of 27 Aug used as if known at dispatch time)"
   },
   "depots": {
    "status": "REAL",
@@ -337,5 +337,5 @@
    "detail": "23 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T09:28:45.989027+00:00"
+ "generated_utc": "2026-11-28T09:47:25.367117+00:00"
 }
