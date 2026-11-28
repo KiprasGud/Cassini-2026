@@ -59,6 +59,7 @@ def variants(quick: bool = False) -> list[Variant]:
         Variant("1 generator per crew", jobs_per_crew=1),
         Variant("2 crews per depot", crews_per_depot=2),
         Variant("mobilise 2 h", mobilise_h=2.0),
+        Variant("mobilise 4 h (after the gust front)", mobilise_h=4.0),
         Variant("travel x1.5", travel_mult=1.5),
         Variant("generator failure 20 %", gen_fail=0.2),
         Variant("generator failure 50 %", gen_fail=0.5),
@@ -67,12 +68,17 @@ def variants(quick: bool = False) -> list[Variant]:
         Variant("realistic: 3 gens/crew, fuel 12 h, mob 2 h, travel x1.5, fail 20 %",
                 fuel_h=REALISTIC_FUEL_H, mobilise_h=REALISTIC_MOBILISE_H,
                 travel_mult=REALISTIC_TRAVEL_MULT, gen_fail=REALISTIC_GEN_FAIL),
+        Variant("realistic + refuel round: 3 gens/crew, mob 2 h, travel x1.5, fail 20 %",
+                mobilise_h=REALISTIC_MOBILISE_H, travel_mult=REALISTIC_TRAVEL_MULT,
+                gen_fail=REALISTIC_GEN_FAIL,
+                note="same crew circles its 3 masts to refuel (circuit < 5 h << 12 h tank)"),
         Variant("conservative: 1 gen/crew, fuel 12 h, mob 2 h, travel x1.5, fail 20 %",
                 jobs_per_crew=1, fuel_h=12, mobilise_h=2.0, travel_mult=1.5, gen_fail=0.2),
         Variant("conservative: 1 gen/crew, fuel 8 h, mob 2 h, travel x1.5, fail 50 %",
                 jobs_per_crew=1, fuel_h=8, mobilise_h=2.0, travel_mult=1.5, gen_fail=0.5),
     ]
-    return [v[0], v[2], v[4], v[11], v[12]] if quick else v
+    keep = ('baseline', 'fuel 12', '1 generator', 'realistic')
+    return [x for x in v if x.name.startswith(keep)] if quick else v
 
 
 # --- plan application --------------------------------------------------------------------------
@@ -249,9 +255,15 @@ def verify_baseline(state: dict) -> dict:
     n_runs = (np.diff(down.astype(np.int8), axis=2) == 1).sum(2) + down[:, :, 0]
     return {"apply_plan_identical_to_mine": bool((ref == mine).all()),
             "hour_index_exact": bool(np.allclose(T[idx], hours)),
-            "series_matches_bruteforce": bool(np.allclose(series, brute)),
+            # p_series is rounded to 0.01 in model.village_silence -> small differences expected
+            "series_vs_bruteforce_max_abs_people": round(float(np.abs(series - brute).max()), 1),
+            "peak_unrounded": round(float(brute.max()), 1),
             "max_intervals_per_mast_sim": int(n_runs.max()),
             "served_masts": int(len(routes)),
+            "masts_total": int(len(s["masts"])),
+            "masts_ever_off_air": int((down.any(2).any(1)).sum()),
+            "villages_peak_contributing": int(((np.array(s["vill"]["p_series"].tolist())
+                                                .max(1)) > 0).sum()),
             "uncovered_people": int(pop[s["covers"].sum(1) == 0].sum()),
             "people_total": int(pop.sum())}
 
@@ -280,17 +292,23 @@ def intercept_sweep(state: dict, intercepts=INTERCEPT_RANGE) -> list[dict]:
 def calibration_json(rows: list[dict], checks: dict, sweep: list[dict]) -> dict:
     by = {r["variant"]: r for r in rows}
     base = rows[0]
-    real = next((r for r in rows if r["variant"].startswith("realistic: 3 gens/crew, fuel 12")), base)
+    real = next((r for r in rows if r["variant"].startswith("realistic + refuel")), base)
+    norefuel = next((r for r in rows if r["variant"].startswith("realistic: 3 gens/crew, fuel 12")), base)
     plan_vals = [r["peak_plan"] for r in rows]
     return {
         "version": 1,
         # FUEL_H: proposed default for the plan-effect run (was an implicit 36 h / infinite).
-        "params": {"RISK_INTERCEPT": config.RISK_INTERCEPT, "FUEL_H": REALISTIC_FUEL_H},
+        # Plan-effect defaults proposed by WP06 (see docs/VALIDATION.md). FUEL_H applies only if the
+        # crew does NOT do a refuel round; REFUEL true means the crew circles its masts (fuel not binding).
+        "params": {"RISK_INTERCEPT": config.RISK_INTERCEPT, "FUEL_H": REALISTIC_FUEL_H, "REFUEL": True,
+                   "MOBILISE_H": REALISTIC_MOBILISE_H, "TRAVEL_MULT": REALISTIC_TRAVEL_MULT,
+                   "GEN_FAIL": REALISTIC_GEN_FAIL},
         "metrics": {
             "peak_people_no_plan": round(base["peak_no_plan"]),
             "peak_people_plan_as_shipped": round(base["peak_plan"]),
             "peak_people_plan_realistic": round(real["peak_plan"]),
             "peak_people_plan_range": [round(min(plan_vals)), round(max(plan_vals))],
+            "peak_people_plan_realistic_no_refuel": round(norefuel["peak_plan"]),
             "people_hours_avoided_realistic": round(real["people_hours_avoided_0_36"]),
             "people_kept_connected_realistic": round(real["people_kept_connected"]),
             "peak_mast_share": {str(x["intercept"]): x["peak_mast_share"] for x in sweep},
