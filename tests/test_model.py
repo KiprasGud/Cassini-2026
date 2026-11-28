@@ -63,10 +63,74 @@ def test_line_risk_hv_factor_and_unknown_class():
     assert _risk(1, "weird")[0] == pytest.approx(0.8 * base)  # fillna(0.8)
 
 
-def test_line_risk_length_factor_clipped():
+def test_line_risk_length_factor_linear():
     base = _risk(1)[0]
-    assert _risk(1, length=100.0)[0] == pytest.approx(0.2 * base)  # clipped at 0.2
+    assert _risk(1, length=100.0)[0] == pytest.approx(0.1 * base)
     assert _risk(1, length=500.0)[0] == pytest.approx(0.5 * base)
+    assert _risk(1, length=1500.0)[0] == pytest.approx(1.5 * base)
+
+
+def test_underground_cable_is_low_risk():
+    assert _risk(1, "UG", forest=1.0, gust=35.0)[0] < 0.05
+    assert _risk(1, "UG")[0] == pytest.approx(0.02 * _risk(1)[0])
+
+
+def test_voltage_class_rules():
+    from blackout.sources import _voltage_class
+    assert _voltage_class({"power": "cable", "voltage": "10000"}) == "UG"
+    assert _voltage_class({"power": "line", "location": "underground"}) == "UG"
+    assert _voltage_class({"power": "line", "voltage": "400"}) == "LV/MV"
+    assert _voltage_class({"power": "line", "voltage": "10000"}) == "MV"
+    assert _voltage_class({"power": "line", "voltage": "110000"}) == "HV"
+    assert _voltage_class({"power": "line", "voltage": "330000;110000"}) == "EHV"
+    assert _voltage_class({"power": "line"}) == "MV?"
+
+
+def test_untagged_line_takes_parallel_class():
+    from blackout.sources import _infer_untagged
+    g = gpd.GeoDataFrame({"vclass": ["HV", "MV?", "MV?"]},
+                         geometry=[LineString([(0, 0), (1000, 0)]), LineString([(0, 20), (1000, 20)]),
+                                   LineString([(0, 5000), (1000, 5000)])], crs=CRS)
+    out = _infer_untagged(g)
+    assert list(out["vclass"]) == ["HV", "HV", "MV"]
+    assert list(out["class_inferred"]) == [False, True, True]
+
+
+def test_risk_terms_sum_to_logit():
+    t = model.risk_terms(np.array([0.5]), np.array([25.0]), np.array([1.0]), np.array([-1.0]))
+    z = config.RISK_INTERCEPT + sum(v[0] for v in t.values())
+    assert _risk(1, forest=0.5, gust=25.0, soil=1.0, elev=-1.0)[0] == pytest.approx(1 / (1 + np.exp(-z)))
+
+
+def test_risk_band_brackets_p():
+    p = np.array([0.01, 0.1, 0.5])
+    lo, hi = model.risk_band(p, 0.3, 0.2)
+    assert (lo < p).all() and (hi > p).all()
+    lo0, hi0 = model.risk_band(p, 0.0, 0.0)
+    np.testing.assert_allclose(lo0, p) and np.testing.assert_allclose(hi0, p)
+
+
+def test_spatial_storm_field_keeps_marginals():
+    from blackout.model import _segment_failures
+    p = np.full(40, 0.1)
+    cells = np.repeat(np.arange(4), 10)
+    f = _segment_failures(p, 20000, np.random.default_rng(1), 0.2, cells, 0.3)
+    assert abs(f.mean() - 0.1) < 0.01
+    same = np.corrcoef(f[0], f[1])[0, 1]
+    other = np.corrcoef(f[0], f[15])[0, 1]
+    assert same > other > 0
+    with pytest.raises(ValueError):
+        _segment_failures(p, 10, np.random.default_rng(1), 0.6, cells, 0.5)
+
+
+def test_coverage_radius_query_matches_dense_rule():
+    vill = _villages([(0, 0), (4000, 0), (9000, 0), (20000, 0)])
+    masts = _masts([(0, 0), (8000, 0)], coverage=5000.0)
+    T = _T()
+    _, covers = model.village_silence(vill, masts, np.zeros((2, 2, len(T)), bool), T)
+    d = np.hypot(vill.geometry.x.values[:, None] - masts.geometry.x.values[None],
+                 vill.geometry.y.values[:, None] - masts.geometry.y.values[None])
+    np.testing.assert_array_equal(covers, d <= 5000.0)
 
 
 def test_line_risk_s1_override():

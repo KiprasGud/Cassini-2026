@@ -53,97 +53,128 @@
   0,
   0,
   0,
-  0,
-  13,
-  36,
-  70,
-  125,
-  193,
-  297,
-  410,
-  532,
-  686,
-  891,
-  1054,
-  1089,
-  1008,
-  968,
-  923,
-  889,
-  846,
-  801,
-  775,
-  723,
-  666,
+  3,
+  24,
+  67,
+  148,
+  278,
+  392,
+  525,
+  674,
+  859,
+  1048,
+  1206,
+  1322,
+  1335,
+  1290,
+  1241,
+  1175,
+  1140,
+  1070,
+  1029,
+  985,
+  947,
+  909,
+  872,
+  830,
+  800,
+  773,
+  726,
+  692,
+  656,
   631,
-  587,
-  561,
-  518,
-  499,
-  462,
-  424,
-  401,
-  385,
-  352,
-  347
+  588,
+  563,
+  542
  ],
  "expected_people_without_112_plan": [
   0,
   0,
   0,
   0,
-  0,
+  1,
   5,
-  15,
-  23,
-  34,
+  13,
+  26,
   47,
-  57,
-  63,
-  75,
+  70,
   84,
-  88,
-  88,
-  86,
-  82,
-  77,
-  75,
+  99,
+  117,
+  130,
+  143,
+  144,
+  147,
+  144,
+  134,
+  124,
+  118,
+  112,
+  110,
+  106,
+  100,
+  93,
+  90,
+  89,
+  87,
+  85,
+  79,
+  76,
   70,
   68,
-  63,
-  60,
-  58,
-  55,
-  52,
-  47,
-  45,
-  39,
-  37,
-  34,
-  31,
-  25,
-  25,
-  24,
-  24
+  67,
+  66,
+  64
  ],
  "peak_people_without_112": {
-  "no_plan": 1089,
-  "plan": 88
+  "no_plan": 1335,
+  "plan": 147
  },
- "people_hours_avoided_0_36": 16505,
- "people_kept_connected": 1158,
+ "people_hours_avoided_0_36": 22431,
+ "people_kept_connected": 1358,
+ "headline_intervals": {
+  "kind": "conditional_monte_carlo_percentiles",
+  "note": "Conditional on fixed model parameters; per-run peaks are not the peak of the mean series.",
+  "peak_no_plan": {
+   "p10": 170.4,
+   "p50": 1362.0,
+   "p90": 2633.0
+  },
+  "peak_plan": {
+   "p10": 0.0,
+   "p50": 73.0,
+   "p90": 530.3
+  },
+  "people_hours_avoided_0_36": {
+   "p10": 1543.8,
+   "p50": 20337.5,
+   "p90": 47779.0
+  },
+  "people_kept_connected": {
+   "p10": 87.2,
+   "p50": 1228.5,
+   "p90": 2611.3
+  }
+ },
  "villages": 324,
  "masts": 91,
  "line_segments": 1242,
  "people_in_area_model": 19824,
- "baseline_no_coverage_villages": 98,
- "people_without_mapped_coverage": 2651,
+ "baseline_no_coverage_villages": 207,
+ "people_without_mapped_coverage": 7043,
  "plan_assumptions": {
   "refuel": true,
   "fuel_h": null,
   "generator_failure": 0.2,
   "mobilise_h": 2.0,
   "travel_mult": 1.5,
+  "crews_by_station_kind": {
+   "PGT": 2,
+   "UK": 1,
+   "other": 1
+  },
+  "road_clear_median_h": 4.0,
+  "forecast_block_delay": "travel time x min(1/(1-p_block), 5)",
   "osnma_failed_crews_excluded": true
  },
  "plan_range": [
@@ -178,40 +209,124 @@
   },
   {
    "crew": "C2",
-   "depot": "fire_station",
+   "depot": "Specialiosios priešgaisrinės gelbėjimo tarnybos 2-oji komanda",
    "osnma": "FAILED - simulated spoofing (demo scenario)"
   },
   {
    "crew": "C3",
-   "depot": "Druskininkų priešgaisrinė gelbėjimo tarnyba",
+   "depot": "Specialiosios priešgaisrinės gelbėjimo tarnybos 2-oji komanda",
    "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C4",
-   "depot": "Alytaus APGV 2-oji komanda",
+   "depot": "Fire station (OSM, unnamed) – Kampai",
    "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C5",
-   "depot": "fire_station",
+   "depot": "Trakų priešgaisrinė gelbėjimo tarnyba",
    "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C6",
-   "depot": "Alovės UK",
+   "depot": "Trakų priešgaisrinė gelbėjimo tarnyba",
    "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C7",
-   "depot": "Valkininkų ugniagesių komanda",
+   "depot": "Druskininkų priešgaisrinė gelbėjimo tarnyba",
    "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   },
   {
    "crew": "C8",
+   "depot": "Druskininkų priešgaisrinė gelbėjimo tarnyba",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C9",
+   "depot": "Lazdijų priešgaisrinė gelbėjimo tarnyba, Veisiejų komanda",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C10",
+   "depot": "Lazdijų priešgaisrinė gelbėjimo tarnyba, Veisiejų komanda",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C11",
+   "depot": "Alytaus APGV 2-oji komanda",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C12",
+   "depot": "Alytaus APGV 2-oji komanda",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C13",
+   "depot": "Fire station (OSM, unnamed) – Kampai",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C14",
+   "depot": "Trakų rajono priešgaisrinė gelbėjimo įstaiga",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C15",
+   "depot": "Trakų rajono priešgaisrinė gelbėjimo įstaiga",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C16",
+   "depot": "Alovės UK",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C17",
+   "depot": "Aukštadvario ugniagesių komanda",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C18",
+   "depot": "Valkininkų ugniagesių komanda",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C19",
+   "depot": "Fire station (OSM, unnamed) – Žilinčiškės",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C20",
    "depot": "Marcinkonių ugniagesių komanda",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C21",
+   "depot": "Birštono PGT (geocoded: municipal centre, approximate)",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C22",
+   "depot": "Birštono PGT (geocoded: municipal centre, approximate)",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C23",
+   "depot": "Šalčininkų PGT (geocoded: municipal centre, approximate)",
+   "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
+  },
+  {
+   "crew": "C24",
+   "depot": "Šalčininkų PGT (geocoded: municipal centre, approximate)",
    "osnma": "AUTHENTICATED (OSNMAlib sample recording, not crew device)"
   }
  ],
+ "blocked_roads_by_kind": {
+  "forecast": 20,
+  "s1_candidate": 12
+ },
  "s1_images": {
   "pre": "s1_pre.png",
   "post": "s1_post.png",
@@ -234,12 +349,12 @@
   "calibration": {
    "status": "INFERRED",
    "source": "WP06 calibration.json applied",
-   "detail": "RISK_INTERCEPT=-4.75, MOBILISE_H=2.0, TRAVEL_MULT=1.5, GEN_FAIL=0.2, REFUEL=True, FUEL_H=12.0"
+   "detail": "RISK_INTERCEPT=-3.85, MOBILISE_H=2.0, TRAVEL_MULT=1.5, GEN_FAIL=0.2, REFUEL=True, FUEL_H=12.0"
   },
   "power_lines": {
    "status": "PARTIAL",
-   "source": "OpenStreetMap power=line/minor_line",
-   "detail": "1007 km mapped; rural low-voltage lines may be missing"
+   "source": "OpenStreetMap power=line/minor_line/cable",
+   "detail": "1007 km mapped (18 km underground cable at low risk; 1 km with no voltage tag, class inferred); rural low-voltage lines may be missing"
   },
   "forest": {
    "status": "PARTIAL",
@@ -268,8 +383,8 @@
   },
   "s1_change": {
    "status": "REAL",
-   "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 27 Aug 2026)",
-   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.83% of forest pixels, 0.469% of all pixels (unmasked |change| > 3.0 dB: 2.5%; ~20 m pixels; must be stable 15->21 Aug (202262 unstable forest pixels excluded))"
+   "source": "Copernicus Sentinel-1 IW GRD pre/post log-ratio, forest-masked (post-event image 2026-08-27)",
+   "detail": "VV drop > 3.0 dB on OSM forest pixels: 0.83% of forest pixels, 0.469% of all pixels (unmasked |change| > 3.0 dB: 2.5%; ~20 m pixels; must be stable 2026-08-15->2026-08-21 (202262 unstable forest pixels excluded))"
   },
   "masts": {
    "status": "PARTIAL",
@@ -301,15 +416,30 @@
    "source": "OSM grid topology (substation to mast) with k-nearest fallback",
    "detail": "41 of 91 masts on a topological feeder path"
   },
-  "road_blockage": {
+  "storm_correlation": {
+   "status": "SIMULATED",
+   "source": "shared storm-severity factor + storm-cell field",
+   "detail": "latent correlation 0.3 area-wide + 0.2 within 10 km cells; assumed, not estimated from joint outage observations"
+  },
+  "coverage": {
    "status": "INFERRED",
-   "source": "Sentinel-1 change along forest roads",
-   "detail": "forest-masked S1 VV drop > 3 dB next to non-residential roads in the study area: 0 roads (of 12 before the area/street filter) blocked (~20 m pixels; not field-validated; post-event image of 27 Aug used as if known at dispatch time)"
+   "source": "Copernicus DEM line of sight with radius fallback",
+   "detail": "445 paths tested, 0 paths use radius fallback; 100 m sampling, 40 m default mast height and 1.5 m receiver; no propagation or clutter model"
+  },
+  "road_blockage": {
+   "status": "SIMULATED",
+   "source": "forest roads within 150 m of high-risk lines, p_block 0.5",
+   "detail": "20 roads; blackout/roads.py (WP11) not available"
+  },
+  "road_blockage_s1": {
+   "status": "INFERRED",
+   "source": "Sentinel-1 change along forest roads (candidates)",
+   "detail": "12 roads with a forest-masked S1 VV drop > 3 dB (~20 m pixels), 0 rural roads inside the area; post-event image of 27 Aug, not field-validated: shown as 'needs field check', not used to block"
   },
   "depots": {
-   "status": "REAL",
-   "source": "OpenStreetMap fire stations as crew depots",
-   "detail": ""
+   "status": "PARTIAL",
+   "source": "national fire-station list (OSM amenity=fire_station + PAGD municipality units)",
+   "detail": "16 stations within 30 km of the area (8 state PGT, 5 municipal UK, 2 geocoded); crews per station assumed PGT 2, UK 1, other 1"
   },
   "osnma": {
    "status": "PARTIAL",
@@ -324,18 +454,18 @@
   "dispatch_effect": {
    "status": "INFERRED",
    "source": "model re-run with generators powering served masts from crew arrival",
-   "detail": "24 masts served (0 after battery deadline); crews refuel their masts; 20% of generators fail; crews leave at T+2 h; travel x1.5; 3 masts of OSNMA-failed crews not counted"
+   "detail": "28 masts served (0 after battery deadline); crews refuel their masts; 20% of generators fail; crews leave at T+2 h; travel x1.5; 2 masts of OSNMA-failed crews not counted"
   },
   "ewss_alerts": {
    "status": "SIMULATED",
    "source": "village alerts with CAMF fields (EWSS not operational)",
-   "detail": "23 village alerts"
+   "detail": "9 village alerts"
   },
   "ewss_camf": {
    "status": "SIMULATED",
    "source": "EWSS Common Alert Message Format (CAMF) Issue 1.2, March 2026 (https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf)",
-   "detail": "23 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
+   "detail": "9 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T09:58:29.966661+00:00"
+ "generated_utc": "2026-11-28T14:19:05.118934+00:00"
 }

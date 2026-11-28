@@ -111,12 +111,14 @@ instruction_lt, instruction_en}` (+ optional `lon`, `lat` added by WP00).
 Reads only `web/data/*`. Must tolerate any optional key being absent. Current files and keys:
 | File | Key fields |
 |---|---|
-| `meta.json` | area, bbox, storm, storm_start_utc, simulations, hours, expected_people_without_112[37], expected_people_without_112_plan[37]?, peak_people_without_112{no_plan,plan}?, people_hours_avoided_0_36?, people_kept_connected?, headline_intervals?, villages, masts, crews[], s1_images{pre,post,dates,bounds}?, provenance{layer:{status,source,detail}} |
+| `meta.json` | area, bbox, storm, storm_start_utc, simulations, hours, expected_people_without_112[37], expected_people_without_112_plan[37]?, peak_people_without_112{no_plan,plan}?, people_hours_avoided_0_36?, people_kept_connected?, headline_intervals?, blocked_roads_by_kind{kind:n}?, villages, masts, crews[], s1_images{pre,post,dates,bounds}?, provenance{layer:{status,source,detail}} |
 | `villages.geojson` | village_id, name, place, population, n_masts_covering, baseline_no_coverage, p_silent_12h, p_silent_24h, median_silent_start_h, expected_silent_h, vulnerability, priority, p_series (JSON text, 37), p_series_plan?, p_silent_24h_plan? |
 | `masts.geojson` | mast_id, operator, coverage_m, battery_h, p_grid_loss, p_silent_any, deadline_h, feeder_mapped, p_down_series (JSON text), p_down_series_plan? |
-| `lines.geojson` | seg_id, vclass, p_fail, forest, gust, onset_h |
+| `lines.geojson` | seg_id, vclass (LV/MV, MV, HV, EHV, UG = underground cable, proxy), p_fail, forest, gust, onset_h; v2 (optional): class_inferred, voltage, p_fail_p10, p_fail_p90 (storm-severity band), c_forest, c_gust, c_soil, c_elev (logit contributions), later age_old, eso_flag, feeder_id |
 | `routes.geojson` | crew, depot, seq, mast_id, operator, depart_h, arrive_h, deadline_h, on_time, people_value, osnma |
-| `depots.geojson`, `blocked_roads.geojson`, `s1_change.geojson`, `alerts.json`, `s1_pre.png`, `s1_post.png` | see files |
+| `depots.geojson` | name (never the bare "fire_station"); v2: kind (PGT state / UK municipal / other), municipality, source (osm, osm+pagd, geocoded, simulated), crews |
+| `blocked_roads.geojson` | v2: kind (forecast, s1_candidate, s1_confirmed, reported, manual), p_block (forecast only), cleared_by_h, blocked (true = removed from routing) |
+| `s1_change.geojson`, `alerts.json`, `s1_pre.png`, `s1_post.png` | see files |
 | future (WP00 adds when ready) | `osnma_track.geojson` (C01), `nodes.json` (C08), `alerts.json[*].camf_hex` (C07) |
 
 `headline_intervals` is optional. Its `peak_no_plan`, `peak_plan`, `people_hours_avoided_0_36`, and

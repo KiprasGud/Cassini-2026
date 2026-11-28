@@ -37,14 +37,17 @@ FALLBACK_GUST_MS = 28.0                   # used when no ERA5 file is present
 # --- Model parameters (assumptions, documented in docs/MODEL.md) --------------
 SEED = 42
 # Line-risk intercept, calibrated so the peak expected share of masts off air (~13%) matches the
-# national figure for the 22 Aug 2026 storm (~800 of ~6,000 base stations, LRT). Fitted 28 Nov on Copernicus
-# ERA5 gusts (sweep: -5.0 -> 11.0 %, -4.5 -> 15.1 %); was -4.1 on LHMT station gusts, -5.5 on a simulated
-# uniform 28 m/s. Refit after any input change: python -m blackout.calibrate.
-RISK_INTERCEPT = -4.75
+# national figure for the 22 Aug 2026 storm (~800 of ~6,000 base stations, LRT). Refit 28 Nov after plan v2
+# (underground cables, 0.4 kV tags, correlated storm draws lower the chance that some feeder segment fails):
+# sweep -4.75 -> 7.2 %, -4.0 -> 12.0 %, -3.85 -> 13.1 %, -3.75 -> 13.9 %. Refit after any input change.
+RISK_INTERCEPT = -3.85
 N_SIMULATIONS = 300
-# Latent-normal shared storm correlation. Kept at zero until calibrated against
-# observed joint failures; set e.g. 0.15 only for explicitly labelled sensitivity runs.
-STORM_FAILURE_CORRELATION = 0.0
+# Correlated storm outcomes (PLAN_V2 E4), latent-normal: a per-run storm-severity factor shared by all
+# segments plus a per-run field on a STORM_CELL_M grid (storm cells). Assumed, not estimated from joint
+# outage observations; WP06 calibration.json overrides them once fitted. Marginal p_fail is unchanged.
+STORM_FAILURE_CORRELATION = 0.3
+STORM_SPATIAL_CORRELATION = 0.2
+STORM_CELL_M = 10_000
 HORIZON_H = 48            # simulate 0..48 h after storm onset
 STEP_H = 0.5
 BATTERY_H = (2.0, 12.0)   # mast battery autonomy range, LRT Aug 2026 reporting
@@ -54,8 +57,11 @@ SEGMENT_M = 1000          # split power lines into ~1 km segments
 FOREST_BUFFER_M = 30      # corridor half-width for forest exposure
 MAST_FEED_MAX_M = 3000    # masts further than this from any mapped line get a synthetic feeder
 DEFAULT_COVERAGE_M = 5000 # rural mast coverage radius when unknown
+ROAD_CLEAR_MEDIAN_H = 4.0 # median time to clear a tree from a forest road (assumption, PAGD to confirm)
 SETUP_H = 0.5             # time to hook up a generator on site
-CREWS_PER_DEPOT = 1
+CREWS_PER_DEPOT = 1       # fallback when a depot has no kind
+# Crews per fire station by kind (assumption, PAGD to confirm): state PGT, municipal UK
+CREWS_BY_KIND = {"PGT": 2, "UK": 1, "other": 1}
 OPERATORS = {"01": "Telia", "02": "Bitė", "03": "Tele2"}  # MCC 246 MNCs, ITU E.212 (see blackout/masts.py)
 
 # --- Dispatch plan realism (WP06 audit, docs/VALIDATION.md). All are assumptions without a source yet;

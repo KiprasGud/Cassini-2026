@@ -20,7 +20,9 @@ from blackout import model, dispatch, alerts, s1_change
 
 PLAN_PARAM_KEYS = {"RISK_INTERCEPT": "RISK_INTERCEPT", "MOBILISE_H": "MOBILISE_H",
                    "TRAVEL_MULT": "PLAN_TRAVEL_MULT", "GEN_FAIL": "PLAN_GEN_FAIL",
-                   "REFUEL": "PLAN_REFUEL", "FUEL_H": "PLAN_FUEL_H"}
+                   "REFUEL": "PLAN_REFUEL", "FUEL_H": "PLAN_FUEL_H",
+                   "STORM_FAILURE_CORRELATION": "STORM_FAILURE_CORRELATION",
+                   "STORM_SPATIAL_CORRELATION": "STORM_SPATIAL_CORRELATION"}
 
 
 def apply_calibration():
@@ -116,8 +118,10 @@ def main():
 
     print("Modelling:")
     p_seg = model.line_risk(seg, forest, gust, soil, elev, s1_damage)
-    seg = seg.assign(p_fail=p_seg.round(3), forest=forest.round(2), gust=np.round(gust, 1),
-                     onset_h=np.round(onset, 1))
+    p10, p90 = model.risk_band(p_seg)
+    terms = {k: np.round(v, 2) for k, v in model.risk_terms(forest, gust, soil, elev).items()}
+    seg = seg.assign(p_fail=p_seg.round(3), p_fail_p10=np.round(p10, 3), p_fail_p90=np.round(p90, 3),
+                     forest=forest.round(2), gust=np.round(gust, 1), onset_h=np.round(onset, 1), **terms)
     masts, feeders = model.map_masts_to_feeders(masts, seg)
     feeders = apply_grid_topology(masts, seg, feeders)
     T, down, masts = model.simulate(seg, p_seg, onset, masts, feeders)
@@ -129,15 +133,8 @@ def main():
     print("Dispatch:")
     G = src.load_roads_graph()
     forest_gdf = src._osm("forest")
-    block = dispatch.blocked_edges(G, seg, p_seg, forest_gdf, ch)
-    depots = None
-    if fac is not None and "amenity" in fac:
-        depots = fac[fac["amenity"] == "fire_station"]
-    if depots is None or not len(depots):
-        depots = vill[vill["place"] == "town"].assign(name=lambda d: d["name"] + " (depot)")
-        src.note("depots", "SIMULATED", "town centres used as crew depots")
-    else:
-        src.note("depots", "REAL", "OpenStreetMap fire stations as crew depots")
+    block = dispatch.blocked_edges(G, seg, p_seg, forest_gdf, ch, gust=gust, soil=soil)
+    depots = src.depots(fac, vill)
     from blackout import calibrate
     dispatch.MOBILISE_H = config.MOBILISE_H
     G_plan = calibrate.scale_travel_time(G, config.PLAN_TRAVEL_MULT)
@@ -178,7 +175,9 @@ def main():
     ewss.annotate(alert_list, sent_utc=config.STORM_START_UTC)  # adds a["camf_hex"], notes ewss_camf
 
     print("Export:")
-    to_web(seg[seg.p_fail >= 0.02], "lines", ["seg_id", "vclass", "p_fail", "forest", "gust", "onset_h"])
+    line_cols = ["seg_id", "vclass", "class_inferred", "voltage", "p_fail", "p_fail_p10", "p_fail_p90",
+                 "forest", "gust", "onset_h", "c_forest", "c_gust", "c_soil", "c_elev"]
+    to_web(seg[seg.p_fail >= 0.02], "lines", [c for c in line_cols if c in seg])
     to_web(masts, "masts", ["mast_id", "operator", "source", "n_cells", "coverage_m", "battery_h",
                             "p_grid_loss",
                             "p_silent_any", "deadline_h", "feeder_mapped", "p_down_series",
@@ -190,13 +189,19 @@ def main():
     if len(routes):
         to_web(routes, "routes", ["crew", "depot", "seq", "mast_id", "operator", "depart_h",
                                   "arrive_h", "deadline_h", "on_time", "people_value", "osnma"])
-    to_web(depots.assign(name=depots["name"].astype(str)), "depots", ["name"])
-    if block:
-        import osmnx as ox
-        e = ox.graph_to_gdfs(G, nodes=False).loc[block].reset_index()
-        # one feature per road: a two-way road is two directed graph edges (u->v, v->u)
-        e = e[~e[["u", "v"]].apply(lambda r: frozenset(r), axis=1).duplicated()][["geometry"]]
-        to_web(e.assign(blocked=True), "blocked_roads", ["blocked"])
+    to_web(depots.assign(name=depots["name"].astype(str)), "depots",
+           ["name", "kind", "municipality", "source", "crews"])
+    if len(block):
+        e = block.reset_index()
+        # one feature per road and kind: a two-way road is two directed graph edges (u->v, v->u)
+        key = e.apply(lambda r: (frozenset((r["u"], r["v"])), r["kind"]), axis=1)
+        e = e[~key.duplicated()]
+        e = e.assign(blocked=e["kind"].isin(dispatch.HARD_KINDS),
+                     p_block=e["p_block"].astype(float).round(2),
+                     cleared_by_h=e["cleared_by_h"].astype(float).round(1))
+        if "highway" in e:
+            e["highway"] = e["highway"].astype(str)
+        to_web(e, "blocked_roads", ["kind", "p_block", "cleared_by_h", "blocked"])
     else:  # never leave a previous run's blocked roads on the map
         (config.WEB_DATA / "blocked_roads.geojson").write_text(
             '{"type": "FeatureCollection", "features": []}', encoding="utf-8")
@@ -241,10 +246,18 @@ def main():
                              "fuel_h": None if np.isinf(fuel_h) else fuel_h,
                              "generator_failure": config.PLAN_GEN_FAIL, "mobilise_h": config.MOBILISE_H,
                              "travel_mult": config.PLAN_TRAVEL_MULT,
+                             "crews_by_station_kind": config.CREWS_BY_KIND,
+                             "road_clear_median_h": config.ROAD_CLEAR_MEDIAN_H,
+                             "forecast_block_delay": f"travel time x min(1/(1-p_block), {dispatch.MAX_SLOWDOWN:g})",
                              "osnma_failed_crews_excluded": bool(config.PLAN_EXCLUDE_UNVERIFIED_CREWS)},
         "plan_range": (cal or {}).get("metrics", {}).get("peak_people_plan_range"),
         "osnma": osnma,
         "crews": [{k: c[k] for k in ("crew", "depot", "osnma")} for c in crews],
+        "blocked_roads_by_kind": {str(k): int(v) for k, v in
+                                  (block.reset_index().assign(r=lambda d: d.apply(
+                                      lambda x: frozenset((x["u"], x["v"])), axis=1))
+                                   .drop_duplicates(["r", "kind"])["kind"].value_counts().items()
+                                   if len(block) else [])},
         "s1_images": s1_images,
         "provenance": src.PROVENANCE,
         "generated_utc": pd.Timestamp.now("UTC").isoformat(),

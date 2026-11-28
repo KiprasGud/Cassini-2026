@@ -2,7 +2,7 @@
 
 Greedy assignment: repeatedly pick the (crew, mast) pair with the best
 value / arrival-time, preferring arrivals before the mast's battery deadline.
-Routing uses the OSM road graph with storm-blocked roads removed.
+Routing uses the OSM road graph: confirmed blockages removed, forecast ones slowed.
 Crew positions carry a Galileo OSNMA trust flag (see osnma/).
 """
 from __future__ import annotations
@@ -28,51 +28,94 @@ def n_roads(edge_index) -> int:
     return len({frozenset((u, v)) for u, v, *_ in edge_index})
 
 
-def blocked_edges(G, seg, p_seg, forest_gdf, s1_change=None):
-    """Edges assumed impassable. With Sentinel-1: roads whose pixels changed > 3 dB.
-    Without: forest roads running next to high-risk line segments (model inference).
-    The S1 rule is forest-masked: > 30 % of the road's samples have a forest VV drop > 3 dB within
-    1 pixel (3x3), and >= 50 % of its samples are within 1 pixel of forest (it is a forest road)."""
+HARD_KINDS = ("s1_confirmed", "reported", "manual")  # removed from the road graph
+MAX_SLOWDOWN = 5.0  # cap on the expected-delay factor 1 / (1 - p_block) of a forecast blockage
+BLOCK_COLUMNS = ["kind", "p_block", "cleared_by_h", "geometry"]
+
+
+def _empty_block(crs):
+    return gpd.GeoDataFrame({c: [] for c in BLOCK_COLUMNS[:-1]}, geometry=[], crs=crs)
+
+
+def _s1_candidates(cand, s1_change):
+    """Forest roads with a forest-masked S1 VV drop > 3 dB (post-event, unvalidated: shown, not blocked)."""
+    from blackout.s1_change import _pixel_m, road_fractions
+    from blackout.sources import _osm
+    adj, forest_adj = road_fractions(cand, s1_change)
+    px_m = _pixel_m(s1_change[1], s1_change[2], s1_change[0].shape[0])
+    area = _osm("area")
+    mid = cand.geometry.interpolate(0.5, normalized=True)
+    inside = mid.within(area.union_all()).values if area is not None else np.ones(len(cand), bool)
+    raw = (adj > 0.3) & (forest_adj >= 0.5)
+    hits = cand[raw].assign(kind="s1_candidate", p_block=np.nan, cleared_by_h=np.nan,
+                            in_area=inside[raw],
+                            residential=cand["highway"].astype(str).str.contains("residential").values[raw])
+    note("road_blockage_s1", "INFERRED", "Sentinel-1 change along forest roads (candidates)",
+         f"{n_roads(hits.index)} roads with a forest-masked S1 VV drop > 3 dB (~{px_m:.0f} m pixels), "
+         f"{n_roads(hits[hits.in_area & ~hits.residential].index)} rural roads inside the area; "
+         "post-event image of 27 Aug, not field-validated: shown as 'needs field check', not used to block")
+    return hits
+
+
+def blocked_edges(G, seg, p_seg, forest_gdf, s1_change=None, gust=None, soil=None):
+    """Road blockages by kind (PLAN_V2 D), indexed by directed graph edge (u, v, key).
+
+    forecast     - trees falling on forest roads (blackout/roads.py, WP11), p_block per edge: dispatch
+                   multiplies travel time by min(1 / (1 - p_block), MAX_SLOWDOWN).
+    s1_candidate - post-event Sentinel-1 change next to a forest road; shown, not used for routing.
+    s1_confirmed, reported, manual - removed from the graph (none are produced automatically yet).
+    """
     import osmnx as ox
     edges = ox.graph_to_gdfs(G, nodes=False)
     hw = edges["highway"].astype(str)
     cand = edges[hw.str.contains("|".join(BLOCK_CLASSES))].copy()
-    if s1_change is not None:
-        from blackout.s1_change import _pixel_m, road_fractions
-        adj, forest_adj = road_fractions(cand, s1_change)
-        px_m = _pixel_m(s1_change[1], s1_change[2], s1_change[0].shape[0])
-        # Only inside the study area and not residential streets: a town-street pixel mixes
-        # buildings, gardens and trees, and WP05 found 40 of 45 unfiltered hits were town streets in
-        # Alytus/Druskininkai (docs/S1_VALIDATION.md).
-        from blackout.sources import _osm
-        area = _osm("area")
-        mid = cand.geometry.interpolate(0.5, normalized=True)
-        inside = mid.within(area.union_all()).values if area is not None else np.ones(len(cand), bool)
-        rural = ~cand["highway"].astype(str).str.contains("residential").values
-        raw = (adj > 0.3) & (forest_adj >= 0.5)
-        blocked = cand[raw & inside & rural]
-        note("road_blockage", "INFERRED", "Sentinel-1 change along forest roads",
-             f"forest-masked S1 VV drop > 3 dB next to non-residential roads in the study area: "
-             f"{n_roads(blocked.index)} roads (of {n_roads(cand[raw].index)} before the area/street filter) "
-             f"blocked (~{px_m:.0f} m pixels; not field-validated; post-event image of 27 Aug used as if known "
-             "at dispatch time)")
-    else:
+    parts = []
+    try:
+        from blackout import roads as wp11
+    except ImportError:
+        wp11 = None
+    fc = wp11.road_blockage(cand, forest_gdf, seg, gust, soil) if wp11 is not None else None
+    if fc is not None and len(fc):
+        parts.append(cand.loc[fc.index, ["geometry"]].join(fc[["p_block", "cleared_by_h"]]).assign(
+            kind="forecast"))
+    elif forest_gdf is not None and len(seg) and (p_seg > 0.15).any():
         risky = seg[p_seg > 0.15]
-        if len(risky) == 0 or forest_gdf is None:
-            note("road_blockage", "SIMULATED", "none (no risky segments / forest layer)")
-            return []
         near = gpd.sjoin_nearest(cand[["geometry"]], risky[["geometry"]], max_distance=150,
                                  how="inner").index.unique()
-        cand = cand.loc[near]
-        mids = gpd.GeoDataFrame(geometry=cand.geometry.interpolate(0.5, normalized=True),
-                                crs=cand.crs)
+        sub = cand.loc[near]
+        mids = gpd.GeoDataFrame(geometry=sub.geometry.interpolate(0.5, normalized=True), crs=sub.crs)
         in_forest = gpd.sjoin(mids, forest_gdf[["geometry"]], predicate="within").index.unique()
-        blocked = cand.loc[in_forest]
-        r = np.random.default_rng(config.SEED + 7)
-        blocked = blocked[r.random(len(blocked)) < 0.5]
-        note("road_blockage", "SIMULATED", "random 50% of forest roads next to high-risk lines",
-             f"{n_roads(blocked.index)} roads; replace with Sentinel-1 change when available")
-    return list(blocked.index)
+        sub = sub.loc[in_forest]
+        parts.append(sub[["geometry"]].assign(kind="forecast", p_block=0.5,
+                                              cleared_by_h=float(config.ROAD_CLEAR_MEDIAN_H)))
+        note("road_blockage", "SIMULATED", "forest roads within 150 m of high-risk lines, p_block 0.5",
+             f"{n_roads(sub.index)} roads; blackout/roads.py (WP11) not available")
+    else:
+        note("road_blockage", "SIMULATED", "none (no risky segments / forest layer)")
+    if s1_change is not None:
+        parts.append(_s1_candidates(cand, s1_change))
+    if not parts:
+        return _empty_block(G.graph.get("crs", config.METRIC_CRS))
+    out = pd.concat(parts)
+    out = out[~out.index.duplicated(keep="first")]
+    return gpd.GeoDataFrame(out, geometry="geometry", crs=cand.crs)
+
+
+def routing_graph(G, block):
+    """Copy of G with hard blockages removed and forecast blockages slowed by their expected delay.
+    `block` is a blocked_edges() frame or a plain list of (u, v, key) edges (all hard)."""
+    H = G.copy()
+    if block is None or not len(block):
+        return H
+    if isinstance(block, (list, tuple)):
+        H.remove_edges_from(block)
+        return H
+    H.remove_edges_from(list(block.index[block["kind"].isin(HARD_KINDS)]))
+    fc = block[block["kind"] == "forecast"]
+    for (u, v, k), p in zip(fc.index, fc["p_block"].astype(float)):
+        if H.has_edge(u, v, k) and np.isfinite(p):
+            H[u][v][k]["travel_time"] = H[u][v][k]["travel_time"] * min(1 / max(1 - p, 1e-6), MAX_SLOWDOWN)
+    return H
 
 
 def load_osnma_status() -> dict | None:
@@ -113,8 +156,7 @@ def osnma_crew_status(n_crews: int):
 
 def dispatch(G, masts, villages, covers, depots, block):
     import osmnx as ox
-    H = G.copy()
-    H.remove_edges_from(block)
+    H = routing_graph(G, block)
 
     # value of rescuing a mast = people who depend on it, shared among the masts covering them
     share = covers / np.maximum(covers.sum(1, keepdims=True), 1)
@@ -131,8 +173,9 @@ def dispatch(G, masts, villages, covers, depots, block):
         H, targets.geometry.x.values, targets.geometry.y.values)))
     dnodes = ox.distance.nearest_nodes(H, depots.geometry.x.values, depots.geometry.y.values)
     crews = []
-    for i, (n, name) in enumerate(zip(dnodes, depots["name"])):
-        for c in range(config.CREWS_PER_DEPOT):
+    per_depot = depots["crews"].astype(int) if "crews" in depots else [config.CREWS_PER_DEPOT] * len(depots)
+    for n, name, k in zip(dnodes, depots["name"], per_depot):
+        for c in range(k):
             crews.append({"crew": f"C{len(crews) + 1}", "depot": name, "node": n,
                           "t": MOBILISE_H, "jobs": 0})
     trust = osnma_crew_status(len(crews))

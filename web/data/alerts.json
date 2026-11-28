@@ -5,18 +5,18 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
+  "onset_utc": "2026-08-22T21:30:00",
   "area": {
    "village": "Merkinė",
    "village_id": "V001",
    "radius_km": 3
   },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės seniūnija (0.2 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės seniūnija (0.2 km).",
+  "probability": 0.687,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 12 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės seniūnija (0.2 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 12 h. Nearest help point: Merkinės seniūnija (0.2 km).",
   "lon": 24.183061,
   "lat": 54.161327,
-  "camf_hex": "4fc06ea1670122cd0691322530192400"
+  "camf_hex": "4fc06ea12b0122cd0691322530192400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -26,16 +26,16 @@
   "severity": "moderate",
   "onset_utc": "2026-08-22T20:00:00",
   "area": {
-   "village": "Zervynos",
-   "village_id": "V018",
+   "village": "Vilkiautinis",
+   "village_id": "V043",
    "radius_km": 3
   },
-  "probability": 0.707,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.6 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Marcinkonių ugniagesių komanda (8.6 km).",
-  "lon": 24.497734,
-  "lat": 54.110305,
-  "camf_hex": "4fc06ea0d10122ccf4916b2530072400"
+  "probability": 0.643,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Pilnų namų bendruomenė (5.0 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Pilnų namų bendruomenė (5.0 km).",
+  "lon": 24.029369,
+  "lat": 54.112468,
+  "camf_hex": "4fc06ea0d10122ccf591162530012400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -43,37 +43,37 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "severe",
-  "onset_utc": "2026-08-22T18:00:00",
+  "onset_utc": "2026-08-22T18:12:00",
   "area": {
-   "village": "Žiūrai",
-   "village_id": "V019",
+   "village": "Zervynos",
+   "village_id": "V018",
    "radius_km": 3
   },
-  "probability": 0.927,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 9 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (9.6 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 9 h. Nearest help point: Marcinkonių ugniagesių komanda (9.6 km).",
-  "lon": 24.401778,
-  "lat": 54.145199,
-  "camf_hex": "4fc06f20590122cd009159a5301fa400"
+  "probability": 0.74,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 9 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 9 h. Nearest help point: Marcinkonių ugniagesių komanda (8.6 km).",
+  "lon": 24.497734,
+  "lat": 54.110305,
+  "camf_hex": "4fc06f20650122ccf4916b2530072400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
   "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T20:00:00",
+  "severity": "severe",
+  "onset_utc": "2026-08-22T17:30:00",
   "area": {
    "village": "Mančiagirė",
    "village_id": "V137",
    "radius_km": 3
   },
-  "probability": 0.707,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.9 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Marcinkonių ugniagesių komanda (8.9 km).",
+  "probability": 0.843,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 8 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 8 h. Nearest help point: Marcinkonių ugniagesių komanda (8.9 km).",
   "lon": 24.456233,
   "lat": 54.131833,
-  "camf_hex": "4fc06ea0d10122ccfc9163a53002a400"
+  "camf_hex": "4fc06f203b0122ccfc9163a53002a400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -81,113 +81,18 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Česukai",
-   "village_id": "V080",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės seniūnija (1.4 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės seniūnija (1.4 km).",
-  "lon": 24.187328,
-  "lat": 54.150326,
-  "camf_hex": "4fc06ea1670122cd029132a5301b2400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T21:30:00",
+  "onset_utc": "2026-08-22T22:00:00",
   "area": {
    "village": "Gudakiemis",
    "village_id": "V070",
    "radius_km": 3
   },
-  "probability": 0.517,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 12 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės seniūnija (6.2 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 12 h. Nearest help point: Merkinės seniūnija (6.2 km).",
+  "probability": 0.693,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 13 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės seniūnija (6.2 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 13 h. Nearest help point: Merkinės seniūnija (6.2 km).",
   "lon": 24.246666,
   "lat": 54.205014,
-  "camf_hex": "4fc06ea12b0122cd16913da53015a400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Subartonys",
-   "village_id": "V048",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (4.9 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (4.9 km).",
-  "lon": 24.178125,
-  "lat": 54.207646,
-  "camf_hex": "4fc06ea1670122cd179131253015a400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Zakavoliai",
-   "village_id": "V087",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (1.5 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (1.5 km).",
-  "lon": 24.17323,
-  "lat": 54.176109,
-  "camf_hex": "4fc06ea1670122cd0c9130253006a400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Vaičiškė",
-   "village_id": "V251",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (2.4 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (2.4 km).",
-  "lon": 24.188762,
-  "lat": 54.184859,
-  "camf_hex": "4fc06ea1670122cd0f91332530092400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T21:30:00",
-  "area": {
-   "village": "Masališkės",
-   "village_id": "V147",
-   "radius_km": 3
-  },
-  "probability": 0.517,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 12 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (6.0 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 12 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (6.0 km).",
-  "lon": 24.221258,
-  "lat": 54.212649,
-  "camf_hex": "4fc06ea12b0122cd19913925300ca400"
+  "camf_hex": "4fc06ea1490122cd16913da53015a400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -201,7 +106,7 @@
    "village_id": "V118",
    "radius_km": 3
   },
-  "probability": 0.507,
+  "probability": 0.68,
   "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (2.7 km).",
   "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (2.7 km).",
   "lon": 24.142767,
@@ -214,170 +119,18 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Bingeliai",
-   "village_id": "V178",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės seniūnija (4.2 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės seniūnija (4.2 km).",
-  "lon": 24.247772,
-  "lat": 54.152627,
-  "camf_hex": "4fc06ea1670122cd03913da530172400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Parudnia",
-   "village_id": "V046",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (4.9 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (4.9 km).",
-  "lon": 24.205824,
-  "lat": 54.206085,
-  "camf_hex": "4fc06ea1670122cd1791362530022400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Pelekiškė",
-   "village_id": "V280",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (3.6 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (3.6 km).",
-  "lon": 24.156417,
-  "lat": 54.192264,
-  "camf_hex": "4fc06ea1670122cd12912d2530022400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Kačingė",
-   "village_id": "V086",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (2.2 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (2.2 km).",
-  "lon": 24.157152,
-  "lat": 54.175926,
-  "camf_hex": "4fc06ea1670122cd0c912d2530032400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Pagilšys",
-   "village_id": "V047",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (5.1 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (5.1 km).",
-  "lon": 24.196554,
-  "lat": 54.208626,
-  "camf_hex": "4fc06ea1670122cd189134a53000a400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Merkinė",
-   "village_id": "V182",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės seniūnija (4.9 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės seniūnija (4.9 km).",
-  "lon": 24.252211,
-  "lat": 54.184148,
-  "camf_hex": "4fc06ea1670122cd0f913ea53001a400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
+  "onset_utc": "2026-08-22T19:12:00",
   "area": {
    "village": "Maksimonys",
    "village_id": "V172",
    "radius_km": 3
   },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (2.0 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (2.0 km).",
+  "probability": 0.707,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (2.0 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (2.0 km).",
   "lon": 24.152717,
   "lat": 54.162483,
-  "camf_hex": "4fc06ea1670122cd07912ca53004a400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "severe",
-  "onset_utc": "2026-08-22T18:00:00",
-  "area": {
-   "village": "Bižai",
-   "village_id": "V106",
-   "radius_km": 3
-  },
-  "probability": 0.927,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 9 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Marcinkonių ugniagesių komanda (8.7 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 9 h. Nearest help point: Marcinkonių ugniagesių komanda (8.7 km).",
-  "lon": 24.404024,
-  "lat": 54.137479,
-  "camf_hex": "4fc06f20590122ccfe915a253002a400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Pašilingė",
-   "village_id": "V079",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės seniūnija (3.8 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės seniūnija (3.8 km).",
-  "lon": 24.173094,
-  "lat": 54.129681,
-  "camf_hex": "4fc06ea1670122ccfb913025300aa400"
+  "camf_hex": "4fc06ea0a10122cd07912ca53004a400"
  },
  {
   "status": "SIMULATED - Galileo EWSS not yet operational",
@@ -391,7 +144,7 @@
    "village_id": "V238",
    "radius_km": 3
   },
-  "probability": 0.507,
+  "probability": 0.68,
   "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (4.2 km).",
   "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (4.2 km).",
   "lon": 24.20858,
@@ -404,36 +157,17 @@
   "sender": "PAGD (Fire and Rescue Department) - example",
   "hazard": "Loss of mobile network and 112 access after storm power outage",
   "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
-  "area": {
-   "village": "Jablanavas",
-   "village_id": "V291",
-   "radius_km": 3
-  },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės seniūnija (4.7 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės seniūnija (4.7 km).",
-  "lon": 24.237595,
-  "lat": 54.13357,
-  "camf_hex": "4fc06ea1670122ccfc913c253014a400"
- },
- {
-  "status": "SIMULATED - Galileo EWSS not yet operational",
-  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
-  "sender": "PAGD (Fire and Rescue Department) - example",
-  "hazard": "Loss of mobile network and 112 access after storm power outage",
-  "severity": "moderate",
-  "onset_utc": "2026-08-22T22:30:00",
+  "onset_utc": "2026-08-22T21:30:00",
   "area": {
    "village": "Kamintiškės",
    "village_id": "V293",
    "radius_km": 3
   },
-  "probability": 0.507,
-  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (3.7 km).",
-  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (3.7 km).",
+  "probability": 0.69,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 12 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Merkinės Vinco Krėvės gimnazija (3.7 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 12 h. Nearest help point: Merkinės Vinco Krėvės gimnazija (3.7 km).",
   "lon": 24.194447,
   "lat": 54.196448,
-  "camf_hex": "4fc06ea1670122cd139134253011a400"
+  "camf_hex": "4fc06ea12b0122cd139134253011a400"
  }
 ]
