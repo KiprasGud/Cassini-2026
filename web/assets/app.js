@@ -7,7 +7,8 @@ import { renderTimelineChart } from './chart.js';
 import { renderDispatch, renderCrewStat } from './dispatch.js';
 import { renderNodesLayer, renderSpaceChips, toggleLiveNodes } from './nodes.js';
 import { startStory, stopStory, stopPlay, togglePlay } from './story.js';
-import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox } from './panels.js';
+import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox, syncBriefLink } from './panels.js';
+import { wireExports, applyExportLabels } from './export.js';
 import { readHash, writeHash } from './urlstate.js';
 import { wirePopupActions } from './popup.js';
 
@@ -24,6 +25,9 @@ function applyLang() {
   setText('lblPlanToggle', 'planToggle');
   setText('introClose', 'introHide'); setText('introOpen', 'introShow');
   setText('reportBtn');
+  setText('briefLink');
+  applyExportLabels();
+  syncBriefLink();
   document.getElementById('storyBtn').textContent = state.storyTimer ? tr('storyStop') : tr('storyBtn');
   document.getElementById('play').textContent = state.playTimer ? tr('pauseBtn') : tr('playBtn');
   document.getElementById('villageSearch').placeholder = tr('searchPlaceholder');
@@ -207,6 +211,7 @@ async function init() {
   renderPlanBox(m);
   wireControls();
   wirePopupActions();
+  wireExports();
 
   // restore a shared view from the URL hash (#63)
   const view = readHash();

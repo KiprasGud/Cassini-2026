@@ -51,6 +51,15 @@
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .sheet footer { border-top: 1px solid var(--line); padding-top: 12px; }
   .section { display: flex; flex-direction: column; gap: 10px; }
+  .stack-col { display: flex; flex-direction: column; gap: 20px; }
+  .brief-head { display: flex; flex-direction: column; gap: 4px; }
+  #briefing { gap: 12px; }
+  #briefing .kpi { padding: 10px 12px; }
+  #briefing .kpi .v { font-size: 22px; line-height: 28px; }
+  #briefing .summary p { font-size: 16px; line-height: 22px; }
+  #briefing .chip { font-size: 11px; padding: 2px 8px; }
+  #briefing .rep-svg { max-height: 110px; }
+  #briefing .section, #briefing .col { gap: 6px; }
   @media (max-width: 640px) {
     .sheet { margin: 0; border: 0; border-radius: 0; padding: 20px 16px; }
     .kpis { grid-template-columns: 1fr 1fr; }
@@ -86,6 +95,35 @@
   </header>
   <hr class="rule">
 
+  <div id="briefing" class="stack-col" hidden>
+    <section class="brief-head">
+      <div class="eyebrow" id="bfEyebrow">Village briefing</div>
+      <div id="bfSub" class="sub"></div>
+    </section>
+    <section class="summary"><p id="bfHeadline"></p></section>
+    <section class="kpis" id="bfKpis"></section>
+    <div class="cols">
+      <section class="col">
+        <h2 id="bfChartTitle">Chance of no 112 by hour</h2>
+        <svg id="bfSeries" class="rep-svg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Chance of no 112 by hour for this village"></svg>
+        <div id="bfChartLegend" class="sub"></div>
+      </section>
+      <section class="col">
+        <h2 id="bfAlertTitle">Warning for this village</h2>
+        <div id="bfAlert"></div>
+      </section>
+    </div>
+    <section class="section">
+      <h2 id="bfCrewTitle">Repair crews</h2>
+      <div id="bfCrew" class="sub"></div>
+    </section>
+    <section class="section">
+      <h2 id="bfProvTitle">How much can you trust these numbers?</h2>
+      <div class="chips" id="bfChips"></div>
+    </section>
+  </div>
+
+  <div id="districtView" class="stack-col">
   <section class="summary" id="summary" hidden>
     <div class="eyebrow" id="eyebrowShort">In short</div>
     <p id="summaryText"></p>
@@ -138,6 +176,8 @@
       </table>
     </details>
   </section>
+
+  </div>
 
   <footer class="sub">Map © OpenStreetMap contributors (ODbL) · Contains modified Copernicus Sentinel data (2026) and Copernicus DEM · GHSL © European Commission, JRC · Weather: LHMT (CC BY-SA 4.0) · Cell towers derived from OpenCelliD (CC BY-SA) · Galileo OSNMA via OSNMAlib (EUPL-1.2)</footer>
 </main>

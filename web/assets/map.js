@@ -23,6 +23,32 @@ export const NODE_SVG = (c) => `<svg viewBox="0 0 40 40" aria-hidden="true"><pat
 export const svgIcon = (html, cls, w, h, anchorY) => L.divIcon({
   className: cls, html, iconSize: [w, h], iconAnchor: [w / 2, anchorY === undefined ? h / 2 : anchorY], popupAnchor: [0, -h / 2],
 });
+/* Swatches for layer-control rows; each mirrors the symbol its layer draws on the map. */
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const LG = {
+  lines: '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 11 H7" stroke="#A8352A" stroke-width="3"/><path d="M8 11 H14" stroke="#D9824F" stroke-width="2.5"/><path d="M15 11 H21" stroke="#A89D8F" stroke-width="1.5"/></svg>',
+  villages: '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="3.5" cy="11" r="2.5" style="fill:var(--risk-1)"/><circle cx="10.5" cy="11" r="4" style="fill:var(--risk-3)"/><circle cx="17" cy="11" r="5" style="fill:var(--risk-5)"/></svg>',
+  blocked: '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 11 H21" stroke="#6B3FA0" stroke-width="3" stroke-dasharray="4 3"/></svg>',
+  damage: '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="5" cy="7" r="1.8" fill="#6B3FA0" fill-opacity=".65"/><circle cx="11" cy="15" r="1.8" fill="#6B3FA0" fill-opacity=".65"/><circle cx="17" cy="8" r="1.8" fill="#6B3FA0" fill-opacity=".65"/></svg>',
+  osnma: '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 15 H10" stroke="#2F5DA8" stroke-width="3"/><path d="M12 7 H21" stroke="#A8352A" stroke-width="3"/></svg>',
+};
+
+/** Put each layer's map symbol in front of its name in the layer control (names are plain text, never HTML). */
+function decorateLayerControl(icons) {
+  const root = state.layerControl && state.layerControl.getContainer();
+  if (!root) return;
+  for (const label of root.querySelectorAll('.leaflet-control-layers-overlays label')) {
+    const entry = icons[label.textContent.trim()];
+    const wrap = label.querySelector(':scope > span');
+    if (!entry || !wrap || wrap.querySelector('.lg-icon')) continue;
+    const icon = document.createElement('span');
+    icon.className = `lg-icon ${entry.cls || ''}`.trim();
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = entry.html;
+    wrap.insertBefore(icon, wrap.querySelector(':scope > span') || wrap.lastChild);
+  }
+}
+
 const villageSize = (pop) => Math.round(Math.max(10, Math.min(24, Math.sqrt(pop) * 0.6 + 6)));
 
 export const map = L.map('map', { preferCanvas: true });
@@ -250,5 +276,21 @@ export function buildLayers(m) {
     overlays[`Satellite before storm (${d0})`] = L.imageOverlay('data/' + m.s1_images.pre, b, { opacity: 0.8 });
     overlays[`Satellite after storm (${d1})`] = L.imageOverlay('data/' + m.s1_images.post, b, { opacity: 0.8 });
   }
+  const icons = {
+    'Power lines at risk': { html: LG.lines },
+    'Phone masts': { cls: 'lg-mast', html: MAST_SVG },
+    Villages: { html: LG.villages },
+    'Crew routes': { html: CREW_SVG('#2B746E') },
+    'Blocked roads': { html: LG.blocked },
+    'Storm damage (satellite)': { html: LG.damage },
+    'Fire stations': { html: DEPOT_SVG },
+  };
+  if (layers.osnmaTrack) icons[Object.keys(overlays).find((k) => overlays[k] === layers.osnmaTrack)] = { html: LG.osnma };
+  if (m.s1_images) {
+    const [d0, d1] = m.s1_images.dates;
+    icons[`Satellite before storm (${d0})`] = { html: `<img class="lg-thumb" alt="" src="${esc('data/' + m.s1_images.pre)}">` };
+    icons[`Satellite after storm (${d1})`] = { html: `<img class="lg-thumb" alt="" src="${esc('data/' + m.s1_images.post)}">` };
+  }
   state.layerControl = L.control.layers(null, overlays, { collapsed: true }).addTo(map);
+  decorateLayerControl(icons);
 }
