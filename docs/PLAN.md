@@ -29,17 +29,18 @@ Working end-to-end on real Varėna data (`python run_pipeline.py` → `web/index
 
 | WP | Name | Owns (exclusive) | Brief |
 |---|---|---|---|
-| WP00 | Integrator & QA | `run_pipeline.py`, `config.py`, `blackout/sources.py`, `blackout/model.py`, `blackout/dispatch.py`, `blackout/alerts.py`, `requirements.txt`, `README.md`, `docs/PLAN.md`, `docs/CONTRACTS.md`, `docs/MODEL.md`, `docs/DATA.md`, `docs/TEAM_TODO.md`, `AGENTS.md`, `CLAUDE.md`, `.github/**`, `tests/test_pipeline.py`, `tests/test_web_data.py`, `tests/ui_smoke.mjs`, `tests/conftest.py`, `web/data/**`, `data/raw/osm`, `data/raw/dem`, `data/raw/ghsl`, `data/raw/era5/lhmt_obs.json` (committed for WP02) | [WP00](workpackages/WP00-integrator.md) |
+| WP00 | Integrator & QA | `run_pipeline.py`, `config.py`, `blackout/sources.py`, `blackout/model.py`, `blackout/dispatch.py`, `blackout/alerts.py`, `requirements.txt`, `README.md`, `docs/PLAN.md`, `docs/CONTRACTS.md`, `docs/MODEL.md`, `docs/DATA.md`, `docs/TEAM_TODO.md`, `AGENTS.md`, `CLAUDE.md`, `.github/**`, `tests/test_pipeline.py`, `tests/test_web_data.py`, `tests/ui_smoke.mjs`, `tests/conftest.py`, `web/data/**`, `data/raw/osm`, `data/raw/dem`, `data/raw/ghsl`, `data/raw/era5/lhmt_obs.json` (committed for WP02), `download/get_fire_stations.py`, `data/raw/fire/**` | [WP00](workpackages/WP00-integrator.md) |
 | WP01 | Galileo OSNMA | `osnma/**`, `data/raw/gnss/**`, `tests/test_osnma.py`, `tests/fixtures/wp01/**`, `docs/OSNMA.md` | [WP01](workpackages/WP01-galileo-osnma.md) |
-| WP02 | Environment (ERA5, CLMS forest, storm onset) | `download/get_era5.py`, `download/get_landcover.py`, `blackout/environment.py`, `data/raw/era5/**`, `data/raw/clms/**`, `tests/test_environment.py`, `tests/fixtures/wp02/**`, `docs/ENVIRONMENT.md` | [WP02](workpackages/WP02-environment.md) |
+| WP02 | Environment (ERA5, CLMS forest, storm onset) | `download/get_era5.py`, `download/get_landcover.py`, `blackout/environment.py`, `download/get_vmt.py`, `data/raw/vmt/**`, `data/raw/era5/**`, `data/raw/clms/**`, `tests/test_environment.py`, `tests/fixtures/wp02/**`, `docs/ENVIRONMENT.md` | [WP02](workpackages/WP02-environment.md) |
 | WP03 | Masts, operators, coverage | `download/get_cells.py`, `blackout/masts.py`, `data/raw/cells/**`, `tests/test_masts.py`, `tests/fixtures/wp03/**`, `docs/MASTS.md` | [WP03](workpackages/WP03-masts.md) |
-| WP04 | Grid topology | `blackout/grid.py`, `tests/test_grid.py`, `tests/fixtures/wp04/**`, `docs/GRID.md` | [WP04](workpackages/WP04-grid.md) |
+| WP04 | Grid topology | `blackout/grid.py`, `download/get_grid.py`, `data/raw/grid/**`, `tests/test_grid.py`, `tests/fixtures/wp04/**`, `docs/GRID.md` | [WP04](workpackages/WP04-grid.md) |
 | WP05 | Sentinel-1 change detection | `blackout/s1_change.py`, `download/get_s1.py`, `data/raw/s1/**`, `tests/test_s1.py`, `tests/fixtures/wp05/**`, `docs/S1_VALIDATION.md` | [WP05](workpackages/WP05-sentinel1.md) |
-| WP06 | Calibration & validation | `blackout/calibrate.py`, `validation/**`, `tests/test_calibrate.py`, `tests/fixtures/wp06/**`, `docs/VALIDATION.md` | [WP06](workpackages/WP06-calibration.md) |
+| WP06 | Calibration & validation | `blackout/calibrate.py`, `download/get_pagd.py`, `data/raw/pagd/**`, `data/raw/eso_outages/**`, `validation/**`, `tests/test_calibrate.py`, `tests/fixtures/wp06/**`, `docs/VALIDATION.md` | [WP06](workpackages/WP06-calibration.md) |
 | WP07 | Galileo EWSS / CAMF | `blackout/ewss.py`, `tests/test_ewss.py`, `tests/fixtures/wp07/**`, `docs/EWSS.md` | [WP07](workpackages/WP07-ewss.md) |
 | WP08 | Village resilience node (Teltonika) | `node/**`, `tests/test_node.py`, `docs/NODE.md` | [WP08](workpackages/WP08-node.md) |
 | WP09 | Web map & report | `web/index.html`, `web/assets/**`, `web/report.html` (not `web/data`) | [WP09](workpackages/WP09-frontend.md) |
 | WP10 | Business, pitch, submission | `docs/SUBMISSION.md`, `docs/PITCH.md`, `docs/BUSINESS.md`, `docs/RESEARCH.md`, `pitch/**` | [WP10](workpackages/WP10-business.md) |
+| WP11 | Road blockage forecast | `blackout/roads.py`, `tests/test_roads.py`, `tests/fixtures/wp11/**`, `docs/ROADS.md` | [PLAN_V2 §D](PLAN_V2.md) |
 
 Everyone also owns `docs/handoff/WPxx.md` for their own number. Anything not in this table belongs to WP00.
 

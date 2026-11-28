@@ -86,10 +86,12 @@ Sources are listed in §3. The plan is the same whatever we find:
      `minor_line`. Provenance `power_lines`: REAL (ESO 10 kV) + PARTIAL (OSM other voltages).
    - `grid.feeders()` uses `LINIJOS_ID`: a mast fed from feeder F loses power when *any* segment of F
      fails, which is the right dependency structure. This replaces the k-nearest guess for most masts.
-   - **Licence:** none is stated. Before committing any ESO-derived file or publishing segment-level ESO
-     geometry, ask ESO (WP10, at mentoring). Until then, keep `data/raw/grid/` gitignored and export only
-     village and mast results plus line risk aggregated per feeder. The public demo shows ESO lines only
-     as the `ESO_DB_Public` WMS overlay (images only, which ESO already publishes).
+   - **Licence:** none is stated on the services. **Update 28 Nov: ESO gave the team permission to use and
+     publish ESO-derived data** (credit "ESO, AB Energijos skirstymo operatorius"). Raw downloads still stay in
+     gitignored `data/raw/grid/` (size). By team decision (28 Nov) every municipality shows the same layers,
+     segment-level line risk included (Varėna remains the default, detailed view); see §6 before wider release. The
+     `ESO_DB_Public` WMS stays available as an optional overlay. ESO credentials, if a layer needs them, go
+     in `.env` (`ESO_USERNAME`, `ESO_PASSWORD`, `ESO_TOKEN`), never in git.
    - **Do not trace lines from WMS raster tiles and call them REAL.**
 5. **Substations:** OSM `power=substation` nationally, plus 110/10 kV transformer stations from Litgrid/ESO if
    available. These give WP04 more feeder roots, so more masts get a topological feeder (41 of 91 today).
@@ -277,5 +279,6 @@ before anyone branches.
   thin grid data (B1).
 - **Calibration targets:** PAGD incidents per municipality (open) give enough to fit the slopes roughly.
   ESO's per-municipality outages would be much better; ask ESO at mentoring, the critical path for E6.
-- **ESO data licence:** the ArcGIS layers have no stated licence and some (`TIVIS_laikinas`,
-  `Sutrikimai_test`) look internal. Don't use those two. Don't commit ESO geometry until ESO says yes (B4).
+- **ESO data licence:** ESO permitted use and publication (28 Nov, see B4). Some layers (`TIVIS_laikinas`,
+  `Sutrikimai_test`) look internal; don't use those two. ESO's per-municipality outage split for 22 Aug is
+  the main calibration target for E6 (WP06, `data/raw/eso_outages/`).
