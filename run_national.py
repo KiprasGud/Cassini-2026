@@ -47,17 +47,20 @@ def areas(only=None) -> list[Path]:
     return out
 
 
-def run_one(base: Path):
+def run_one(base: Path, env_extra: dict | None = None, log_path: Path | None = None):
+    """One municipality's run_pipeline.py in its own process; env_extra e.g. the forecast scenario
+    (run_forecast.py: CASSINI_SCENARIO=forecast, CASSINI_WEB_DATA=web/data/forecast/<run>/m/<slug>)."""
     env = dict(os.environ, CASSINI_PROFILE=str(base / "profile.json"), CASSINI_AREAS_ROOT=str(config.AREAS_ROOT),
                CASSINI_S1_PNG="1" if base.name == f"lt-{DETAIL_SLUG}" else "0",
                PYTHONIOENCODING="utf-8")
+    env.update(env_extra or {})
     for f in ("calibration.json", "osnma_status.json", "osnma_track.geojson"):  # one calibration for all areas
         p = ROOT / "data" / "processed" / f
         if p.exists():
             (base / "processed").mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, base / "processed" / f)
     t = time.time()
-    with open(base / "run.log", "w", encoding="utf-8") as log:
+    with open(log_path or base / "run.log", "w", encoding="utf-8") as log:
         rc = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "run_pipeline.py")], cwd=ROOT, env=env,
                             stdout=log, stderr=subprocess.STDOUT).returncode
     return base.name, rc, time.time() - t
@@ -94,18 +97,21 @@ NATIONAL_LAYERS = {
 }
 
 
-def national_layers(mun):
-    """web/data/lt/<layer>.geojson: one layer per kind for all of Lithuania, each feature tagged with
-    its municipality slug (the page hides the open municipality's copy and draws its detailed layer)."""
+def national_layers(mun, web: Path = WEB, src_of=None):
+    """<web>/lt/<layer>.geojson: one layer per kind for all of Lithuania, each feature tagged with
+    its municipality slug (the page hides the open municipality's copy and draws its detailed layer).
+    src_of(slug) -> folder with that municipality's files (default: its area run, Varėna: web/data)."""
     import pandas as pd
-    out = WEB / "lt"
+    out = web / "lt"
     out.mkdir(parents=True, exist_ok=True)
     counts = {}
     for key, (fname, cols, series, keep) in NATIONAL_LAYERS.items():
         parts = []
         for _, r in mun.iterrows():
             base = config.AREAS_ROOT / f"lt-{r['slug']}" / "web" / "data"
-            if r["slug"] == DETAIL_SLUG and (WEB / fname).exists():
+            if src_of is not None:
+                base = src_of(r["slug"])
+            elif r["slug"] == DETAIL_SLUG and (WEB / fname).exists():
                 base = WEB  # Varėna: the detailed district run in web/data
             f = base / fname
             if not f.exists() or f.stat().st_size < 60:
@@ -126,6 +132,7 @@ def national_layers(mun):
         g = gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), crs=parts[0].crs)
         if key in ("routes", "lines", "blocked"):
             g["geometry"] = g.geometry.simplify(0.0001)
+        g = g[g.geometry.notna() & ~g.geometry.is_empty]   # simplify can collapse short segments to empty
         g.to_file(out / f"{key}.geojson", driver="GeoJSON", COORDINATE_PRECISION=4)
         counts[key] = len(g)
         print(f"  lt/{key}.geojson: {len(g)} features ({(out / f'{key}.geojson').stat().st_size / 1e6:.1f} MB)")

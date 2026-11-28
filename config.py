@@ -1,4 +1,4 @@
-"""Central configuration for the 112 Blackout Forecaster.
+"""Central configuration for the Mobile Signal Blackout Forecaster.
 
 Change the study area / storm here; every download and pipeline script reads this file.
 """
@@ -142,3 +142,47 @@ AREAS_ROOT = Path(os.environ.get("CASSINI_AREAS_ROOT") or ROOT / "data" / "areas
 
 if os.environ.get("CASSINI_PROFILE"):
     _load_area_profile(os.environ["CASSINI_PROFILE"])
+
+
+# --- Scenario: weather forecast of an upcoming storm ---------------------------
+# CASSINI_SCENARIO=forecast (alias: today; or run_pipeline.py --scenario forecast) runs the same model on the
+# forecast that download/get_forecast.py stored in <RAW>/forecast/, and writes <WEB_DATA>/scenarios/today/
+# (run_forecast.py points CASSINI_WEB_DATA at web/data/forecast/<issued>/m/<slug>/ instead).
+# Sentinel-1 is not used (no satellite image of the future); wind and soil are labelled INFERRED.
+SCENARIO = os.environ.get("CASSINI_SCENARIO", "").strip()
+if SCENARIO == "forecast":
+    SCENARIO = "today"  # one code path; "today" is the historical name
+ERA5_DIR = RAW / "era5"
+FORECAST_DIR = RAW / "forecast"
+FORECAST_META = {}
+if SCENARIO == "today":
+    _fm = FORECAST_DIR / "forecast_meta.json"
+    if not _fm.exists():
+        raise SystemExit(f"CASSINI_SCENARIO=forecast needs {FORECAST_DIR} - run: python download/get_forecast.py")
+    FORECAST_META = json.loads(_fm.read_text(encoding="utf-8"))
+    STORM_START_UTC = FORECAST_META["start_utc"]
+    STORM_NAME = f"weather forecast fetched {FORECAST_META['issued_utc'].replace('T', ' ').rstrip('Z')} UTC"
+    ERA5_DIR = FORECAST_DIR
+    WEB_DATA = WEB_DATA / "scenarios" / "today"
+elif SCENARIO:
+    raise SystemExit(f"unknown CASSINI_SCENARIO {SCENARIO!r} (known: forecast, today)")
+
+
+# --- Operator inputs (serve.py re-plan, run_forecast.py) -----------------------
+# Read only when set; every value is bounded so a bad request cannot produce a silent nonsense plan.
+def _env_float(name, lo, hi):
+    v = os.environ.get(name, "").strip()
+    if not v:
+        return None
+    x = float(v)
+    if not lo <= x <= hi:
+        raise SystemExit(f"{name}={v} outside {lo}..{hi}")
+    return x
+
+
+if os.environ.get("CASSINI_WEB_DATA"):  # output folder (a forecast run or a saved operator plan)
+    WEB_DATA = Path(os.environ["CASSINI_WEB_DATA"]).resolve()
+DEPOT_INVENTORY = Path(os.environ["CASSINI_INVENTORY"]) if os.environ.get("CASSINI_INVENTORY") else None
+OPERATOR_OVERRIDES = {k: v for k, v in (("MOBILISE_H", _env_float("CASSINI_MOBILISE_H", 0, 12)),
+                                        ("PLAN_FUEL_H", _env_float("CASSINI_PLAN_FUEL_H", 1, 72)))
+                      if v is not None}

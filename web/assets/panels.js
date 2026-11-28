@@ -8,6 +8,7 @@ import { compareVillages } from './export.js';
 import { refreshOpenPopups } from './popup.js';
 import { h } from './dom.js';
 import { intervalSummary } from './intervals.js';
+import { clock, hoursFromNow } from './clock.js';
 
 let announcementTimer = null;
 let latestAnnouncement = '';
@@ -37,7 +38,7 @@ export function setT(nt) {
   const vs = D.villages.features.map((f) => f.properties);
   const count = vs.filter((p) => (pick(p, 'p_series')[t] || 0) > 0.5).length;
   document.getElementById('sVill').textContent = count;
-  latestAnnouncement = state.lang === 'lt' ? `Valanda ${t}, ${localTime(t)}: ${count} gyvenvietės be ryšio, ${peopleVal} gyventojų be 112${state.usePlan ? ', su planu' : ''}.` : `Hour ${t}, ${localTime(t)}: ${count} villages likely cut off, ${peopleVal} people without 112${state.usePlan ? ', with plan' : ''}.`;
+  latestAnnouncement = state.lang === 'lt' ? `Valanda ${t}, ${localTime(t)}: ${count} gyvenvietės be ryšio, ${peopleVal} gyventojų be ryšio${state.usePlan ? ', su planu' : ''}.` : `Hour ${t}, ${localTime(t)}: ${count} villages likely cut off, ${peopleVal} people without mobile signal${state.usePlan ? ', with plan' : ''}.`;
   if (state.playTimer) {
     if (!announcementTimer) announcementTimer = setTimeout(() => { document.getElementById('srLive').textContent = latestAnnouncement; announcementTimer = null; }, 1000);
   } else { if (announcementTimer) clearTimeout(announcementTimer); announcementTimer = null; document.getElementById('srLive').textContent = latestAnnouncement; }
@@ -54,7 +55,18 @@ export function setT(nt) {
 function renderRank(vs) {
   const q = normText(state.villageQuery.trim());
   const pool = q ? vs.filter((p) => normText(p.name).includes(q)) : vs.filter((p) => p.p_silent_24h > 0.05);
-  const rank = pool.sort(compareVillages).slice(0, 12);
+  // "Soonest first": likely villages (p >= 0.3) by expected start of silence, then the rest by priority
+  const soon = (a, b) => {
+    const la = a.p_silent_24h >= 0.3 && a.median_silent_start_h != null, lb = b.p_silent_24h >= 0.3 && b.median_silent_start_h != null;
+    if (la !== lb) return la ? -1 : 1;
+    return (la ? a.median_silent_start_h - b.median_silent_start_h : 0) || compareVillages(a, b);
+  };
+  const likely = (a, b) => (b.p_silent_24h - a.p_silent_24h) || (b.population - a.population);
+  const rank = pool.sort(state.rankSort === 'likely' ? likely : soon).slice(0, 12);
+  for (const [id, k] of [['rankSortSoon', 'soon'], ['rankSortLikely', 'likely']]) {
+    const b = document.getElementById(id);
+    if (b) b.setAttribute('aria-pressed', String((state.rankSort || 'soon') === k));
+  }
   const rankEl = document.getElementById('rank');
   if (!rank.length) {
     const empty = document.createElement('div');
@@ -68,10 +80,12 @@ function renderRank(vs) {
     const name = h('b', {}, String(p.name || ''));
     if (p.vulnerability > 1) name.append(h('span', { className:'care' }, tr('careTag')));
     const nearby = state.lang === 'lt' ? `${ltPlural(p.n_masts_covering, 'bokštas', 'bokštai', 'bokštų')} netoliese` : tr('mastsNear');
-    const when = p.median_silent_start_h == null ? '–' : `T+${Math.round(p.median_silent_start_h)} h`;
+    const when = p.median_silent_start_h == null ? '–' : clock(Math.round(p.median_silent_start_h * 2) / 2, 0);
+    const lead = p.median_silent_start_h == null ? null : hoursFromNow(p.median_silent_start_h);
     return h('button', { type:'button', className:'v-row', onclick:() => zoomTo(p.village_id) }, bar,
       h('span', { className:'v-main' }, name, h('span', { className:'sub' }, `${p.population.toLocaleString()} ${tr('people')} · ${p.n_masts_covering} ${nearby}`)),
-      h('span', { className:'v-when' }, h('b', {}, when), h('span', { className:'sub' }, `${(p.p_silent_24h * 100).toFixed(0)}% · ${tr('cutOffAt')}`)));
+      h('span', { className:'v-when' }, h('b', {}, when), h('span', { className:'sub' }, `${(p.p_silent_24h * 100).toFixed(0)}% · `
+        + (lead !== null && lead > 0 ? tr('inHoursShort').replace('{n}', Math.round(lead)) : tr('cutOffAt')))));
   }));
 }
 
@@ -109,7 +123,10 @@ export function syncBriefLink() {
   if (!el) return;
   const id = state.selectedVillageId;
   el.hidden = !id;
-  if (id) el.href = `report.html#v=${encodeURIComponent(id)}&lang=${state.lang}`;
+  const base = state.base && state.base !== 'data/' ? `&base=${encodeURIComponent(state.base)}` : '';
+  if (id) el.href = `report.html#v=${encodeURIComponent(id)}&lang=${state.lang}${base}`;
+  const rep = document.getElementById('reportBtn');
+  if (rep) rep.href = `report.html#lang=${state.lang}${base}`;
 }
 
 export function zoomTo(id) {
@@ -134,21 +151,33 @@ export function showAlert(id, focus = false) {
     return;
   }
   const levelLabel = String(a.alert_code || a.severity || '').toUpperCase();
-  const content = [h('div', { className:'ewss-phone-head' }, h('span', {}, h('span', { className:'badge SIMULATED' }, 'SIMULATED'), ` EWSS · ${levelLabel}`), h('span', { className:'sub' }, `${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC`)), h('p', {}, `🇱🇹 ${a.instruction_lt || ''}`), h('p', { className:'sub' }, `🇬🇧 ${a.instruction_en || ''}`)];
-  if (a.instruction_pl) content.push(h('p', { lang:'pl', className:'sub' }, `🇵🇱 ${a.instruction_pl}`));
-  if (a.instruction_ru) content.push(h('p', { lang:'ru', className:'sub' }, `🇷🇺 ${a.instruction_ru}`));
+  const content = [h('div', { className:'ewss-phone-head' }, h('span', {}, h('span', { className:'badge SIMULATED' }, 'SIMULATED'), ` EWSS · ${levelLabel}`), h('span', { className:'sub' }, `${String(a.onset_utc || '').slice(0, 16).replace('T', ' ')} UTC`)), h('p', { lang:'lt' }, a.instruction_lt || ''), h('p', { lang:'en', className:'sub' }, a.instruction_en || '')];
+  if (a.instruction_pl) content.push(h('p', { lang:'pl', className:'sub' }, a.instruction_pl));
+  if (a.instruction_ru) content.push(h('p', { lang:'ru', className:'sub' }, a.instruction_ru));
   if (a.translation_review) content.push(h('p', { className:'sub' }, a.translation_review));
   if (a.camf_hex) content.push(h('div', { className:'camf-box' }, 'CAMF hex: ', String(a.camf_hex)));
   content.push(h('p', { className:'sub' }, `${state.lang === 'lt' ? 'Siuntėjas' : 'Sender'}: ${a.sender || ''}`));
   el.replaceChildren(...content);
   if (focus) el.focus();
+  // presentation mode: the warning sits in the side column; bring it into view for the audience
+  if (state.present) {
+    // scroll only the side column (scrollIntoView would also move the page and hide the header)
+    const side = document.querySelector('.side');
+    side.scrollBy({ top: document.getElementById('hAlert').getBoundingClientRect().top - side.getBoundingClientRect().top, behavior: 'smooth' });
+  }
 }
 
 export function renderProvenance(m) {
-  document.getElementById('prov').replaceChildren(...Object.entries(m.provenance || {}).map(([k, v]) => {
-    const status = ['REAL','PARTIAL','INFERRED','SIMULATED'].includes(v.status) ? v.status : 'SIMULATED';
-    return h('div', { className:'prov-row' }, h('span', {}, k.replace(/_/g, ' '), h('span', { className:'sub' }, `${v.source || ''}${v.detail ? ' – ' + v.detail : ''}`)), h('span', { className:`badge ${status}` }, status));
-  }));
+  // a one-line count first, then one collapsed row per layer: name + badge, source and detail on click (UI_PLAN §7.5)
+  const STATUSES = ['REAL','PARTIAL','INFERRED','SIMULATED'];
+  const entries = Object.entries(m.provenance || {}).map(([k, v]) => [k, v, STATUSES.includes(v.status) ? v.status : 'SIMULATED']);
+  const counts = STATUSES.map((st) => [st, entries.filter((e) => e[2] === st).length]).filter(([, n]) => n);
+  const summary = h('p', { className:'prov-summary' }, `${entries.length} ${tr('provLayers')}: `,
+    ...counts.flatMap(([st, n], i) => [i ? ' · ' : '', h('span', { className:`badge ${st}` }, `${n} ${st}`)]));
+  document.getElementById('prov').replaceChildren(summary, ...entries.map(([k, v, status]) =>
+    h('details', { className:'prov-row' },
+      h('summary', {}, h('span', {}, k.replace(/_/g, ' ')), h('span', { className:`badge ${status}` }, status)),
+      h('p', { className:'sub' }, `${v.source || ''}${v.detail ? ' – ' + v.detail : ''}`))));
 }
 
 /** Plan-effect box; disables the plan toggle when meta.json has no plan series. */
@@ -158,9 +187,9 @@ export function renderPlanBox(m) {
     const pb = document.getElementById('planBox');
     pb.style.display = 'block';
     pb.replaceChildren(h('div', { className:'l' }, lt ? 'Plano poveikis (modelis, 0–36 val.) ' : 'What the plan changes (model, 0–36 h) ', h('span', { className:'badge INFERRED' }, 'Inferred')),
-      h('div', {}, `${lt ? 'Daugiausia žmonių be 112' : 'Peak without 112'}: ${m.peak_people_without_112.no_plan.toLocaleString()} → ${m.peak_people_without_112.plan.toLocaleString()}`),
+      h('div', {}, `${lt ? 'Daugiausia žmonių be ryšio' : 'Peak without mobile signal'}: ${m.peak_people_without_112.no_plan.toLocaleString()} → ${m.peak_people_without_112.plan.toLocaleString()}`),
       h('div', {}, `${(m.people_kept_connected ?? 0).toLocaleString()} ${lt ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lt ? 'išvengta žmogaus valandų be ryšio' : 'person-hours saved'}`));
-    const intervals = intervalSummary(m, lt);
+    const intervals = intervalSummary(m, lt, true);
     if (intervals) pb.append(intervals);
     if (m.osnma_unauthenticated_crews_excluded) pb.append(h('div', { className:'sub' },
       lt ? `${m.osnma_unauthenticated_crews_excluded} ekipažų neįtraukta: OSNMA neautentifikuota.` :

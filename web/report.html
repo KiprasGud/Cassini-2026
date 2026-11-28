@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>112 Blackout Forecaster — Storm summary</title>
+<title>Mobile Signal Blackout Forecaster — Storm summary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -90,7 +91,7 @@
 <body>
 <main class="sheet">
   <header>
-    <div class="mark" aria-hidden="true">112</div>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><rect x="3" y="15" width="3.5" height="6" rx="1"/><rect x="8.5" y="11" width="3.5" height="10" rx="1"/><rect x="14" y="7" width="3.5" height="14" rx="1"/><rect x="19.5" y="3" width="3.5" height="18" rx="1" opacity=".35"/></svg></div>
     <div class="head-text">
       <h1 id="repTitle">Storm summary for emergency planners</h1>
       <div id="metaSub" class="sub">Loading scenario…</div>
@@ -112,8 +113,8 @@
     <section class="kpis" id="bfKpis"></section>
     <div class="cols">
       <section class="col">
-        <h2 id="bfChartTitle">Chance of no 112 by hour</h2>
-        <svg id="bfSeries" class="rep-svg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Chance of no 112 by hour for this village"></svg>
+        <h2 id="bfChartTitle">Chance of no mobile signal by hour</h2>
+        <svg id="bfSeries" class="rep-svg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Chance of no mobile signal by hour for this village"></svg>
         <div id="bfChartLegend" class="sub"></div>
       </section>
       <section class="col">
@@ -141,8 +142,8 @@
 
   <div class="cols">
     <section class="col">
-      <h2 id="chartTitle">People without 112 over time</h2>
-      <svg id="timelineSvg" class="rep-svg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Expected people without 112 over time"></svg>
+      <h2 id="chartTitle">People without mobile signal over time</h2>
+      <svg id="timelineSvg" class="rep-svg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Expected people without mobile signal over time"></svg>
       <div id="chartLegend" class="chart-legend"></div>
     </section>
     <section class="col">

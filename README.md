@@ -1,4 +1,4 @@
-# 112 Blackout Forecaster
+# Mobile Signal Blackout Forecaster
 
 The optional CARTO basemap requires an application key. Set `window.CASSINI_CARTO_KEY` before the
 map module loads (for example in a deployment-specific script); without it the map retains its data
@@ -44,7 +44,7 @@ and put ~800 of ~6,000 mobile base stations out of service; their backup batteri
 When they die, people in that area cannot call 112. Each operator sees only its own masts; nobody sees which **communities** go silent across
 all operators (a 112 call works on *any* operator's network) and the power grid together.
 
-The 112 Blackout Forecaster:
+The Mobile Signal Blackout Forecaster:
 
 1. **Forecasts power-line failures** from Copernicus ERA5 storm gusts, ERA5-Land soil moisture, Copernicus
    terrain and forest cover (OSM forest until the Copernicus CLMS tree-cover raster is downloaded).
@@ -106,6 +106,29 @@ python run_pipeline.py            # model + dispatch -> web/data/
 ```
 Account-based data (ERA5, OpenCelliD, CLMS, Sentinel Hub API): see [docs/DATA.md](docs/DATA.md).
 
+### Run it operationally (upcoming storms, all 60 municipalities)
+```powershell
+$env:CASSINI_AREAS_ROOT = "C:\cassini\areas"; python download/prepare_areas.py   # once
+python run_forecast.py --all      # 7-day weather forecast + ensemble -> model for every municipality (~5 min)
+python serve.py                   # map + action plan + "re-plan with my crews and generators" at http://127.0.0.1:8765
+```
+With a local forecast run, the map opens on it: on the municipality hit first, or on **All Lithuania** when
+every municipality is calm. It shows:
+- a Calm / Watch / Warning status for each municipality
+- the 7-day weather (strongest gust, wind, rain, temperature per day) for every municipality, every day, also when calm
+- the municipalities and villages that lose mobile signal first, in local clock time
+- an action plan: which crew takes a generator to which mast, and when
+
+**⟳ Forecast now** (header) fetches the newest weather for all of Lithuania straight from Open-Meteo in the browser,
+so it also works on static hosting: the status and the 7-day weather update in about 2 s. With `serve.py` running it
+then re-runs the model for every municipality (about 5 min) and reloads. A published copy without `serve.py` has no
+forecast run (`web/data/forecast/` is local output), so it opens on the past storm and still shows today's weather.
+The municipality list starts with **All Lithuania**.
+
+Operators can enter the crews and generators each station really has and re-plan with the same model. The
+22 Aug 2026 storm stays as a past event, the validation case, and the auto tour runs on it. Scheduling (every 6 h),
+logs, status rules and security are in [docs/OPERATIONS.md](docs/OPERATIONS.md).
+
 ### Windows notes
 
 Deep paths can exceed Windows path limits when installing packages. Create the environment at a short
@@ -143,7 +166,8 @@ docs/                  PLAN, CONTRACTS, workpackages/, handoff/, MODEL, DATA, SU
 - Mast locations come from OSM (operator unknown) until OpenCelliD is merged (WP03). Exact sites, battery
   capacity and feeder topology belong to operators/ESO — **the pilot ask is RRT-facilitated data sharing.**
 - Battery autonomy is drawn from the published 2–12 h range.
-- Line-risk slopes are judgement; the intercept is calibrated to the national Aug 2026 outage share (WP06 extends this).
+- Line-risk slopes are fitted on PAGD storm incidents (WP06, `validation/line_risk_fit.json`); the intercept is calibrated
+  to the national Aug 2026 outage share. Both need a refit after any input change.
 - The plan effect (people kept connected) is a model output with optimistic assumptions; WP06 audits it.
 - EWSS messages are simulated (CAMF-like JSON, not bit-encoded until WP07 lands).
 

@@ -80,7 +80,7 @@ export function dispatchRows() {
   });
 }
 
-function fileName(kind, ext) { return `112-${kind}-${stamp()}.${ext}`; }
+function fileName(kind, ext) { return `mobile-signal-${kind}-${stamp()}.${ext}`; }
 
 /** Trigger a browser download of `text`. */
 export function download(name, text, mime) {

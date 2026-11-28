@@ -1,5 +1,5 @@
-/* 112 Blackout Forecaster - Web Command Center (WP09). Entry module: loads web/data, wires the UI. */
-import { state, maxHour } from './state.js';
+/* Mobile Signal Blackout Forecaster - Web Command Center (WP09). Entry module: loads web/data, wires the UI. */
+import { state, maxHour, getJson } from './state.js';
 import { status, getData, renderStatus, finishLoading, REQUIRED } from './status.js';
 import { tr, setText } from './i18n.js';
 import { map, buildLayers, addLegend, renderLegend, rebuildLayerControl } from './map.js';
@@ -13,7 +13,21 @@ import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlan
 import { wireExports, applyExportLabels } from './export.js';
 import { readHash, writeHash } from './urlstate.js';
 import { wirePopupActions } from './popup.js';
-import { DETAIL_SLUG, renderNationalBox } from './national.js';
+import { renderNationalBox, renderPicker, paintNational } from './national.js';
+import { setView, wireViews, renderViewButtons, addDistrictMask, VIEWS } from './views.js';
+import { startTour, stopTour, tourRunning, wireTour, retitleTour } from './tour.js';
+import { focusRoadblocks, stopResponse } from './response.js';
+import { resolveSource, go, isForecast } from './source.js';
+import { clock } from './clock.js';
+import { renderSourcePicker, renderStatusPill, renderForecastBanner, renderHitFirst, renderWeather, shownStatus } from './live.js';
+import { renderOrders, wireOrders } from './orders.js';
+import { detectServer, renderOps, renderPlanCompare, refreshOnServer } from './ops.js';
+import { forecastNow, cachedWx, storeWx } from './weather.js';
+
+// saved theme before any data loads (no flash of the wrong theme, also on the error page)
+try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch { /* storage unavailable */ }
+
+const byId = (id) => document.getElementById(id);
 
 function applyLang() {
   const { D } = state;
@@ -21,7 +35,10 @@ function applyLang() {
   setText('titleText', 'title');
   ['tagline', 'introEyebrow', 'introTitle', 'introLead', 'step1h', 'step1d', 'step2h', 'step3h', 'step2d', 'step3d',
     'mapTitle', 'mapSub', 'chartTitle', 'rankSub', 'dispSub', 'provSub', 'ewssQ', 'ewssA', 'osnmaQ', 'osnmaA',
-    'hRank', 'hDisp', 'hAlert', 'hProv', 'emptyHint', 'tabVillages', 'tabCrews', 'tabData'].forEach((k) => setText(k));
+    'hRank', 'hDisp', 'hAlert', 'hProv', 'tabVillages', 'tabCrews', 'tabData', 'tabOrders', 'hOrders', 'ordFooter',
+    'hOps', 'opsSub', 'ordPrint', 'ordCopy', 'rankSortSoon', 'rankSortLikely', 'moreShow'].forEach((k) => setText(k));
+  setText('emptyHint', isForecast() ? 'emptyHintForecast' : 'emptyHint');
+  if (isForecast()) setText('step1d', 'step1dForecast');
   setText('lblPeople', 'peopleLbl'); setText('lblVill', 'villLbl'); setText('lblMasts', 'mastsLbl'); setText('lblCrews', 'crewsLbl');
   setText('hintPeople'); setText('hintVill'); setText('hintMasts'); setText('hintCrews');
   setText('planOff'); setText('planOn');
@@ -33,17 +50,34 @@ function applyLang() {
   syncBriefLink();
   document.getElementById('storyBtn').textContent = state.storyTimer ? tr('storyStop') : tr('storyBtn');
   document.getElementById('play').textContent = state.playTimer ? tr('pauseBtn') : tr('playBtn');
-  document.getElementById('villageSearch').placeholder = tr('searchPlaceholder');
+  document.getElementById('villageSearch').placeholder = searchPlaceholder();
+  document.title = tr('docTitle');
   document.getElementById('langBtn').textContent = state.lang === 'en' ? 'LT' : 'EN';
+  document.getElementById('presentBtn').textContent = tr(state.present ? 'presentExit' : 'presentBtn');
+  document.getElementById('tourBtn').textContent = tr(tourRunning() ? 'tourStop' : 'tourBtn');
+  renderViewButtons();
+  retitleTour();
+  if (state.D && state.D.meta) {
+    renderProvenance(state.D.meta); renderSourcePicker(); renderStatusPill(); renderForecastBanner(); renderHitFirst();
+    renderOrders(); renderOps(); renderPlanCompare(); renderWeather();
+    if (state.D.national && state.D.municipalities) { renderPicker(); renderNationalBox(); }
+  }
   document.querySelector('.skip-link').textContent = tr('skipMap');
-  for (const [id, key] of [['themeBtn','themeLabel'], ['map','mapLabel'], ['slider','sliderLabel'], ['stepBack','stepBackLabel'], ['stepFwd','stepFwdLabel'], ['speedBtn','speedLabel']]) document.getElementById(id).setAttribute('aria-label', tr(key));
+  for (const [id, key] of [['themeBtn','themeLabel'], ['map','mapLabel'], ['slider','sliderLabel'], ['stepBack','stepBackLabel'], ['stepFwd','stepFwdLabel'], ['speedBtn','speedLabel'],
+    ['muniPicker', 'ariaMuni'], ['scenarioPicker', 'ariaScenario'], ['moreSummary', 'ariaMore'], ['viewSeg', 'ariaViews'], ['tabs', 'ariaTabs'],
+    ['villageSearch', 'ariaSearch'], ['storyClose', 'storyCloseLabel'], ['introClose', 'introHide']]) { const el = byId(id); if (el) el.setAttribute('aria-label', tr(key)); }
+  for (const [id, key] of [['tourBtn', 'tourTitle'], ['presentBtn', 'presentTitle'], ['liveNodesBtn', 'liveNodesTitle'], ['langBtn', 'langTitle'], ['fcNowBtn', 'fcNowTitle']]) byId(id).title = tr(key);
+  byId('liveNodesBtn').textContent = tr('liveNodesBtn');
+  byId('fcNowBtn').textContent = tr('fcNowBtn');
+  document.querySelector('.side .seg').setAttribute('aria-label', tr('ariaPlanSeg'));
+  document.querySelector('.rank-sort').setAttribute('aria-label', tr('ariaSort'));
   document.querySelector('#timelineTable caption').textContent = tr('chartCaption');
   const headers = document.querySelectorAll('#timelineTable th');
   [tr('chartHour'), tr('chartNoPlan'), tr('chartPlan')].forEach((label, i) => { headers[i].textContent = label; });
-  document.querySelectorAll('#keyMoments button').forEach((button) => { button.textContent = `${tr(button.dataset.label)} · T+${button.dataset.hour}`; });
+  document.querySelectorAll('#keyMoments button').forEach((button) => { button.textContent = `${tr(button.dataset.label)} · ${clock(button.dataset.hour, 0)}`; });
   document.querySelectorAll('#timelineMarks option').forEach((option) => { option.label = tr(option.dataset.label); });
   document.querySelector('#bottomnav [data-nav="map"]').textContent = tr('navMap');
-  [['villages', 'tabVillages'], ['crews', 'tabCrews'], ['data', 'tabData']].forEach(([k, kk]) => {
+  [['villages', 'tabVillages'], ['orders', 'navOrders'], ['crews', 'tabCrews'], ['data', 'tabData']].forEach(([k, kk]) => {
     document.querySelector(`#bottomnav [data-nav="${k}"]`).textContent = tr(kk);
   });
   renderStatus();
@@ -70,7 +104,6 @@ function updateFooter() {
 function wireControls() {
   const slider = document.getElementById('slider');
   slider.max = String(maxHour());
-  try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch { /* storage unavailable */ }
   document.getElementById('themeBtn').addEventListener('click', () => {
     const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = dark ? 'light' : 'dark';
@@ -88,7 +121,7 @@ function wireControls() {
   const batteries = state.D.masts.features.map((f) => Number(f.properties.battery_h)).filter((n) => Number.isFinite(n) && n >= 0);
   for (const [label, hour] of [['kmOnset', 0], ['kmFirst', first], ['kmPeak', peak], ['kmBattery', batteries.length ? Math.round(Math.min(...batteries)) : Infinity]]) {
     if (!Number.isFinite(hour) || hour > maxHour()) continue;
-    const button = document.createElement('button'); button.type = 'button'; button.className = 'km-btn'; button.dataset.label = label; button.dataset.hour = hour; button.textContent = `${tr(label)} · T+${hour}`;
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'km-btn'; button.dataset.label = label; button.dataset.hour = hour; button.textContent = `${tr(label)} · ${clock(hour, 0)}`;
     button.addEventListener('click', () => { stopStory(); stopPlay(); setT(hour); });
     document.getElementById('keyMoments').appendChild(button);
     const option = document.createElement('option'); option.value = hour; option.dataset.label = label; option.label = tr(label); document.getElementById('timelineMarks').appendChild(option);
@@ -96,11 +129,11 @@ function wireControls() {
   const crewWin = responseWindow();
   if (crewWin) {
     const hour = Math.floor(crewWin[0] + 0.25);
-    const button = document.createElement('button'); button.type = 'button'; button.className = 'km-btn km-crews'; button.dataset.label = 'kmCrews'; button.dataset.hour = hour; button.textContent = `${tr('kmCrews')} · T+${hour}`;
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'km-btn km-crews'; button.dataset.label = 'kmCrews'; button.dataset.hour = hour; button.textContent = `${tr('kmCrews')} · ${clock(hour, 0)}`;
     button.addEventListener('click', () => { stopStory(); playResponse(); });
     document.getElementById('keyMoments').appendChild(button);
   }
-  wireResponse({ setT, setPlan, before: stopPlay, user: stopStory });
+  wireResponse({ setT, setPlan, before: () => { stopPlay(); if (state.view !== 'crews') setView('crews', { fit: false }); }, user: stopStory });
   document.getElementById('planOff').addEventListener('click', () => setPlan(false));
   document.getElementById('planOn').addEventListener('click', () => setPlan(true));
   document.getElementById('planToggle').addEventListener('change', (ev) => {
@@ -130,7 +163,7 @@ function wireControls() {
   document.getElementById('introClose').addEventListener('click', () => setIntro(false));
   document.getElementById('introOpen').addEventListener('click', () => setIntro(true));
   let hidden = false;
-  try { hidden = localStorage.getItem('introHidden') === '1'; } catch { /* ignore */ }
+  try { hidden = localStorage.getItem('introHidden') !== '0'; /* collapsed by default: map above the fold (UI_PLAN §5.1) */ } catch { /* ignore */ }
   setIntro(!hidden);
   window.addEventListener('resize', () => map.invalidateSize());
   slider.addEventListener('input', (ev) => {
@@ -138,13 +171,19 @@ function wireControls() {
     setT(+ev.target.value);
   });
   document.getElementById('play').addEventListener('click', togglePlay);
-  document.getElementById('storyBtn').addEventListener('click', startStory);
+  document.getElementById('storyBtn').addEventListener('click', storyStart);
+  byId('fcNowBtn').addEventListener('click', forecastNowClick);
+  document.getElementById('presentBtn').addEventListener('click', () => setPresent(!state.present));
+  document.getElementById('tourBtn').addEventListener('click', () => (tourRunning() ? stopTour() : tourStart()));
   document.getElementById('storyClose').addEventListener('click', stopStory);
   document.getElementById('liveNodesBtn').addEventListener('click', toggleLiveNodes);
   document.getElementById('langBtn').addEventListener('click', () => {
     state.lang = state.lang === 'en' ? 'lt' : 'en';
     applyLang();
   });
+  for (const [id, k] of [['rankSortSoon', 'soon'], ['rankSortLikely', 'likely']]) {
+    document.getElementById(id).addEventListener('click', () => { state.rankSort = k; setT(state.t); });
+  }
   document.getElementById('villageSearch').addEventListener('input', (ev) => {
     state.villageQuery = ev.target.value;
     setT(state.t);
@@ -158,7 +197,14 @@ function wireControls() {
   });
 
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') { map.closePopup(); stopStory(); if (!introWrap.hidden) setIntro(false); return; }
+    if (ev.key === 'Escape' && tourRunning()) { stopTour(); return; }
+    if (ev.key === 'Escape') {
+      // the first Esc closes a popup or the story; with nothing else open it leaves presentation mode
+      const busy = Boolean(document.querySelector('.leaflet-popup') || state.storyTimer);
+      map.closePopup(); stopStory(); if (!introWrap.hidden) setIntro(false);
+      if (!busy && state.present) setPresent(false);
+      return;
+    }
     if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(ev.target.tagName) || ev.target.isContentEditable) return;
     if (ev.code === 'Space') { ev.preventDefault(); document.getElementById('play').click(); }
     if (ev.code === 'ArrowRight') { stopStory(); setT(state.t + 1); }
@@ -167,26 +213,180 @@ function wireControls() {
       const chk = document.getElementById('planToggle');
       if (!chk.disabled) setPlan(!chk.checked);
     }
-    if (ev.key === 's' || ev.key === 'S') startStory();
+    if (ev.key === 's' || ev.key === 'S') storyStart();
+    if (ev.key === 'f' || ev.key === 'F') setPresent(!state.present);
+    if (ev.key === 't' || ev.key === 'T') { if (tourRunning()) stopTour(); else tourStart(); }
+    if (/^[1-4]$/.test(ev.key)) { stopStory(); setView(VIEWS[Number(ev.key) - 1]); }
     if (ev.key === 'c' || ev.key === 'C') { stopStory(); playResponse(); }
   });
 }
 
+/* Presentation mode (UI_PLAN §5.2): map, two headline numbers, chart and the EWSS warning on one projector screen.
+   The warning block is moved into the side column while presenting and put back afterwards. */
+const alertParts = ['hAlert', 'alert', 'briefLink'];
+let alertHome = null;
+function setPresent(on) {
+  state.present = Boolean(on);
+  document.body.classList.toggle('present', state.present);
+  const btn = document.getElementById('presentBtn');
+  btn.setAttribute('aria-pressed', String(state.present));
+  btn.textContent = tr(state.present ? 'presentExit' : 'presentBtn');
+  const nodes = alertParts.map((id) => document.getElementById(id));
+  if (state.present && !alertHome) {
+    alertHome = { parent: nodes[0].parentNode, before: nodes[nodes.length - 1].nextSibling };
+    const box = document.createElement('div');
+    box.className = 'present-alert';
+    box.append(...nodes);
+    document.querySelector('.side .chart-card').before(box); // above the chart, so a clicked village's warning is in view
+  } else if (!state.present && alertHome) {
+    const box = nodes[0].parentNode;
+    for (const n of nodes) alertHome.parent.insertBefore(n, alertHome.before);
+    box.remove();
+    alertHome = null;
+  }
+  requestAnimationFrame(() => {
+    map.invalidateSize();
+    if (state.layers.villages && !state.selectedVillageId) { try { map.fitBounds(state.layers.villages.getBounds().pad(0.04)); } catch { /* keep view */ } }
+  });
+  writeHash();
+}
+
+/** The presentation tour shows the past storm case (it needs a storm); from a forecast it switches over first. */
+function tourStart() {
+  if (state.mode === 'storm' && !state.allLt) startTour();
+  else go({ src: 'storm', tour: '1' });
+}
+
+/** Story mode narrates a storm: a calm forecast or All Lithuania switches to the storm case first. */
+function storyStart() {
+  if (!state.allLt && (state.mode === 'storm' || (shownStatus() && shownStatus() !== 'calm'))) startStory();
+  else go({ src: 'storm', story: '1' });
+}
+
+/** "Filter villages (e.g. A, B)" with the two largest villages of the area shown. */
+function searchPlaceholder() {
+  const vs = ((state.D.villages || {}).features || []).map((f) => f.properties).filter((p) => p.name)
+    .sort((a, b) => (b.population || 0) - (a.population || 0));
+  return vs.length >= 2 ? tr('searchPlaceholderAny').replace('{a}', vs[0].name).replace('{b}', vs[1].name) : tr('searchPlaceholderEmpty');
+}
+
+/* ---------- All Lithuania: no municipality loaded, an empty district so every panel still renders ---------- */
+const EMPTY_FC = () => ({ type: 'FeatureCollection', features: [] });
+function allLtData(D) {
+  const n = D.national || {};
+  let bbox = [20.9, 53.85, 26.9, 56.45];
+  try { const b = L.geoJSON(D.municipalities).getBounds(); bbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; } catch { /* Lithuania box */ }
+  const hours = n.hours || Array.from({ length: 37 }, (_, i) => i);
+  const live = n.scope === 'forecast';
+  const c = n.status_counts || {};
+  D.meta = {
+    all_lt: true, area: tr('allLt'), storm: n.storm || '', bbox, hours, simulations: 0, villages: 0, masts: 0, crews: [], provenance: {},
+    // a forecast has no common T+0 across municipalities: no national series (the national box shows the counts)
+    expected_people_without_112: live ? hours.map(() => 0) : n.expected_people_without_112 || hours.map(() => 0),
+    ...(live ? {} : { expected_people_without_112_plan: n.expected_people_without_112_plan, peak_people_without_112: n.peak_people_without_112,
+      people_kept_connected: n.people_kept_connected, people_hours_avoided_0_36: n.people_hours_avoided_0_36 }),
+    storm_start_utc: live ? String(n.issued_utc || '').replace(/Z$/, '') : n.storm_start_utc,
+    ...(live ? { scenario: { kind: 'forecast', status: c.warning ? 'warning' : c.watch ? 'watch' : 'calm', issued_utc: n.issued_utc } } : {}),
+  };
+  D.villages = EMPTY_FC();
+  D.masts = EMPTY_FC();
+}
+
+/* ---------- Forecast now (browser weather; plus the model on serve.py) and the everyday weather ---------- */
+function wxMsg(text, cls = '') {
+  const el = byId('fcNowMsg');
+  el.textContent = text;
+  el.className = `fc-now-msg ${cls}`;
+  el.hidden = !text;
+}
+
+function applyWx(wx) {
+  state.wx = wx;
+  const n = state.D.national;
+  if (n && n.scope === 'forecast') { // only a forecast map takes today's status; the storm case stays the storm
+    const by = Object.fromEntries(wx.municipalities.map((r) => [r.slug, r]));
+    for (const r of n.municipalities || []) r.wx = by[r.slug] || null;
+    paintNational(state.t);
+    renderPicker();
+    renderStatusPill();
+  }
+  renderWeather();
+}
+
+async function loadWx(ensemble, progress = () => {}) {
+  const fc = state.D.municipalities || await getJson('data/municipalities.geojson');
+  if (!fc || !fc.features) throw new Error('municipalities.geojson missing');
+  const wx = await forecastNow(fc, { ensemble, onProgress: progress });
+  storeWx(wx);
+  applyWx(wx);
+  return wx;
+}
+
+let wxBusy = false;
+async function forecastNowClick() {
+  if (wxBusy) return;
+  wxBusy = true;
+  const btn = byId('fcNowBtn');
+  btn.disabled = true;
+  try {
+    wxMsg(tr('fcNowFetching'));
+    const wx = await loadWx(true, (k) => wxMsg(tr(k === 'ensemble' ? 'fcNowEnsemble' : 'fcNowFetching')));
+    const c = wx.status_counts;
+    wxMsg(tr('fcNowDone').replace('{t}', clockNow()).replace('{w}', c.warning).replace('{a}', c.watch).replace('{c}', c.calm));
+    if (state.server) {
+      wxMsg(tr('fcNowModel'));
+      await refreshOnServer((line) => wxMsg(`${tr('fcNowModel')} ${line}`));
+    }
+  } catch (e) {
+    wxMsg(tr('fcNowFail').replace('{e}', String((e && e.message) || e)), 'bad');
+  } finally {
+    wxBusy = false;
+    btn.disabled = false;
+  }
+}
+
+const clockNow = () => new Intl.DateTimeFormat(state.lang === 'lt' ? 'lt-LT' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Vilnius' }).format(new Date());
+
+/** Everyday data: the run's own 7-day weather when it is fresh, else a browser fetch (about 2 s with the ensemble). */
+async function autoWx() {
+  const cached = cachedWx(true);
+  if (cached) { applyWx(cached); return; }
+  const n = state.D.national;
+  const age = state.run ? (Date.now() - Date.parse(state.run.generated_utc || state.run.issued_utc)) / 3600000 : Infinity;
+  const fresh = state.mode === 'live' && n && (n.municipalities || []).some((r) => r.daily) && age < 12;
+  if (fresh || state.mode === 'plan') return;
+  state.wxLoading = true;
+  renderWeather();
+  try { await loadWx(true); } catch { /* offline: the weather card says there is no data yet */ }
+  state.wxLoading = false;
+  renderWeather();
+}
+
 async function init() {
   const { D } = state;
-  // a municipality chosen on the national map (#m=<slug>) loads its own data folder (C09 v2)
-  const view0 = readHash();
-  if (view0.m && view0.m !== DETAIL_SLUG) {
-    state.muni = view0.m;
-    state.base = `data/m/${view0.m}/`;
+  // data source: the latest live forecast by default, or the past storm case, a saved plan, a municipality
+  await resolveSource();
+  const [, todayMeta] = await Promise.all([detectServer(), getData('scenarios/today/meta.json', true)]);
+  state.todayMeta = todayMeta;
+  if (state.mode === 'live') {
+    [D.national, D.municipalities, D.fireStations] = await Promise.all([
+      state.natPre || getData(state.natBase + 'national.json', 'abs'), getData(state.natBase + 'municipalities.geojson', 'abs'),
+      getData('fire_stations.geojson', true)]);
+  } else if (state.mode === 'storm') {
+    // national layers only when the root meta.json says a national run exists (no 404s in district mode)
+    const rootMeta = await getData('meta.json', true);
+    if (rootMeta && rootMeta.national) {
+      [D.national, D.municipalities, D.fireStations] = await Promise.all(
+        ['national.json', 'municipalities.geojson', 'fire_stations.geojson'].map((f) => getData(f, true)));
+    }
   }
-  // national layers only when the root meta.json says a national run exists (no 404s in district mode)
-  const rootMeta = await getData('meta.json', true);
-  if (rootMeta && rootMeta.national) {
-    [D.national, D.municipalities, D.fireStations] = await Promise.all(
-      ['national.json', 'municipalities.geojson', 'fire_stations.geojson'].map((f) => getData(f, true)));
+  if (state.allLt && !D.national) { // no national files (district-only setup): open the detailed district instead
+    state.allLt = false; state.muni = null; state.base = 'data/';
   }
-  [D.meta, D.villages, D.masts, D.lines, D.routes, D.depots, D.blocked, D.s1, D.alerts, D.osnmaTrack, D.nodes] = await Promise.all([
+  document.body.classList.toggle('all-lt', Boolean(state.allLt));
+  document.body.classList.toggle('mode-live', state.mode === 'live');
+  if (state.allLt) allLtData(D);
+  else [D.meta, D.villages, D.masts, D.lines, D.routes, D.depots, D.blocked, D.s1, D.alerts, D.osnmaTrack, D.nodes, D.detours] = await Promise.all([
     'meta.json',
     'villages.geojson',
     'masts.geojson',
@@ -198,6 +398,7 @@ async function init() {
     'alerts.json',
     'osnma_track.geojson',
     'nodes.json',
+    'detours.geojson',
   ].map((f) => getData(f)));
 
   if (!D.meta || !D.villages || !D.masts) {
@@ -222,15 +423,27 @@ async function init() {
   document.getElementById('scenario').textContent =
     `${m.area} · ${m.storm}`;
   document.getElementById('scenario').title = `${m.simulations} Monte Carlo runs · ${m.villages} villages, ${m.masts} masts`;
-  renderNationalBox();
+  renderNationalBox(); // replaces the chip text and title when national data exists
+  renderSourcePicker();
+  renderStatusPill();
+  renderForecastBanner();
+  renderHitFirst();
 
   buildLayers(m);
   if (D.nodes) renderNodesLayer(D.nodes);
   addLegend();
+  addDistrictMask();
+  wireViews({ setPlan, setT });
+  wireTour({ setPresent, setT, setPlan, setView, showTab, showAlert, zoomTo, playResponse, stopResponse,
+    focusRoadblocks, stopStory, fitDistrict: () => { try { map.fitBounds(state.layers.villages.getBounds().pad(0.04)); } catch { /* keep view */ } } });
   renderProvenance(m);
   renderDispatch();
   renderCrewStat();
   renderPlanBox(m);
+  renderOrders();
+  wireOrders();
+  renderOps();
+  renderPlanCompare();
   wireControls();
   wirePopupActions();
   wireExports();
@@ -249,7 +462,12 @@ async function init() {
 
   applyLang();
   setT(view.h ?? 0);
+  setView(state.allLt ? 'lt' : view.mapView || 'forecast');
   if (village) zoomTo(village);
+  if (view.present) setPresent(true);
+  if (view.tour && state.mode === 'storm' && !state.allLt) setTimeout(startTour, 600);
+  if (/(?:^|[#&])story=1(?:&|$)/.test(location.hash) && state.mode === 'storm' && !state.allLt) setTimeout(startStory, 600);
+  autoWx();
   state.hashReady = true;
   writeHash();
   requestAnimationFrame(() => map.invalidateSize());

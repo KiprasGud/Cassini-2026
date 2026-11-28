@@ -97,6 +97,20 @@ Network codes assumed: 01 Telia, 02 Bitė, 03 Tele2 (verify).
 Then re-run `python run_pipeline.py`. The provenance table on the map turns from SIMULATED to REAL as data
 arrives.
 
+## Weather forecast for operations (no account)
+```
+python download/get_forecast.py      # 7 days, every area profile + data/raw/forecast (district)
+python run_forecast.py --all         # fetch + model for all 60 municipalities -> web/data/forecast/<run>/
+python run_pipeline.py --scenario forecast   # district only -> web/data/scenarios/today/
+```
+Sources:
+- Open-Meteo forecast API (`api.open-meteo.com/v1/forecast`, "best_match" models)
+- Open-Meteo ensemble API (`ensemble-api.open-meteo.com/v1/ensemble`, `ecmwf_ifs025`, 51 members)
+
+Both are CC BY 4.0; credit "Weather data by Open-Meteo.com". A full fetch is about 400 grid points; the free tier
+allows about 600 location-calls a minute, so the script waits and retries on HTTP 429. Operations, scheduling and
+logs: [OPERATIONS.md](OPERATIONS.md).
+
 ## National run (all 60 municipalities)
 1. `python download/get_osm.py --pbf`: Geofabrik `lithuania-latest.osm.pbf` (extract of 2026-11-28 01:50 UTC,
    ODbL) to `data/raw/osm_lt/` (layers, `municipalities.gpkg`, `eldership.gpkg`, road network parquet).

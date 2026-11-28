@@ -5,7 +5,7 @@
 import { state } from './state.js';
 import { tr } from './i18n.js';
 import { h } from './dom.js';
-import { crewPopup } from './popup.js';
+import { crewPopup, blockedPopup } from './popup.js';
 
 const TEAL = '#2B746E';
 const AMBER = '#9A6200';
@@ -19,6 +19,105 @@ const BOLT = '<path d="M22.5 9 L14 22 H20 L18 31 L27 17.5 H21Z" fill="#FFFFFF"/>
 const CROSS = '<path d="M14 14 L26 26 M26 14 L14 26" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>';
 const icon = (html, cls, s) => L.divIcon({ className: cls, html, iconSize: [s, s], iconAnchor: [s / 2, s / 2], popupAnchor: [0, -s / 2] });
 const failed = (p) => String((p && p.osnma) || '').startsWith('FAILED');
+
+/* Roadblocks on the crews' way (pipeline: routes.geojson avoided_ids / crossed_ids, detours.geojson, blocked_roads
+   block_id). Purple = road trees may block (same hue as the blocked-road layer). */
+const PURPLE = '#6B3FA0';
+const NO_ENTRY = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#FFFFFF"/><circle cx="20" cy="20" r="14" fill="${PURPLE}"/><rect x="11" y="17" width="18" height="6" rx="2" fill="#FFFFFF"/></svg>`;
+const CLEARED = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#FFFFFF"/><circle cx="20" cy="20" r="14" fill="${TEAL}"/><path d="M13 20.5 L18 25.5 L27.5 15" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+export const RB_ICONS = { NO_ENTRY, CLEARED };
+const ids = (v) => String(v || '').split(',').filter(Boolean);
+const midpoint = (pts) => pts[Math.floor(pts.length / 2)] || pts[0];
+
+/** Fraction (0..1) of the leg's road distance at the route vertex nearest to `ll`. */
+function fracNear(leg, ll) {
+  let best = 0, bd = Infinity;
+  leg.pts.forEach((p, i) => { const d = p.distanceTo(ll); if (d < bd) { bd = d; best = i; } });
+  const total = leg.cum[leg.cum.length - 1] || 1;
+  return leg.cum[best] / total;
+}
+
+/** Block markers and the route a crew did not take, per leg. */
+function buildRoadblocks(group) {
+  const { D } = state;
+  const byId = new Map(((D.blocked || {}).features || []).filter((f) => f.properties.block_id).map((f) => [String(f.properties.block_id), f]));
+  R.blocks = [];
+  if (!byId.size) return;
+  const drawn = new Map();
+  const blockMarker = (id) => {
+    if (drawn.has(id)) return drawn.get(id);
+    const f = byId.get(id);
+    if (!f) return null;
+    const pts = flatten(f.geometry);
+    if (!pts.length) return null;
+    L.polyline(pts, { color: '#FFFFFF', weight: 9, opacity: 0.9, interactive: false }).addTo(group);
+    L.polyline(pts, { color: PURPLE, weight: 5, opacity: 1, dashArray: '6 5' }).bindPopup(() => blockedPopup(f.properties)).addTo(group);
+    const m = L.marker(midpoint(pts), { icon: icon(NO_ENTRY, 'rb-icon rb-open', 24), zIndexOffset: 1500, keyboard: false,
+      title: tr('rbTitle') }).bindPopup(() => blockedPopup(f.properties))
+      // short permanent label so the audience can read what the symbol means without clicking
+      .bindTooltip('', { permanent: true, direction: drawn.size % 2 ? 'left' : 'right', offset: [drawn.size % 2 ? -12 : 12, 0], className: 'rb-label', interactive: false }).addTo(group);
+    const b = { id, f, marker: m, at: midpoint(pts), state: 'open', passedAt: Infinity };
+    drawn.set(id, b);
+    R.blocks.push(b);
+    return b;
+  };
+  const naive = new Map(((D.detours || {}).features || []).map((f) => [`${f.properties.crew}|${f.properties.mast_id}`, f]));
+  for (const leg of R.legs) {
+    leg.blocks = [];
+    for (const id of ids(leg.p.avoided_ids)) { const b = blockMarker(id); if (b) leg.blocks.push({ b, kind: 'avoided' }); }
+    for (const id of ids(leg.p.crossed_ids)) {
+      const b = blockMarker(id);
+      if (!b) continue;
+      const frac = fracNear(leg, b.at);
+      b.passedAt = Math.min(b.passedAt, leg.p.depart_h + frac * (leg.p.arrive_h - leg.p.depart_h));
+      leg.blocks.push({ b, kind: 'crossed', frac });
+    }
+    const nf = naive.get(`${leg.p.crew}|${leg.p.mast_id}`);
+    if (nf) {
+      leg.naive = L.polyline(flatten(nf.geometry), { color: PURPLE, weight: 3, opacity: 0.8, dashArray: '2 6', lineCap: 'round' })
+        .bindTooltip(() => h('span', {}, tr('rbNaive'))).addTo(group);
+    }
+  }
+}
+
+/** Fly the map to the roadblocks on crew routes and the roads not taken (used by the auto tour). Returns false when there are none. */
+export function focusRoadblocks(mode = 'all') {
+  if (!state.map || !(R.blocks || []).length) return false;
+  // 'detour': the road a crew did not take, its block and the route it drove instead (falls back to 'all')
+  const det = mode === 'detour' ? R.legs.find((l) => l.naive) : null;
+  if (det) {
+    const b = det.naive.getBounds();
+    (det.blocks || []).forEach((x) => b.extend(x.b.at));
+    b.extend(det.done.getBounds().isValid() ? det.done.getBounds() : L.latLngBounds(det.pts));
+    state.map.flyToBounds(b.pad(0.25), { duration: 0.9, maxZoom: 14 });
+    return true;
+  }
+  const b = L.latLngBounds(R.blocks.map((x) => x.at));
+  R.legs.forEach((l) => { if (l.naive) b.extend(l.naive.getBounds()); });
+  state.map.flyToBounds(b.pad(0.3), { duration: 0.9, maxZoom: 13 });
+  return true;
+}
+
+/** Block marker state at hour tf: a crossed road turns "passed" when the first crew gets there (plan on); any block
+    turns "cleared" at its cleared_by_h (model estimate). */
+function paintRoadblocks(tf, on) {
+  for (const leg of R.legs) if (leg.naive) leg.naive.setStyle({ opacity: on ? 0.85 : 0.3 });
+  for (const b of R.blocks || []) {
+    const cl = Number(b.f.properties.cleared_by_h);
+    const st = on && tf >= b.passedAt ? 'passed' : (Number.isFinite(cl) && tf >= cl ? 'cleared' : 'open');
+    const pb = Math.round(Number(b.f.properties.p_block) * 100);
+    const text = st === 'open' ? tr('rbLabelOpen').replaceAll('{p}', Number.isFinite(pb) ? pb : '–')
+      : tr(st === 'passed' ? 'rbLabelPassed' : 'rbLabelCleared');
+    if (b.label !== text) { b.label = text; b.marker.setTooltipContent(text); }
+    const te = b.marker.getTooltip() && b.marker.getTooltip().getElement();
+    if (te) te.classList.toggle('rb-ok', st !== 'open');
+    if (st === b.state) continue;
+    b.state = st;
+    b.marker.setIcon(icon(st === 'open' ? NO_ENTRY : CLEARED, `rb-icon rb-${st}`, 24));
+    const el = b.marker.getElement && b.marker.getElement();
+    if (el) el.title = tr(st === 'open' ? 'rbTitle' : st === 'passed' ? 'rbPassed' : 'rbCleared');
+  }
+}
 
 /** "T+2:34" style clock for a fractional hour. */
 export function clock(tf) {
@@ -64,6 +163,13 @@ function buildEvents() {
   legs.forEach((l) => ev.push({ t: l.p.arrive_h, kind: l.p.on_time ? 'ok' : 'late', leg: l,
     text: tr(l.p.on_time ? 'rsArrive' : 'rsArriveLate').replaceAll('{c}', l.p.crew).replaceAll('{m}', l.p.mast_id).replaceAll('{p}', Math.round(l.p.people_value || 0).toLocaleString())
       .replaceAll('{b}', Math.abs(l.p.deadline_h - l.p.arrive_h).toFixed(1)) }));
+  const fmt1 = (v) => Number(v).toLocaleString(state.lang === 'lt' ? 'lt-LT' : 'en-GB', { maximumFractionDigits: 1 });
+  legs.filter((l) => Number(l.p.avoided_blocks) > 0).forEach((l) => ev.push({ t: l.p.depart_h + 0.02, kind: 'detour', leg: l,
+    text: tr('rsDetour').replaceAll('{c}', l.p.crew).replaceAll('{n}', l.p.avoided_blocks)
+      .replaceAll('{p}', Math.round(Number(l.p.avoided_p_max) * 100)).replaceAll('{d}', fmt1(l.p.detour_min)) }));
+  legs.forEach((l) => (l.blocks || []).filter((x) => x.kind === 'crossed').forEach((x) => ev.push({
+    t: l.p.depart_h + x.frac * (l.p.arrive_h - l.p.depart_h), kind: 'cross', leg: l,
+    text: tr('rsCross').replaceAll('{c}', l.p.crew).replaceAll('{p}', Math.round(Number(x.b.f.properties.p_block) * 100)) })));
   const last = legs.reduce((a, b) => (b.p.arrive_h > a.p.arrive_h ? b : a));
   const onTime = legs.filter((l) => l.p.on_time).length;
   ev.push({ t: last.p.arrive_h + 0.01, kind: 'done', text: tr('rsAllDone').replaceAll('{n}', legs.length).replaceAll('{k}', onTime) });
@@ -107,6 +213,7 @@ export function buildResponseLayer() {
     R.held.push({ crew: c.crew, depot: c.depot, marker: m });
     m.addTo(group);
   });
+  buildRoadblocks(group);
   R.events = buildEvents();
   R.group = group;
   return group;
@@ -177,6 +284,7 @@ export function paintResponse(tf) {
       c.marker.setPopupContent(() => crewPopup(c.active.p));
     }
   }
+  paintRoadblocks(tf, on);
   if (replaying) document.getElementById('tlabel').textContent = `${clock(tf)} · ${tr('rsReplayTag')}`;
   renderHud(tf);
   paintGantt(tf);
@@ -207,26 +315,29 @@ function stat(v, l, cls) { return h('div', { className: `rs-stat ${cls || ''}` }
 function renderHud(tf) {
   const el = R.hud;
   if (!el) return;
-  if (!R.legs.length) { el.hidden = true; return; }
+  // only the crew view shows the panel (UI_PLAN §4.8); a running replay always does
+  if (!R.legs.length || (state.view && state.view !== 'crews' && !R.raf)) { el.hidden = true; return; }
   el.hidden = false;
   const on = state.usePlan;
   R.hudBtn.textContent = R.raf ? tr('rsStop') : tr('rsPlay');
+  R.hudBtn.removeAttribute('title');
   el.classList.toggle('off', !on && !R.raf);
   if (!on && !R.raf) {
-    R.hudBody.replaceChildren(h('div', { className: 'rs-title' }, tr('rsTitle')), h('p', { className: 'rs-note' }, tr('rsOffNote').replaceAll('{n}', R.crews.length)));
+    // plan off: only the replay button shows (UI_PLAN §4.8); the explanation stays as its tooltip
+    R.hudBody.replaceChildren();
+    R.hudBtn.title = tr('rsOffNote').replaceAll('{n}', R.crews.length);
     return;
   }
   const arrived = R.legs.filter((l) => tf >= l.p.arrive_h);
   const driving = R.crews.filter((c) => c.mode === 'drive').length;
   const ready = R.crews.filter((c) => c.mode === 'ready').length;
-  const people = Math.round(arrived.reduce((a, l) => a + (Number(l.p.people_value) || 0), 0));
   const kids = [h('div', { className: 'rs-title' }, `${tr('rsTitle')} · `, h('span', { className: 'rs-clock' }, clock(tf))),
-    h('div', { className: 'rs-stats' }, stat(ready, tr('rsReady'), 'idle'), stat(driving, tr('rsDriving'), 'drive'), stat(`${arrived.length}/${R.legs.length}`, tr('rsGens'), 'gen')),
-    h('div', { className: 'rs-people' }, h('b', {}, people.toLocaleString()), ` ${tr('rsPeople')}`)];
+    h('div', { className: 'rs-stats' }, stat(ready, tr('rsReady'), 'idle'), stat(driving, tr('rsDriving'), 'drive'), stat(`${arrived.length}/${R.legs.length}`, tr('rsGens'), 'gen'))];
+  // the planner's people_value sum is not shown here: the headline is meta.people_kept_connected (UI_PLAN §6)
   const bar = h('div', { className: 'rs-progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': R.legs.length, 'aria-valuenow': arrived.length });
   const fill = h('i'); fill.style.width = `${(arrived.length / R.legs.length * 100).toFixed(0)}%`; bar.append(fill);
   kids.push(bar);
-  const seen = R.events.filter((e) => e.t <= tf + 1e-6).slice(-4).reverse();
+  const seen = R.events.filter((e) => e.t <= tf + 1e-6).slice(-3).reverse();
   if (seen.length) kids.push(h('ol', { className: 'rs-feed', 'aria-live': R.raf ? 'off' : 'polite' }, ...seen.map((e, i) => h('li', { className: `rs-ev ${e.kind}${i === 0 ? ' new' : ''}` }, h('time', {}, clock(e.t)), h('span', {}, e.text)))));
   const final = arrived.length === R.legs.length && state.D.meta && state.D.meta.people_kept_connected != null;
   if (final) kids.push(h('p', { className: 'rs-note' }, tr('rsModel').replaceAll('{k}', Number(state.D.meta.people_kept_connected).toLocaleString())));

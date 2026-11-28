@@ -945,6 +945,12 @@
    ]
   ]
  },
+ "detours": {
+  "legs": 1,
+  "blocks_avoided": 1,
+  "crossed": 5,
+  "min_p_block": 0.2
+ },
  "national": "national.json",
  "provenance": {
   "calibration": {
@@ -1093,5 +1099,5 @@
    "detail": "29 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T17:12:31.613790+00:00"
+ "generated_utc": "2026-11-28T18:46:03.643360+00:00"
 }

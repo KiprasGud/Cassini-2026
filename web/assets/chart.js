@@ -2,6 +2,7 @@
 import { state, pick } from './state.js';
 import { tr } from './i18n.js';
 import { h } from './dom.js';
+import { clock } from './clock.js';
 export function renderTimelineChart() {
   const { D, t } = state;
   const svg = document.getElementById('timelineSvg');
@@ -13,13 +14,13 @@ export function renderTimelineChart() {
   const y = (v) => 106 - Number(v) / max * 98;
   const points = (values) => values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   const node = (tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k, v)); if (text != null) e.textContent = text; return e; };
-  const els = [node('desc', {}, state.lang === 'lt' ? 'Gyventojų be 112 ryšio prognozė, su planu ir be jo.' : 'Expected people without 112, with and without the plan.'),
+  const els = [node('desc', {}, state.lang === 'lt' ? 'Gyventojų be mobiliojo ryšio prognozė, su planu ir be jo.' : 'Expected people without mobile signal, with and without the plan.'),
     node('polyline', { points:points(noPlan), fill:'none', stroke:'var(--bad)', 'stroke-width':2.5 })];
   if (withPlan && withPlan.length === noPlan.length) els.push(node('polyline', { points:points(withPlan), fill:'none', stroke:'var(--good)', 'stroke-width':2.5 }));
-  els.push(node('line', { x1:x(t), x2:x(t), y1:8, y2:106, stroke:'var(--muted)', 'stroke-dasharray':'3 2' }), node('circle', { cx:x(t), cy:y((pick(D.meta, 'expected_people_without_112') || [])[t] || 0), r:3.5, fill:state.usePlan ? 'var(--good)' : 'var(--bad)' }), node('text', { x:6, y:118, fill:'var(--muted)', 'font-size':10 }, 'T+0'), node('text', { x:318, y:118, fill:'var(--muted)', 'font-size':10 }, `T+${noPlan.length - 1}h`));
+  els.push(node('line', { x1:x(t), x2:x(t), y1:8, y2:106, stroke:'var(--muted)', 'stroke-dasharray':'3 2' }), node('circle', { cx:x(t), cy:y((pick(D.meta, 'expected_people_without_112') || [])[t] || 0), r:3.5, fill:state.usePlan ? 'var(--good)' : 'var(--bad)' }), node('text', { x:6, y:118, fill:'var(--muted)', 'font-size':10 }, clock(0, 0)), node('text', { x:354, y:118, fill:'var(--muted)', 'font-size':10, 'text-anchor':'end' }, clock(noPlan.length - 1, 0)));
   svg.replaceChildren(...els);
   const tbody = document.querySelector('#timelineTable tbody');
-  if (tbody) tbody.replaceChildren(...noPlan.map((v, i) => h('tr', {}, h('td', {}, `T+${i}`), h('td', {}, String(v)), h('td', {}, String(withPlan ? withPlan[i] : '–')))));
+  if (tbody) tbody.replaceChildren(...noPlan.map((v, i) => h('tr', {}, h('td', {}, clock(i, 0)), h('td', {}, String(v)), h('td', {}, String(withPlan ? withPlan[i] : '–')))));
   const legend = [h('span', {}, h('span', { className:'chart-no-plan', 'aria-hidden':'true' }, '━ '), `${tr('chartNoPlan')} (${Math.max(...noPlan).toLocaleString()})`)];
   if (withPlan) legend.push(h('span', {}, h('span', { className:'chart-plan', 'aria-hidden':'true' }, '━ '), `${tr('chartPlan')} (${Math.max(...withPlan).toLocaleString()})`));
   document.getElementById('chartLegend').replaceChildren(...legend);

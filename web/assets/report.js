@@ -16,7 +16,7 @@ const STR = {
     back: 'Back to map',
     print: 'Print / Save PDF',
     inShort: 'In short',
-    kpiPeak: 'Peak without 112',
+    kpiPeak: 'Peak without mobile signal',
     kpiPeakSub: 'without dispatch plan',
     kpiSaved: 'Kept connected',
     kpiSavedSub: 'people with repair plan',
@@ -24,7 +24,7 @@ const STR = {
     kpiVillSub: 'P(24 h) > 50%',
     kpiCrews: 'Crews on time',
     kpiCrewsSub: 'before battery runs out',
-    chartTitle: 'People without 112 over time',
+    chartTitle: 'People without mobile signal over time',
     mapTitle: 'District risk snapshot (24 h)',
     villTitle: 'Villages to protect first',
     villSub: 'Ranked by people affected and how soon they lose signal.',
@@ -43,13 +43,13 @@ const STR = {
     bfNotFound: 'Village not found in this data; showing the district summary.',
     bfHead: (name) => `Village briefing: ${name}`,
     bfSub: (place, pop, rank, n) => `${place} · ${pop} people · rank ${rank} of ${n} villages`,
-    bfHeadline: (name, no, plan, med) => `Without help, ${name} has a ${no} chance of losing 112 within 24 hours${med ? `, most likely from about ${med}` : ''}. ${plan ? `With the repair-crew plan the chance is ${plan}.` : ''}`,
-    bfHeadlineNone: (name) => `${name}: no loss of 112 is expected within 24 hours in the simulation.`,
-    bfKpiNo: 'Chance of no 112 (24 h)', bfKpiNoSub: 'without help',
-    bfKpiPlan: 'With repair-crew plan', bfKpiPlanSub: 'model estimate, no 112 (24 h)',
+    bfHeadline: (name, no, plan, med) => `Without help, ${name} has a ${no} chance of losing mobile signal within 24 hours${med ? `, most likely from about ${med}` : ''}. ${plan ? `With the repair-crew plan the chance is ${plan}.` : ''}`,
+    bfHeadlineNone: (name) => `${name}: no loss of mobile signal is expected within 24 hours in the simulation.`,
+    bfKpiNo: 'Chance of no mobile signal (24 h)', bfKpiNoSub: 'without help',
+    bfKpiPlan: 'With repair-crew plan', bfKpiPlanSub: 'model estimate, no mobile signal (24 h)',
     bfKpiStart: 'Likely cut-off time', bfKpiStartSub: 'median, without help',
     bfKpiMasts: 'Masts covering', bfKpiMastsSub: 'any operator',
-    bfChartTitle: 'Chance of no 112 by hour', bfChartNo: 'without help', bfChartPlan: 'with plan',
+    bfChartTitle: 'Chance of no mobile signal by hour', bfChartNo: 'without help', bfChartPlan: 'with plan',
     bfAlertTitle: 'Warning for this village',
     bfAlertNone: 'No EWSS warning is drafted for this village in the simulation.',
     bfAlertSim: 'Galileo EWSS is not operational yet; the text is a draft.',
@@ -64,7 +64,7 @@ const STR = {
     back: 'Grįžti į žemėlapį',
     print: 'Spausdinti / PDF',
     inShort: 'Trumpai',
-    kpiPeak: 'Pikas be 112',
+    kpiPeak: 'Pikas be ryšio',
     kpiPeakSub: 'be remonto plano',
     kpiSaved: 'Išlaiko ryšį',
     kpiSavedSub: 'gyv. su remonto planu',
@@ -72,7 +72,7 @@ const STR = {
     kpiVillSub: 'P(24 val.) > 50 %',
     kpiCrews: 'Ekipažai laiku',
     kpiCrewsSub: 'kol neišseko baterijos',
-    chartTitle: 'Kiek žmonių lieka be 112 laikui bėgant',
+    chartTitle: 'Kiek žmonių lieka be ryšio laikui bėgant',
     mapTitle: 'Rajono rizikos žemėlapis (24 val.)',
     villTitle: 'Pirmos saugotinos gyvenvietės',
     villSub: 'Rikiuota pagal gyventojų skaičių ir ryšio praradimo greitį.',
@@ -91,13 +91,13 @@ const STR = {
     bfNotFound: 'Gyvenvietė duomenyse nerasta; rodoma rajono santrauka.',
     bfHead: (name) => `Gyvenvietės santrauka: ${name}`,
     bfSub: (place, pop, rank, n) => `${place} · ${pop} gyv. · ${rank} vieta iš ${n} gyvenviečių`,
-    bfHeadline: (name, no, plan, med) => `Be pagalbos ${name} per 24 val. su tikimybe ${no} gali likti be galimybės skambinti 112${med ? `, dažniausiai maždaug nuo ${med.replace(/\.$/, '')}` : ''}. ${plan ? `Su remonto ekipažų planu tikimybė – ${plan}.` : ''}`,
+    bfHeadline: (name, no, plan, med) => `Be pagalbos ${name} per 24 val. su tikimybe ${no} gali likti be mobiliojo ryšio${med ? `, dažniausiai maždaug nuo ${med.replace(/\.$/, '')}` : ''}. ${plan ? `Su remonto ekipažų planu tikimybė – ${plan}.` : ''}`,
     bfHeadlineNone: (name) => `${name}: modelyje per 24 val. ryšio praradimas nenumatytas.`,
-    bfKpiNo: 'Tikimybė be 112 (24 val.)', bfKpiNoSub: 'be pagalbos',
-    bfKpiPlan: 'Su remonto planu', bfKpiPlanSub: 'modelio įvertis, be 112 (24 val.)',
+    bfKpiNo: 'Tikimybė be ryšio (24 val.)', bfKpiNoSub: 'be pagalbos',
+    bfKpiPlan: 'Su remonto planu', bfKpiPlanSub: 'modelio įvertis, be ryšio (24 val.)',
     bfKpiStart: 'Tikėtinas atjungimo laikas', bfKpiStartSub: 'mediana, be pagalbos',
     bfKpiMasts: 'Aptarnaujantys bokštai', bfKpiMastsSub: 'bet kurio operatoriaus',
-    bfChartTitle: 'Tikimybė be 112 pagal valandas', bfChartNo: 'be pagalbos', bfChartPlan: 'su planu',
+    bfChartTitle: 'Tikimybė be ryšio pagal valandas', bfChartNo: 'be pagalbos', bfChartPlan: 'su planu',
     bfAlertTitle: 'Įspėjimas šiai gyvenvietei',
     bfAlertNone: 'Modelyje šiai gyvenvietei EWSS įspėjimas nerengtas.',
     bfAlertSim: 'Galileo EWSS dar neveikia; tekstas – juodraštis.',
@@ -165,7 +165,7 @@ function renderMapSnapshot() {
   if (D.depots) {
     for (const f of D.depots.features) {
       const [lon, lat] = f.geometry.coordinates;
-      out += `<rect x="${(px(lon) - 3).toFixed(1)}" y="${(py(lat) - 3).toFixed(1)}" width="6" height="6" fill="#B8472F" stroke="#fff" stroke-width="1"/>`;
+      out += `<rect x="${(px(lon) - 3).toFixed(1)}" y="${(py(lat) - 3).toFixed(1)}" width="6" height="6" fill="#4A5560" stroke="#fff" stroke-width="1"/>`; // slate stations: red is village risk only (UI_PLAN §4.2)
     }
   }
   svg.innerHTML = out;
@@ -204,8 +204,8 @@ function render() {
   if (meta.peak_people_without_112) {
     document.getElementById('summary').hidden = false;
     document.getElementById('summaryText').textContent = state.lang === 'lt'
-      ? `Be pagalbos piko metu iki ${peakNo.toLocaleString()} gyventojų gali likti be 112 ryšio. Su remonto ekipažų planu šis skaičius sumažėja iki ${peakPlan.toLocaleString()} (ryšį išlaiko ${(meta.people_kept_connected ?? 0).toLocaleString()} žmonių).`
-      : `Without help, up to ${peakNo.toLocaleString()} people could be unable to call 112 at the worst moment. With the repair-crew plan, that drops to ${peakPlan.toLocaleString()} (${(meta.people_kept_connected ?? 0).toLocaleString()} kept connected).`;
+      ? `Be pagalbos piko metu iki ${peakNo.toLocaleString()} gyventojų gali likti be mobiliojo ryšio. Su remonto ekipažų planu šis skaičius sumažėja iki ${peakPlan.toLocaleString()} (ryšį išlaiko ${(meta.people_kept_connected ?? 0).toLocaleString()} žmonių).`
+      : `Without help, up to ${peakNo.toLocaleString()} people could be without mobile signal at the worst moment. With the repair-crew plan, that drops to ${peakPlan.toLocaleString()} (${(meta.people_kept_connected ?? 0).toLocaleString()} kept connected).`;
     const old = document.getElementById('reportIntervals');
     if (old) old.remove();
     const intervals = intervalSummary(meta, state.lang === 'lt');
