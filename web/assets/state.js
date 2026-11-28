@@ -13,6 +13,8 @@ export const state = {
   usePlan: false,
   lang: 'en',
   selectedVillageId: null,
+  tab: 'villages', // open details tab: villages | crews | data
+  hashReady: false, // set once the URL hash has been applied (urlstate.js)
   villageQuery: '',
 };
 
