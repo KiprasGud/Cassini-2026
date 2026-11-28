@@ -48,26 +48,33 @@ Sentinel-1 files came from manual Copernicus Browser exports.
    `config.RISK_INTERCEPT` is calibrated to the national Aug 2026 outage share (~13 % of masts off air).
    Sentinel-1 damage (`blackout/s1_change.py`, forest-masked VV drop > 3 dB between the 21 and 27 Aug passes)
    raises p_fail on confirmed segments.
-3. **Masts → feeders → Monte Carlo** (`model.map_masts_to_feeders`, `model.simulate`): each mast depends on
-   nearby distribution segments; 300 runs sample failures, onset, battery (2–12 h) and restoration →
-   `down[mast, run, t]`.
+3. **Masts → feeders → Monte Carlo** (`masts.load_masts` via `sources.masts`, `grid.feeders` with
+   `model.map_masts_to_feeders` as fallback, `model.simulate`): each mast depends on its feeder segments;
+   300 runs sample failures, onset, battery (2–12 h, per mast and run) and restoration → `down[mast, run, t]`.
+   Storm forcing comes from `environment.storm_forcing` (ERA5) or the labelled fallback in `sources.wind`;
+   `data/processed/calibration.json` (WP06) overrides config parameters at startup.
 4. **Village silence** (`model.village_silence`): a village is without 112 only when **all** masts covering it,
    of any operator, are down (EU 112 calls use any network). Produces hourly probability series 0–36 h.
 5. **Dispatch** (`blackout/dispatch.py`): OSM road graph minus roads blocked by Sentinel-1 change; greedy
    crew assignment from fire stations by people-value ÷ arrival time vs battery deadline; crew trust flags
    come from `data/processed/osnma_status.json` (Galileo OSNMA) if present.
-6. **Plan effect** (`model.apply_plan`, `model.plan_effect`): re-simulates with generators at served masts →
-   `people_kept_connected`, `people_hours_avoided_0_36` in `meta.json`.
-7. **Alerts + export** (`blackout/alerts.py`, `to_web` in `run_pipeline.py`): CAMF-like EWSS warnings (simulated)
-   and EPSG:4326 exports to `web/data/`. List-valued properties are written as JSON text and parsed back in
+6. **Plan effect** (`calibrate.apply_plan_realistic`, `model.plan_effect`): re-simulates with generators at
+   served masts (generator failures, refuel/fuel, OSNMA-failed crews excluded; `config.PLAN_*`) →
+   `people_kept_connected`, `people_hours_avoided_0_36`, `plan_assumptions`, `plan_range` in `meta.json`.
+7. **Alerts + export** (`blackout/alerts.py`, `blackout/ewss.py`, `to_web` in `run_pipeline.py`): EWSS warnings
+   with a 122-bit CAMF Issue 1.2 structured draft (`camf_hex`; broadcast simulated) and EPSG:4326 exports to
+   `web/data/` (plus `osnma_track.geojson`, `nodes.json` when present). List-valued properties are written as JSON text and parsed back in
    `web/index.html` (fiona cannot store lists).
 
 `web/index.html` is a single Leaflet page with no build step; it reads only `web/data/*` and must tolerate
 optional keys being absent (schema in `docs/CONTRACTS.md` C09).
 
-Work packages add new modules (`blackout/environment.py`, `masts.py`, `grid.py`, `calibrate.py`, `ewss.py`,
-`node/`) that return `None` when their inputs are missing; WP00 swaps them into the stages above per their
-hand-off notes.
+Work-package modules (`blackout/environment.py`, `masts.py`, `grid.py`, `calibrate.py`, `ewss.py`, `node/`)
+return `None` when their inputs are missing; WP00 has wired them into the stages above per their hand-off notes.
+
+`python -m pytest -q` runs offline: `tests/test_pipeline.py` runs the whole pipeline on a committed ~10 km OSM
+crop (`tests/fixtures/wp00/`). CI (`.github/workflows/ci.yml`) also rejects PRs from `wp/<xx>-*` branches
+that touch files the WP does not own (docs/PLAN.md §2). On Windows, git needs `core.longpaths true`.
 
 ## Data rules
 - `data/raw/` is gitignored except small area-cropped Copernicus files (`s1/pre.tif`, `s1/post.tif`,
