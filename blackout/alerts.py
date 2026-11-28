@@ -17,7 +17,8 @@ import config
 SAFE_POINT_TYPES = ["community_centre", "townhall", "fire_station", "school", "police"]
 
 
-def build_alerts(villages, facilities, threshold=0.5):
+def build_alerts(villages, facilities, threshold=None):
+    threshold = config.ALERT_P_24H if threshold is None else threshold
     hot = villages[villages["p_silent_24h"] >= threshold]
     if not len(hot):
         return []

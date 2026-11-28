@@ -26,7 +26,7 @@ def _facilities():
 
 
 def test_build_alerts_threshold_order_and_fields():
-    a = alerts.build_alerts(_villages(), _facilities())
+    a = alerts.build_alerts(_villages(), _facilities(), threshold=0.5)
     assert [x["area"]["village_id"] for x in a] == ["V2", "V1"]       # >= 0.5 only, by priority
     for x in a:
         assert x["status"].startswith("SIMULATED")
@@ -49,7 +49,7 @@ def test_build_alerts_none_hot():
                                  gpd.GeoDataFrame({"amenity": ["hospital"], "name": ["x"]},
                                                   geometry=[Point(0, 0)], crs=CRS)])
 def test_build_alerts_without_safe_points(fac):
-    a = alerts.build_alerts(_villages(), fac)
+    a = alerts.build_alerts(_villages(), fac, threshold=0.5)
     assert len(a) == 2
     assert all("nearest community hall / fire station." in x["instruction_en"] for x in a)
 

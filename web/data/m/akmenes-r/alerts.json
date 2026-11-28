@@ -1,0 +1,21 @@
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:00:00",
+  "area": {
+   "village": "Jučiai",
+   "village_id": "V122",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: school (3.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: school (3.8 km).",
+  "lon": 22.64421,
+  "lat": 56.349064,
+  "camf_hex": "4fc06ea1850122d023901a2530082400"
+ }
+]

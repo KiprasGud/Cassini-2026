@@ -1,0 +1,24 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Kelmės Priešgaisrinė Gelbėjimo Tarnyba", "kind": "PGT", "municipality": "Kelmės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.93155, 55.62839 ] } },
+{ "type": "Feature", "properties": { "name": "Kražių gaisrinė", "kind": "UK", "municipality": "Kelmės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.68116, 55.59525 ] } },
+{ "type": "Feature", "properties": { "name": "Gaisrinė", "kind": "UK", "municipality": "Telšių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.37031, 55.74128 ] } },
+{ "type": "Feature", "properties": { "name": "Gaurės Gaisrinė", "kind": "UK", "municipality": "Tauragės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.47717, 55.25046 ] } },
+{ "type": "Feature", "properties": { "name": "Stoniškių ugniagesių komanda", "kind": "UK", "municipality": "Pagėgių savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.78661, 55.19111 ] } },
+{ "type": "Feature", "properties": { "name": "Švėkšnos ugniagesių komanda", "kind": "UK", "municipality": "Šilutės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.63623, 55.5189 ] } },
+{ "type": "Feature", "properties": { "name": "Šilutės priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Šilutės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 21.46672, 55.34157 ] } },
+{ "type": "Feature", "properties": { "name": "Tauragės Priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Tauragės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.28693, 55.25257 ] } },
+{ "type": "Feature", "properties": { "name": "Viduklės ugniagesių komanda", "kind": "UK", "municipality": "Raseinių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.89219, 55.40315 ] } },
+{ "type": "Feature", "properties": { "name": "Skaudvilės Gaisrinė", "kind": "UK", "municipality": "Tauragės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.58326, 55.40705 ] } },
+{ "type": "Feature", "properties": { "name": "Eržvilko Gaisrinė", "kind": "UK", "municipality": "Jurbarko rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.70229, 55.26247 ] } },
+{ "type": "Feature", "properties": { "name": "Rietavo Gaisrinė", "kind": "UK", "municipality": "Rietavo savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.92911, 55.7255 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Šilalė", "kind": "other", "municipality": "Šilalės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.193, 55.49175 ] } },
+{ "type": "Feature", "properties": { "name": "Kulių Gaisrinė", "kind": "UK", "municipality": "Plungės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.65749, 55.80488 ] } },
+{ "type": "Feature", "properties": { "name": "Gaisrinė", "kind": "UK", "municipality": "Klaipėdos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.39247, 55.585 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Vilkų Laukas", "kind": "other", "municipality": "Pagėgių savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 21.90749, 55.1397 ] } }
+]
+}

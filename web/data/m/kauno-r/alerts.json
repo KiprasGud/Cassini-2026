@@ -1,0 +1,135 @@
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Kulautuva",
+   "village_id": "V152",
+   "radius_km": 3
+  },
+  "probability": 0.377,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kauno r. Batniavos pagrindinė mokykla (5.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Kauno r. Batniavos pagrindinė mokykla (5.9 km).",
+  "lon": 23.645193,
+  "lat": 54.941244,
+  "camf_hex": "4fc06ea0b30122ce2290d0253019a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Dievogala",
+   "village_id": "V148",
+   "radius_km": 3
+  },
+  "probability": 0.377,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ežerėlio Pagrindinė Mokykla (5.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Ežerėlio Pagrindinė Mokykla (5.8 km).",
+  "lon": 23.659569,
+  "lat": 54.922481,
+  "camf_hex": "4fc06ea0b30122ce1b90d2a5301ea400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Zapyškis",
+   "village_id": "V149",
+   "radius_km": 3
+  },
+  "probability": 0.377,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ežerėlio Pagrindinė Mokykla (6.2 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Ežerėlio Pagrindinė Mokykla (6.2 km).",
+  "lon": 23.660473,
+  "lat": 54.926452,
+  "camf_hex": "4fc06ea0b30122ce1d90d32530082400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T21:00:00",
+  "area": {
+   "village": "Kuras",
+   "village_id": "V166",
+   "radius_km": 3
+  },
+  "probability": 0.39,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 12 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Lekėčių ugniagesių komanda (4.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 12 h. Nearest help point: Lekėčių ugniagesių komanda (4.6 km).",
+  "lon": 23.52619,
+  "lat": 54.943466,
+  "camf_hex": "4fc06ea10d0122ce2390baa530102400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Kluoniškiai",
+   "village_id": "V147",
+   "radius_km": 3
+  },
+  "probability": 0.377,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ežerėlio Pagrindinė Mokykla (4.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Ežerėlio Pagrindinė Mokykla (4.9 km).",
+  "lon": 23.641119,
+  "lat": 54.920434,
+  "camf_hex": "4fc06ea0b30122ce1b90cf253007a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Papiškiai",
+   "village_id": "V150",
+   "radius_km": 3
+  },
+  "probability": 0.377,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ežerėlio Pagrindinė Mokykla (5.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Ežerėlio Pagrindinė Mokykla (5.8 km).",
+  "lon": 23.623779,
+  "lat": 54.933135,
+  "camf_hex": "4fc06ea0b30122ce1f90cc25301aa400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Nova",
+   "village_id": "V151",
+   "radius_km": 3
+  },
+  "probability": 0.377,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ežerėlio Pagrindinė Mokykla (6.2 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Ežerėlio Pagrindinė Mokykla (6.2 km).",
+  "lon": 23.608324,
+  "lat": 54.938883,
+  "camf_hex": "4fc06ea0b30122ce2190c9a5301c2400"
+ }
+]

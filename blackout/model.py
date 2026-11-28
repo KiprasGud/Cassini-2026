@@ -16,7 +16,10 @@ from blackout.sources import note, rng
 
 VOLTAGE_FACTOR = {"LV/MV": 1.0, "MV": 0.9, "MV?": 0.8, "proxy": 0.9, "HV": 0.25, "EHV": 0.1,
                   "UG": 0.02}
-RISK_SLOPES = {"forest": 3.0, "gust": 0.20, "soil": 0.6, "elev": 0.25}  # judgement until WP06 fits them
+# Fitted 28 Nov 2026 (WP06 `python -m blackout.calibrate fit`, validation/line_risk_fit.json): Poisson fit of
+# PAGD natural-hazard incidents in 53 municipalities, slopes >= 0, ridge towards the earlier judgement values
+# (forest 3.0, gust 0.20, soil 0.6, elev 0.25, age 0.3, eso_forest 0.5). Zero = no detectable effect.
+RISK_SLOPES = {"forest": 1.122, "gust": 0.143, "soil": 0.0, "elev": 0.0, "age": 0.0, "eso_forest": 0.0}
 
 
 def storm_cells(seg, cell_m=None) -> np.ndarray:
@@ -68,12 +71,19 @@ def risk_band(p, correlation=None, spatial=None, q=(10, 90)):
     return tuple(out)
 
 
-def risk_terms(forest, gust, soil, elev_z) -> dict:
-    """Additive logit contributions of each covariate (shown in the line popup)."""
-    return {"c_forest": RISK_SLOPES["forest"] * np.asarray(forest, float),
-            "c_gust": RISK_SLOPES["gust"] * (np.asarray(gust, float) - 20.0),
-            "c_soil": RISK_SLOPES["soil"] * np.asarray(soil, float),
-            "c_elev": RISK_SLOPES["elev"] * np.asarray(elev_z, float)}
+def risk_terms(forest, gust, soil, elev_z, seg=None) -> dict:
+    """Additive logit contributions of each covariate (shown in the line popup).
+    With ESO data, overhead lines older than 20 years and lines on ESO's lines-through-forest list add
+    c_age and c_eso (informative priors, PLAN_V2 E2)."""
+    t = {"c_forest": RISK_SLOPES["forest"] * np.asarray(forest, float),
+         "c_gust": RISK_SLOPES["gust"] * (np.asarray(gust, float) - 20.0),
+         "c_soil": RISK_SLOPES["soil"] * np.asarray(soil, float),
+         "c_elev": RISK_SLOPES["elev"] * np.asarray(elev_z, float)}
+    if seg is not None and "age_old" in seg:
+        t["c_age"] = RISK_SLOPES["age"] * seg["age_old"].astype(float).values
+    if seg is not None and "eso_flag" in seg:
+        t["c_eso"] = RISK_SLOPES["eso_forest"] * seg["eso_flag"].astype(float).values
+    return t
 
 
 def line_risk(seg, forest, gust, soil, elev_z, s1_damage=None) -> np.ndarray:
@@ -85,7 +95,7 @@ def line_risk(seg, forest, gust, soil, elev_z, s1_damage=None) -> np.ndarray:
     If Sentinel-1 shows post-storm change along the segment, the probability is raised (the
     satellite 'confirms' damage - this is the post-event correction step).
     """
-    z = config.RISK_INTERCEPT + sum(risk_terms(forest, gust, soil, elev_z).values())
+    z = config.RISK_INTERCEPT + sum(risk_terms(forest, gust, soil, elev_z, seg).values())
     p = 1 / (1 + np.exp(-z))
     p *= seg["vclass"].map(VOLTAGE_FACTOR).fillna(0.8).values
     p *= seg.length.values / config.SEGMENT_M

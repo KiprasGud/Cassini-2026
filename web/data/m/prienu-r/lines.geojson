@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "lines",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "seg_id": 20180, "vclass": "MV", "class_inferred": false, "voltage": "10000", "p_fail": 0.02, "p_fail_p10": 0.0, "p_fail_p90": 0.053, "forest": 1.0, "gust": 24.4, "onset_h": 3.0, "c_forest": 1.12, "c_gust": 0.63, "c_soil": -0.0, "c_elev": 0.0, "c_age": 0.0, "c_eso": 0.0, "feeder_id": "12050611", "age_old": true, "eso_flag": true }, "geometry": { "type": "LineString", "coordinates": [ [ 23.87348, 54.60232 ], [ 23.87316, 54.6022 ], [ 23.87215, 54.60182 ], [ 23.87114, 54.60145 ], [ 23.87043, 54.60118 ], [ 23.86937, 54.60079 ], [ 23.86839, 54.60042 ], [ 23.86731, 54.60002 ], [ 23.86646, 54.59971 ], [ 23.86539, 54.59931 ], [ 23.86437, 54.59894 ], [ 23.86335, 54.59855 ], [ 23.86243, 54.59821 ], [ 23.8614, 54.59783 ], [ 23.86118, 54.59775 ] ] } }
+]
+}

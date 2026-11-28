@@ -1,0 +1,30 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Savičiūnų gaisrinė", "kind": "UK", "municipality": "Vilniaus rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 25.58428, 54.57966 ] } },
+{ "type": "Feature", "properties": { "name": "Vilniaus priešgaisrinė gelbėjimo valdyba", "kind": "PGT", "municipality": "Vilniaus miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.2683, 54.67622 ] } },
+{ "type": "Feature", "properties": { "name": "Vilniaus m. priešgaisrinės gelbėjimo tarnybos 4-oji komanda", "kind": "PGT", "municipality": "Vilniaus miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.41086, 54.68657 ] } },
+{ "type": "Feature", "properties": { "name": "Specialiosios priešgaisrinės gelbėjimo tarnybos 2-oji komanda", "kind": "PGT", "municipality": "Vilniaus miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.14796, 54.62793 ] } },
+{ "type": "Feature", "properties": { "name": "Vilniaus apskrities priešgaisrinės gelbėjimo valdybos 3-oji komanda", "kind": "PGT", "municipality": "Vilniaus miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.25633, 54.73538 ] } },
+{ "type": "Feature", "properties": { "name": "Trakų priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Trakų rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.93424, 54.64645 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Čubelė", "kind": "other", "municipality": "Švenčionių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 25.77442, 54.98403 ] } },
+{ "type": "Feature", "properties": { "name": "Kaišiadorių rajono priešgaisrinė tarnyba", "kind": "UK", "municipality": "Kaišiadorių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.44796, 54.85907 ] } },
+{ "type": "Feature", "properties": { "name": "Ugniagesių gelbėtojų mokykla", "kind": "other", "municipality": "Vilniaus miesto savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 25.20869, 54.68979 ] } },
+{ "type": "Feature", "properties": { "name": "Molėtų priešgaisrinė gelbėjimo tarnyba", "kind": "PGT", "municipality": "Molėtų rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.40178, 55.224 ] } },
+{ "type": "Feature", "properties": { "name": "Vilniaus APGV 6, BPC", "kind": "PGT", "municipality": "Vilniaus miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.30899, 54.706 ] } },
+{ "type": "Feature", "properties": { "name": "Širvintų rajono savivaldybės priešgaisrinė tarnyba", "kind": "UK", "municipality": "Širvintų rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.93518, 55.05029 ] } },
+{ "type": "Feature", "properties": { "name": "Žaslių gaisrinė", "kind": "UK", "municipality": "Kaišiadorių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.58984, 54.86365 ] } },
+{ "type": "Feature", "properties": { "name": "Vilniaus rajono savivaldybės priešgaisrinė tarnyba, Maišiagalos ugniagesių komanda", "kind": "UK", "municipality": "Vilniaus rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 25.06528, 54.87031 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Daržininkai", "kind": "other", "municipality": "Vilniaus rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 25.37427, 54.63821 ] } },
+{ "type": "Feature", "properties": { "name": "Elektrėnų savivaldybės priešgaisrinė ir gelbėjimo tarnyba", "kind": "UK", "municipality": "Elektrėnų savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.81402, 54.77209 ] } },
+{ "type": "Feature", "properties": { "name": "Trakų rajono priešgaisrinė gelbėjimo įstaiga", "kind": "PGT", "municipality": "Trakų rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.93593, 54.64684 ] } },
+{ "type": "Feature", "properties": { "name": "Vilniaus rajono savivaldybės priešgaisrinė tarnyba", "kind": "UK", "municipality": "Vilniaus rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 25.47356, 54.85176 ] } },
+{ "type": "Feature", "properties": { "name": "Molėtų r. Inturkės ugniagesių komanda", "kind": "UK", "municipality": "Molėtų rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 25.56045, 55.15725 ] } },
+{ "type": "Feature", "properties": { "name": "Valkininkų ugniagesių komanda", "kind": "UK", "municipality": "Varėnos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.82799, 54.35398 ] } },
+{ "type": "Feature", "properties": { "name": "Vilniaus apskrities priešgaisrinė gelbėjimo valdyba, 1-oji komanda", "kind": "PGT", "municipality": "Vilniaus miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.20819, 54.69002 ] } },
+{ "type": "Feature", "properties": { "name": "Šalčininkų PGT (geocoded: municipal centre, approximate)", "kind": "PGT", "municipality": "Šalčininkų rajono savivaldybė", "source": "geocoded", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 25.23804, 54.31737 ] } }
+]
+}

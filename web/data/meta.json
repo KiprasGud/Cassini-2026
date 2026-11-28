@@ -53,39 +53,39 @@
   0,
   0,
   0,
-  3,
-  24,
-  67,
-  148,
-  278,
-  392,
-  525,
-  674,
+  1,
+  25,
+  76,
+  145,
+  258,
+  347,
+  451,
+  548,
+  620,
+  730,
+  816,
+  887,
+  908,
+  889,
   859,
-  1048,
-  1206,
-  1322,
-  1335,
-  1290,
-  1241,
-  1175,
-  1140,
-  1070,
-  1029,
-  985,
-  947,
-  909,
-  872,
-  830,
-  800,
-  773,
-  726,
-  692,
-  656,
+  841,
+  822,
+  789,
+  761,
+  724,
+  688,
+  663,
+  643,
   631,
-  588,
-  563,
-  542
+  607,
+  583,
+  550,
+  531,
+  506,
+  487,
+  462,
+  447,
+  434
  ],
  "expected_people_without_112_plan": [
   0,
@@ -93,72 +93,113 @@
   0,
   0,
   1,
-  5,
-  13,
-  26,
-  47,
-  70,
-  84,
-  99,
-  117,
-  130,
-  143,
-  144,
-  147,
-  144,
-  134,
-  124,
-  118,
+  9,
+  17,
+  35,
+  52,
+  60,
+  73,
+  88,
+  95,
   112,
+  127,
+  130,
+  128,
+  127,
+  121,
+  121,
+  117,
   110,
-  106,
-  100,
-  93,
-  90,
-  89,
+  107,
+  103,
+  99,
+  95,
+  94,
+  91,
   87,
-  85,
+  81,
   79,
   76,
-  70,
-  68,
-  67,
-  66,
-  64
+  72,
+  69,
+  64,
+  63,
+  62
  ],
  "peak_people_without_112": {
-  "no_plan": 1335,
-  "plan": 147
+  "no_plan": 908,
+  "plan": 130
  },
- "people_hours_avoided_0_36": 22431,
- "people_kept_connected": 1358,
+ "people_hours_avoided_0_36": 15961,
+ "people_kept_connected": 876,
  "headline_intervals": {
   "kind": "conditional_monte_carlo_percentiles",
   "note": "Conditional on fixed model parameters; per-run peaks are not the peak of the mean series.",
   "peak_no_plan": {
-   "p10": 170.4,
-   "p50": 1362.0,
-   "p90": 2633.0
+   "p10": 0.0,
+   "p50": 411.0,
+   "p90": 2770.5
   },
   "peak_plan": {
    "p10": 0.0,
-   "p50": 73.0,
-   "p90": 530.3
+   "p50": 0.0,
+   "p90": 476.9
   },
   "people_hours_avoided_0_36": {
-   "p10": 1543.8,
-   "p50": 20337.5,
-   "p90": 47779.0
+   "p10": 0.0,
+   "p50": 4187.5,
+   "p90": 49559.7
   },
   "people_kept_connected": {
-   "p10": 87.2,
-   "p50": 1228.5,
-   "p90": 2611.3
+   "p10": 0.0,
+   "p50": 297.0,
+   "p90": 2577.2
   }
  },
  "villages": 324,
- "masts": 91,
- "line_segments": 1242,
+ "masts": 39,
+ "line_segments": 10705,
+ "masts_modelled": 91,
+ "expected_masts_down": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.01,
+  0.21,
+  0.69,
+  1.3,
+  1.96,
+  2.63,
+  3.2,
+  3.73,
+  4.21,
+  4.77,
+  5.22,
+  5.41,
+  5.44,
+  5.34,
+  5.17,
+  5.03,
+  4.93,
+  4.76,
+  4.59,
+  4.39,
+  4.21,
+  4.04,
+  3.91,
+  3.83,
+  3.67,
+  3.54,
+  3.38,
+  3.27,
+  3.14,
+  3.01,
+  2.88,
+  2.76,
+  2.67
+ ],
+ "masts_at_risk": 11,
  "people_in_area_model": 19824,
  "baseline_no_coverage_villages": 207,
  "people_without_mapped_coverage": 7043,
@@ -324,7 +365,7 @@
   }
  ],
  "blocked_roads_by_kind": {
-  "forecast": 20,
+  "forecast": 257,
   "s1_candidate": 12
  },
  "s1_images": {
@@ -349,12 +390,17 @@
   "calibration": {
    "status": "INFERRED",
    "source": "WP06 calibration.json applied",
-   "detail": "RISK_INTERCEPT=-3.85, MOBILISE_H=2.0, TRAVEL_MULT=1.5, GEN_FAIL=0.2, REFUEL=True, FUEL_H=12.0"
+   "detail": "RISK_INTERCEPT=-5.46, MOBILISE_H=2.0, TRAVEL_MULT=1.5, GEN_FAIL=0.2, REFUEL=True, FUEL_H=12.0, RISK_SLOPES={'forest': 1.122, 'gust': 0.143, 'soil': 0.0, 'elev': 0.0, 'age': 0.0, 'eso_forest': 0.0}"
   },
   "power_lines": {
-   "status": "PARTIAL",
-   "source": "OpenStreetMap power=line/minor_line/cable",
-   "detail": "1007 km mapped (18 km underground cable at low risk; 1 km with no voltage tag, class inferred); rural low-voltage lines may be missing"
+   "status": "REAL",
+   "source": "ESO 10 kV network with feeder IDs (public ArcGIS, permission granted) + OpenStreetMap 110-330 kV, 0.4 kV and cables",
+   "detail": "2839 km ESO 10 kV on 182 feeders (40% older than 20 years, 27% on ESO's lines-through-forest list); OSM: 733 km other voltages (PARTIAL)"
+  },
+  "grid_topology": {
+   "status": "REAL",
+   "source": "ESO 10 kV feeders (LINIJOS_ID), public ArcGIS layers",
+   "detail": "9252 segments, 182 feeders in the study area"
   },
   "forest": {
    "status": "PARTIAL",
@@ -412,9 +458,9 @@
    "detail": ""
   },
   "feeders": {
-   "status": "INFERRED",
-   "source": "OSM grid topology (substation to mast) with k-nearest fallback",
-   "detail": "41 of 91 masts on a topological feeder path"
+   "status": "REAL",
+   "source": "ESO feeder IDs (LINIJOS_ID): a mast depends on every segment of its feeder",
+   "detail": "88 of 91 masts on an ESO feeder; k-nearest segments for the rest"
   },
   "storm_correlation": {
    "status": "SIMULATED",
@@ -427,9 +473,9 @@
    "detail": "445 paths tested, 0 paths use radius fallback; 100 m sampling, 40 m default mast height and 1.5 m receiver; no propagation or clutter model"
   },
   "road_blockage": {
-   "status": "SIMULATED",
-   "source": "forest roads within 150 m of high-risk lines, p_block 0.5",
-   "detail": "20 roads; blackout/roads.py (WP11) not available"
+   "status": "INFERRED",
+   "source": "trees within reach of forest roads x ERA5 gust (blackout/roads.py)",
+   "detail": "257 roads with p_block >= 0.05, 61 with p_block >= 0.2; stand height 20 m assumed; slopes by judgement, not validated against observed closures"
   },
   "road_blockage_s1": {
    "status": "INFERRED",
@@ -454,18 +500,19 @@
   "dispatch_effect": {
    "status": "INFERRED",
    "source": "model re-run with generators powering served masts from crew arrival",
-   "detail": "28 masts served (0 after battery deadline); crews refuel their masts; 20% of generators fail; crews leave at T+2 h; travel x1.5; 2 masts of OSNMA-failed crews not counted"
+   "detail": "37 masts served (0 after battery deadline); crews refuel their masts; 20% of generators fail; crews leave at T+2 h; travel x1.5; 2 masts of OSNMA-failed crews not counted"
   },
   "ewss_alerts": {
    "status": "SIMULATED",
    "source": "village alerts with CAMF fields (EWSS not operational)",
-   "detail": "9 village alerts"
+   "detail": "4 village alerts"
   },
   "ewss_camf": {
    "status": "SIMULATED",
    "source": "EWSS Common Alert Message Format (CAMF) Issue 1.2, March 2026 (https://www.gsc-europa.eu/sites/default/files/sites/all/files/EWSS-CAMF_in_force.pdf)",
-   "detail": "9 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
+   "detail": "4 alerts bit-encoded as CAMF-structured draft: field layout/lengths/tables per spec; A3 provider id and A10 library version are placeholders; hex = 122 bits + 6 zero pad bits (our convention); no spec test message to verify against; broadcast simulated (EWSS not operational)"
   }
  },
- "generated_utc": "2026-11-28T14:19:05.118934+00:00"
+ "generated_utc": "2026-11-28T15:31:56.696871+00:00",
+ "national": "national.json"
 }

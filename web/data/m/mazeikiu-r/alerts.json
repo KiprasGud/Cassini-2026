@@ -1,0 +1,59 @@
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T22:48:00",
+  "area": {
+   "village": "Buknaičiai",
+   "village_id": "V172",
+   "radius_km": 3
+  },
+  "probability": 0.313,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Darželis-mokykla „Kregždutė“ (5.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Darželis-mokykla „Kregždutė“ (5.8 km).",
+  "lon": 22.364582,
+  "lat": 56.390601,
+  "camf_hex": "4fc06ea1790122d0328fe725300ca400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T22:48:00",
+  "area": {
+   "village": "Purpliai",
+   "village_id": "V171",
+   "radius_km": 3
+  },
+  "probability": 0.313,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Rubas pamatskola (8.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Rubas pamatskola (8.8 km).",
+  "lon": 22.454876,
+  "lat": 56.388881,
+  "camf_hex": "4fc06ea1790122d0318ff7a530182400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T22:48:00",
+  "area": {
+   "village": "Knabikai",
+   "village_id": "V146",
+   "radius_km": 3
+  },
+  "probability": 0.313,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Darželis-mokykla „Kregždutė“ (6.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Darželis-mokykla „Kregždutė“ (6.6 km).",
+  "lon": 22.408294,
+  "lat": 56.382706,
+  "camf_hex": "4fc06ea1790122d02f8fef2530102400"
+ }
+]

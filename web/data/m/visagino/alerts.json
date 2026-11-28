@@ -1,0 +1,21 @@
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Stabatiškė",
+   "village_id": "V013",
+   "radius_km": 3
+  },
+  "probability": 0.26,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: fire_station (5.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: fire_station (5.4 km).",
+  "lon": 26.568709,
+  "lat": 55.594227,
+  "camf_hex": "4fc06ea1f10122cf1092e425300f2400"
+ }
+]

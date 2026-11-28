@@ -106,6 +106,27 @@ def _infer_untagged(lines: gpd.GeoDataFrame, max_d: float = 30.0) -> gpd.GeoData
     return lines
 
 
+def _with_eso(lines: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """ESO's 10 kV network (WP04 grid.eso_lines, data/raw/grid/) replaces OSM medium voltage; OSM keeps
+    HV/EHV, 0.4 kV minor lines and underground cables. Without ESO files the OSM lines are returned."""
+    try:
+        from blackout import grid
+        eso = grid.eso_lines() if hasattr(grid, "eso_lines") else None
+    except ImportError:
+        eso = None
+    if eso is None or not len(eso):
+        return lines
+    keep = lines[lines["vclass"].isin(["HV", "EHV", "LV/MV", "UG"])] if "vclass" in lines else lines.iloc[:0]
+    eso = eso.assign(vclass=eso.get("vclass", "MV"), class_inferred=False, power="line", voltage="10000")
+    out = gpd.GeoDataFrame(pd.concat([keep, eso], ignore_index=True), geometry="geometry", crs=config.METRIC_CRS)
+    note("power_lines", "REAL", "ESO 10 kV network with feeder IDs (public ArcGIS, permission granted) + "
+         "OpenStreetMap 110-330 kV, 0.4 kV and cables",
+         f"{eso.length.sum() / 1000:.0f} km ESO 10 kV on {eso['feeder_id'].nunique()} feeders "
+         f"({eso['age_old'].mean():.0%} older than 20 years, {eso['eso_flag'].mean():.0%} on ESO's lines-through-"
+         f"forest list); OSM: {keep.length.sum() / 1000:.0f} km other voltages (PARTIAL)")
+    return out
+
+
 def power_segments() -> gpd.GeoDataFrame:
     g = _osm("power")
     lines = None
@@ -128,12 +149,15 @@ def power_segments() -> gpd.GeoDataFrame:
             "tertiary|unclassified|secondary")].copy()
         lines["vclass"] = "proxy"
         lines["class_inferred"] = True
+        lines = lines[["vclass", "class_inferred", "geometry"]]
         note("power_lines", "INFERRED", "road network used as proxy for MV feeders",
              "OSM power lines missing in this area")
-    for c in ("power", "voltage"):
+    lines = _with_eso(lines)
+    for c, default in (("power", None), ("voltage", None), ("feeder_id", None), ("age_old", False),
+                       ("eso_flag", False)):
         if c not in lines:
-            lines[c] = None
-    keep = ["vclass", "class_inferred", "power", "voltage"]
+            lines[c] = default
+    keep = ["vclass", "class_inferred", "power", "voltage", "feeder_id", "age_old", "eso_flag"]
     segs = []
     for geom, *vals in zip(lines.geometry, *(lines[c] for c in keep)):
         L = geom.length
@@ -144,6 +168,8 @@ def power_segments() -> gpd.GeoDataFrame:
                            geometry=[s[0] for s in segs], crs=config.METRIC_CRS)
     seg["class_inferred"] = seg["class_inferred"].astype(bool)
     seg["voltage"] = seg["voltage"].fillna("").astype(str)
+    seg["age_old"] = seg["age_old"].fillna(False).astype(bool)
+    seg["eso_flag"] = seg["eso_flag"].fillna(False).astype(bool)
     seg = seg[seg.length > 1].reset_index(drop=True)
     seg["seg_id"] = np.arange(len(seg))
     return seg

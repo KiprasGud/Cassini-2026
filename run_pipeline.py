@@ -35,9 +35,11 @@ def apply_calibration():
     for k, attr in PLAN_PARAM_KEYS.items():
         if k in params:
             setattr(config, attr, params[k])
+    if isinstance(params.get("RISK_SLOPES"), dict):  # fitted slopes (WP06 calibrate.fit_line_risk)
+        model.RISK_SLOPES.update({k: float(v) for k, v in params["RISK_SLOPES"].items() if k in model.RISK_SLOPES})
     dispatch.MOBILISE_H = config.MOBILISE_H
     src.note("calibration", "INFERRED", "WP06 calibration.json applied",
-             ", ".join(f"{k}={params[k]}" for k in PLAN_PARAM_KEYS if k in params))
+             ", ".join(f"{k}={params[k]}" for k in list(PLAN_PARAM_KEYS) + ["RISK_SLOPES"] if k in params))
     return cal
 
 
@@ -63,6 +65,14 @@ def apply_grid_topology(masts, seg, feeders):
     """WP04 (blackout/grid.py): substation-to-mast feeder paths where the OSM grid connects them;
     k-nearest segments otherwise."""
     from blackout import grid
+    if "feeder_id" in seg and seg["feeder_id"].notna().any() and hasattr(grid, "eso_feeders"):
+        eso = grid.eso_feeders(masts, seg)
+        n_eso = sum(1 for t in eso if t)
+        feeders = [t if t else f for t, f in zip(eso, feeders)]
+        masts["feeder_mapped"] = [len(f) > 0 for f in feeders]
+        src.note("feeders", "REAL", "ESO feeder IDs (LINIJOS_ID): a mast depends on every segment of its feeder",
+                 f"{n_eso} of {len(masts)} masts on an ESO feeder; k-nearest segments for the rest")
+        return feeders
     topo = grid.feeders(masts, seg)
     if topo is None:
         return feeders
@@ -82,6 +92,15 @@ def to_web(gdf, name, cols):
             out[c] = out[c].apply(lambda v: json.dumps([round(float(x), 3) for x in v]))
     out.to_file(config.WEB_DATA / f"{name}.geojson", driver="GeoJSON", COORDINATE_PRECISION=5)
     print(f"  wrote web/data/{name}.geojson ({len(out)})")
+
+
+def in_area(gdf):
+    """Rows whose representative point lies in the municipality polygon (all rows without area.gpkg).
+    Buffer-zone lines, masts and roads are modelled but exported only by the area that contains them."""
+    area = src._osm("area")
+    if area is None or not len(gdf):
+        return np.ones(len(gdf), dtype=bool)
+    return gdf.geometry.representative_point().within(area.union_all()).values
 
 
 def main():
@@ -119,9 +138,17 @@ def main():
     print("Modelling:")
     p_seg = model.line_risk(seg, forest, gust, soil, elev, s1_damage)
     p10, p90 = model.risk_band(p_seg)
-    terms = {k: np.round(v, 2) for k, v in model.risk_terms(forest, gust, soil, elev).items()}
+    terms = {k: np.round(v, 2) for k, v in model.risk_terms(forest, gust, soil, elev, seg).items()}
     seg = seg.assign(p_fail=p_seg.round(3), p_fail_p10=np.round(p10, 3), p_fail_p90=np.round(p90, 3),
                      forest=forest.round(2), gust=np.round(gust, 1), onset_h=np.round(onset, 1), **terms)
+    # per-segment covariates for WP06's slope fit (calibrate.fit_line_risk), one table per area
+    config.PROCESSED.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"vclass": seg["vclass"].values, "length_m": seg.length.values.round(1),
+                  "forest": np.asarray(forest, float), "gust": np.asarray(gust, float),
+                  "soil": np.asarray(soil, float), "elev": np.asarray(elev, float),
+                  "age_old": seg["age_old"].values if "age_old" in seg else False,
+                  "eso_flag": seg["eso_flag"].values if "eso_flag" in seg else False,
+                  "in_area": in_area(seg), "p_fail": p_seg}).to_parquet(config.PROCESSED / "segments.parquet")
     masts, feeders = model.map_masts_to_feeders(masts, seg)
     feeders = apply_grid_topology(masts, seg, feeders)
     T, down, masts = model.simulate(seg, p_seg, onset, masts, feeders)
@@ -176,9 +203,11 @@ def main():
 
     print("Export:")
     line_cols = ["seg_id", "vclass", "class_inferred", "voltage", "p_fail", "p_fail_p10", "p_fail_p90",
-                 "forest", "gust", "onset_h", "c_forest", "c_gust", "c_soil", "c_elev"]
-    to_web(seg[seg.p_fail >= 0.02], "lines", [c for c in line_cols if c in seg])
-    to_web(masts, "masts", ["mast_id", "operator", "source", "n_cells", "coverage_m", "battery_h",
+                 "forest", "gust", "onset_h", "c_forest", "c_gust", "c_soil", "c_elev", "c_age", "c_eso",
+                 "feeder_id", "age_old", "eso_flag"]
+    to_web(seg[(seg.p_fail >= 0.02).values & in_area(seg)], "lines", [c for c in line_cols if c in seg])
+    masts_in = in_area(masts)
+    to_web(masts[masts_in], "masts", ["mast_id", "operator", "source", "n_cells", "coverage_m", "battery_h",
                             "p_grid_loss",
                             "p_silent_any", "deadline_h", "feeder_mapped", "p_down_series",
                             "p_down_series_plan"])
@@ -186,13 +215,16 @@ def main():
                               "baseline_no_coverage", "p_silent_12h", "p_silent_24h",
                               "median_silent_start_h", "expected_silent_h", "vulnerability",
                               "priority", "p_series", "p_series_plan", "p_silent_24h_plan"])
-    if len(routes):
+    if not len(routes):
+        (config.WEB_DATA / "routes.geojson").write_text('{"type": "FeatureCollection", "features": []}',
+                                                        encoding="utf-8")
+    else:
         to_web(routes, "routes", ["crew", "depot", "seq", "mast_id", "operator", "depart_h",
                                   "arrive_h", "deadline_h", "on_time", "people_value", "osnma"])
     to_web(depots.assign(name=depots["name"].astype(str)), "depots",
            ["name", "kind", "municipality", "source", "crews"])
     if len(block):
-        e = block.reset_index()
+        e = block[in_area(block)].reset_index()
         # one feature per road and kind: a two-way road is two directed graph edges (u->v, v->u)
         key = e.apply(lambda r: (frozenset((r["u"], r["v"])), r["kind"]), axis=1)
         e = e[~key.duplicated()]
@@ -206,9 +238,12 @@ def main():
         (config.WEB_DATA / "blocked_roads.geojson").write_text(
             '{"type": "FeatureCollection", "features": []}', encoding="utf-8")
     s1_images = None
+    empty_fc = '{"type": "FeatureCollection", "features": []}'
     if ch is not None:
         to_web(s1_change.changed_points(ch).to_crs(config.METRIC_CRS).assign(c=1), "s1_change", ["c"])
         s1_images = s1_change.render_pngs(config.WEB_DATA, config.BBOX)
+    else:  # no Sentinel-1 scenes for this area: an empty layer, so the page gets no 404
+        (config.WEB_DATA / "s1_change.geojson").write_text(empty_fc, encoding="utf-8")
     (config.WEB_DATA / "alerts.json").write_text(json.dumps(alert_list, ensure_ascii=False, indent=1),
                                                  encoding="utf-8")
     # contract C08; always written ([] without nodes) so the page gets no 404 for the optional layer
@@ -237,7 +272,12 @@ def main():
         "people_hours_avoided_0_36": int(round((no_plan - with_plan).sum())),
         "people_kept_connected": int(round((pop * (any_np - any_p)).sum())),
         "headline_intervals": model.headline_intervals(vill, covers, down, down_plan, T),
-        "villages": int(len(vill)), "masts": int(len(masts)), "line_segments": int(len(seg)),
+        "villages": int(len(vill)), "masts": int(masts_in.sum()), "line_segments": int(len(seg)),
+        "masts_modelled": int(len(masts)),
+        # expected number of masts off air per hour, masts inside the area (national mast share = sum / sum)
+        "expected_masts_down": [round(float(x), 2) for x in
+                                down[masts_in][:, :, np.searchsorted(T, hours)].mean(axis=1).sum(axis=0)],
+        "masts_at_risk": int((masts.loc[masts_in, "p_silent_any"] >= 0.2).sum()),
         "people_in_area_model": int(pop.sum()),
         "baseline_no_coverage_villages": int(vill["baseline_no_coverage"].sum()),
         # people in villages with no mapped mast within coverage: unknown, NOT counted in the series
@@ -259,6 +299,8 @@ def main():
                                    .drop_duplicates(["r", "kind"])["kind"].value_counts().items()
                                    if len(block) else [])},
         "s1_images": s1_images,
+        # the page loads national.json / municipalities.geojson only when this is set (C09 v2)
+        "national": "national.json" if (config.WEB_DATA / "national.json").exists() else None,
         "provenance": src.PROVENANCE,
         "generated_utc": pd.Timestamp.now("UTC").isoformat(),
     }
@@ -273,4 +315,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description="112 Blackout Forecaster pipeline")
+    ap.add_argument("--scope", choices=["district", "national"], default="district",
+                    help="district: config.py / CASSINI_PROFILE area (default); national: all 60 "
+                         "municipalities via run_national.py")
+    ap.add_argument("--workers", type=int, default=4, help="parallel municipality runs (national)")
+    a = ap.parse_args()
+    if a.scope == "national":
+        import run_national
+        run_national.main(["--workers", str(a.workers)])
+    else:
+        main()

@@ -141,7 +141,7 @@ def test_line_risk_s1_override():
     np.testing.assert_allclose(p[:2], p0[:2])           # <= 30 % changed: untouched
     assert (p[2:] == 0.8).all()                         # > 30 %: at least 0.8
     # override never lowers a risk that is already above 0.8, and the cap still holds
-    hi = _risk(2, forest=1.0, gust=60.0, s1=np.array([0.9, 0.0]))
+    hi = _risk(2, forest=1.0, gust=100.0, s1=np.array([0.9, 0.0]))
     assert (hi == 0.95).all()
 
 

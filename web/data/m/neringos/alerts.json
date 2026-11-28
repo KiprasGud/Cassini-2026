@@ -1,0 +1,21 @@
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T21:00:00",
+  "area": {
+   "village": "Neringa",
+   "village_id": "V000",
+   "radius_km": 3
+  },
+  "probability": 0.277,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 12 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Neringos priešgaisrinė gelbėjimo tarnyba (0.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 12 h. Nearest help point: Neringos priešgaisrinė gelbėjimo tarnyba (0.6 km).",
+  "lon": 20.99637,
+  "lat": 55.306449,
+  "camf_hex": "4fc06ea10d0122cea78eee2530142400"
+ }
+]

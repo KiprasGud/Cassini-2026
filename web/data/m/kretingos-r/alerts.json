@@ -1,0 +1,173 @@
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T20:12:00",
+  "area": {
+   "village": "Kūlupėnai",
+   "village_id": "V078",
+   "radius_km": 3
+  },
+  "probability": 0.307,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (0.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (0.3 km).",
+  "lon": 21.482031,
+  "lat": 55.958626,
+  "camf_hex": "4fc06ea0dd0122cf958f462530072400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Pryšmančiai",
+   "village_id": "V040",
+   "radius_km": 3
+  },
+  "probability": 0.297,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Vydmantų gimnazija (2.2 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Vydmantų gimnazija (2.2 km).",
+  "lon": 21.171585,
+  "lat": 55.8888,
+  "camf_hex": "4fc06ea0b30122cf7b8f0da530172400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Tinteliai",
+   "village_id": "V058",
+   "radius_km": 3
+  },
+  "probability": 0.297,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kretingos Marijono Daujoto vidurinė mokykla (3.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Kretingos Marijono Daujoto vidurinė mokykla (3.3 km).",
+  "lon": 21.273516,
+  "lat": 55.921469,
+  "camf_hex": "4fc06ea0b30122cf878f20253017a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Ankštakiai",
+   "village_id": "V061",
+   "radius_km": 3
+  },
+  "probability": 0.297,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Rūdaičių mokykla (2.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Rūdaičių mokykla (2.8 km).",
+  "lon": 21.217364,
+  "lat": 55.928237,
+  "camf_hex": "4fc06ea0b30122cf8a8f162530022400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T20:12:00",
+  "area": {
+   "village": "Pipirai",
+   "village_id": "V085",
+   "radius_km": 3
+  },
+  "probability": 0.307,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (1.7 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (1.7 km).",
+  "lon": 21.449482,
+  "lat": 55.961739,
+  "camf_hex": "4fc06ea0dd0122cf968f40a530082400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T20:12:00",
+  "area": {
+   "village": "Tinteliai",
+   "village_id": "V093",
+   "radius_km": 3
+  },
+  "probability": 0.307,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (3.2 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (3.2 km).",
+  "lon": 21.495545,
+  "lat": 55.9869,
+  "camf_hex": "4fc06ea0dd0122cf9f8f48a5300f2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T19:30:00",
+  "area": {
+   "village": "Kveciai",
+   "village_id": "V054",
+   "radius_km": 3
+  },
+  "probability": 0.297,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 10 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Rūdaičių mokykla (3.1 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 10 h. Nearest help point: Rūdaičių mokykla (3.1 km).",
+  "lon": 21.191606,
+  "lat": 55.911165,
+  "camf_hex": "4fc06ea0b30122cf838f11a5301ca400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T20:12:00",
+  "area": {
+   "village": "Aukštkalviai",
+   "village_id": "V073",
+   "radius_km": 3
+  },
+  "probability": 0.307,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (2.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (2.9 km).",
+  "lon": 21.434236,
+  "lat": 55.94863,
+  "camf_hex": "4fc06ea0dd0122cf918f3da53011a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T20:12:00",
+  "area": {
+   "village": "Sakuočiai",
+   "village_id": "V066",
+   "radius_km": 3
+  },
+  "probability": 0.307,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 11 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (2.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 11 h. Nearest help point: Kūlupėnų Motiejaus Valančiaus pagrindinė mokykla (2.3 km).",
+  "lon": 21.509288,
+  "lat": 55.949893,
+  "camf_hex": "4fc06ea0dd0122cf918f4b25301f2400"
+ }
+]

@@ -1,0 +1,19 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Vilkijos miesto komanda", "kind": "PGT", "municipality": "Kauno rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.58765, 55.0395 ] } },
+{ "type": "Feature", "properties": { "name": "Kelmės Priešgaisrinė Gelbėjimo Tarnyba", "kind": "PGT", "municipality": "Kelmės rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 22.93155, 55.62839 ] } },
+{ "type": "Feature", "properties": { "name": "Kražių gaisrinė", "kind": "UK", "municipality": "Kelmės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.68116, 55.59525 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Patolupys", "kind": "other", "municipality": "Jurbarko rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.98196, 55.10019 ] } },
+{ "type": "Feature", "properties": { "name": "Gaurės Gaisrinė", "kind": "UK", "municipality": "Tauragės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.47717, 55.25046 ] } },
+{ "type": "Feature", "properties": { "name": "Lekėčių ugniagesių komanda", "kind": "UK", "municipality": "Šakių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.49939, 54.98224 ] } },
+{ "type": "Feature", "properties": { "name": "Viduklės ugniagesių komanda", "kind": "UK", "municipality": "Raseinių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.89219, 55.40315 ] } },
+{ "type": "Feature", "properties": { "name": "Skaudvilės Gaisrinė", "kind": "UK", "municipality": "Tauragės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.58326, 55.40705 ] } },
+{ "type": "Feature", "properties": { "name": "Eržvilko Gaisrinė", "kind": "UK", "municipality": "Jurbarko rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 22.70229, 55.26247 ] } },
+{ "type": "Feature", "properties": { "name": "Vandžiogalos gaisrinė tarnyba", "kind": "UK", "municipality": "Kauno rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.95993, 55.11809 ] } },
+{ "type": "Feature", "properties": { "name": "Kėdainių PGT (geocoded: municipal centre, approximate)", "kind": "PGT", "municipality": "Kėdainių rajono savivaldybė", "source": "geocoded", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.01184, 55.33964 ] } }
+]
+}

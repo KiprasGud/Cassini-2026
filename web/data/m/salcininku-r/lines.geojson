@@ -1,0 +1,10 @@
+{
+"type": "FeatureCollection",
+"name": "lines",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "seg_id": 370, "vclass": "LV/MV", "class_inferred": false, "voltage": "10000", "p_fail": 0.021, "p_fail_p10": 0.0, "p_fail_p90": 0.057, "forest": 1.0, "gust": 24.0, "onset_h": 3.0, "c_forest": 1.12, "c_gust": 0.57, "c_soil": 0.0, "c_elev": 0.0, "c_age": 0.0, "c_eso": 0.0, "feeder_id": null, "age_old": false, "eso_flag": false }, "geometry": { "type": "LineString", "coordinates": [ [ 25.65168, 54.21266 ], [ 25.65173, 54.21265 ], [ 25.65241, 54.21248 ], [ 25.66066, 54.20851 ], [ 25.66297, 54.2074 ] ] } },
+{ "type": "Feature", "properties": { "seg_id": 7511, "vclass": "MV", "class_inferred": false, "voltage": "10000", "p_fail": 0.02, "p_fail_p10": 0.0, "p_fail_p90": 0.053, "forest": 1.0, "gust": 24.2, "onset_h": 3.0, "c_forest": 1.12, "c_gust": 0.6, "c_soil": 0.0, "c_elev": 0.0, "c_age": 0.0, "c_eso": 0.0, "feeder_id": "255853", "age_old": true, "eso_flag": true }, "geometry": { "type": "LineString", "coordinates": [ [ 25.40381, 54.3943 ], [ 25.40373, 54.39466 ], [ 25.40361, 54.3952 ], [ 25.40328, 54.39562 ], [ 25.40293, 54.39607 ], [ 25.40259, 54.3965 ], [ 25.40223, 54.39695 ], [ 25.40189, 54.39739 ], [ 25.40154, 54.39783 ], [ 25.40119, 54.39828 ], [ 25.40085, 54.39871 ], [ 25.40052, 54.39913 ], [ 25.40017, 54.39958 ], [ 25.39982, 54.40003 ], [ 25.39951, 54.40042 ], [ 25.39912, 54.40091 ], [ 25.39876, 54.40138 ], [ 25.39843, 54.4018 ], [ 25.39808, 54.40224 ] ] } }
+]
+}

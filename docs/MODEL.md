@@ -2,7 +2,8 @@
 
 ## 1. Line failure risk (per ~1 km segment)
 ```
-z = RISK_INTERCEPT (−3.85) + 3.0·forest + 0.20·(gust − 20 m/s) + 0.6·soil_wetness + 0.25·elevation_z
+z = RISK_INTERCEPT (−7.6, see below) + 3.0·forest + 0.20·(gust − 20 m/s) + 0.6·soil_wetness + 0.25·elevation_z
+    [+ 0.3·age_old + 0.5·eso_forest_flag where ESO data is present]
 p_fail = min(0.95, sigmoid(z) × voltage_factor × length_m / 1000)
 ```
 - `forest`: share of the 30 m corridor that is forest (CLMS Tree Cover Density; OSM forest as fallback).
@@ -13,6 +14,16 @@ p_fail = min(0.95, sigmoid(z) × voltage_factor × length_m / 1000)
   (0.4 kV, 230 V) are LV/MV. Lines with no voltage tag take the class of a tagged line within 30 m (a
   second circuit), otherwise MV; they are flagged `class_inferred`.
 - `length_factor` is exactly linear in segment length (it was clipped to 0.2–1.5).
+- **ESO 10 kV network (plan v2 B4).** With `data/raw/grid/` (`download/get_grid.py`), ESO's 53,000 km of
+  10 kV line replaces OSM medium voltage (OSM keeps 110–330 kV, 0.4 kV and cables). Each segment carries
+  its feeder ID (`LINIJOS_ID`); `age_old` = overhead line > 20 years (ESO `senos_OL`), `eso_flag` = on ESO's
+  lines-through-forest list (`linijos_miskams`). Both add to the logit (0.3, 0.5: judgement, informative
+  priors). A mast depends on **every segment of the ESO feeder** of its nearest 10 kV segment: a fault
+  anywhere on a radial feeder trips its breaker (sectionalisers are ignored, so this overstates the
+  dependence on long feeders). In Varėna 88 of 91 masts get an ESO feeder (was 41 on an OSM path).
+- Because a feeder now has tens of segments instead of 5, the intercept moved from −3.85 (OSM, k-nearest)
+  to about −7.6 for the same ~13 % peak share of masts off air; the national run sets the final value
+  (§1b).
 - The four logit terms are exported per segment (`c_forest`, `c_gust`, `c_soil`, `c_elev`) for the map
   popup, with `p_fail_p10`/`p_fail_p90`: the 10th/90th percentile of the segment's probability over
   storm-severity draws (§3).

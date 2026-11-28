@@ -1,0 +1,18 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Lekėčių ugniagesių komanda", "kind": "UK", "municipality": "Šakių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.49939, 54.98224 ] } },
+{ "type": "Feature", "properties": { "name": "Marijampolės priešgaisrinė gelbėjimo tarnyba 2-oji komanda", "kind": "PGT", "municipality": "Marijampolės savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.34149, 54.54137 ] } },
+{ "type": "Feature", "properties": { "name": "Griškabūdžio gaisrinė", "kind": "UK", "municipality": "Šakių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.1673, 54.8508 ] } },
+{ "type": "Feature", "properties": { "name": "Šakių Gaisrinė", "kind": "UK", "municipality": "Šakių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.04884, 54.952 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Gudaičiai", "kind": "other", "municipality": "Šakių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.00095, 54.88166 ] } },
+{ "type": "Feature", "properties": { "name": "Vilkaviškio Priešgaisrinė Gelbėjimo Tarnyba", "kind": "PGT", "municipality": "Vilkaviškio rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.03616, 54.66432 ] } },
+{ "type": "Feature", "properties": { "name": "Marijampolės priešgaisrinė gelbėjimo tarnyba 1-oji komanda", "kind": "PGT", "municipality": "Marijampolės savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.36949, 54.57279 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Žiūriai", "kind": "other", "municipality": "Kazlų Rūdos savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.50398, 54.75003 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Žiūriai", "kind": "other", "municipality": "Prienų rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.71759, 54.76417 ] } },
+{ "type": "Feature", "properties": { "name": "Kalvarijos PGT (geocoded: municipal centre, approximate)", "kind": "PGT", "municipality": "Kalvarijos savivaldybė", "source": "geocoded", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.20019, 54.37104 ] } }
+]
+}

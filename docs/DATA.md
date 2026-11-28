@@ -79,3 +79,17 @@ Network codes assumed: 01 Telia, 02 Bitė, 03 Tele2 (verify).
 
 Then re-run `python run_pipeline.py`. The provenance table on the map turns from SIMULATED to REAL as data
 arrives.
+
+## National run (all 60 municipalities)
+1. `python download/get_osm.py --pbf`: Geofabrik `lithuania-latest.osm.pbf` (extract of 2026-11-28 01:50 UTC,
+   ODbL) to `data/raw/osm_lt/` (layers, `municipalities.gpkg`, `eldership.gpkg`, road network parquet).
+2. `python download/get_grid.py` (ESO 10 kV, about 10 min; ESO permitted use and publication, credit "ESO")
+   and `python download/get_fire_stations.py`.
+3. National rasters with the `lt` profile (`<AREAS_ROOT>/lt/profile.json`, bbox 20.9,53.85,26.9,56.5):
+   `get_era5.py --openmeteo` (14 x 27 ERA5 cells), `get_dem.py` (28 GLO-30 tiles, about 0.9 GB) and the GHSL tile
+   `GHS_POP_E2025_GLOBE_R2023A_4326_3ss_V1_0_R4_C21` (JRC) unzipped into `<AREAS_ROOT>/lt/raw/ghsl/`.
+4. `python download/prepare_areas.py`, then `python run_pipeline.py --scope national` (or `run_national.py`).
+
+On Windows with a deep checkout, set `CASSINI_AREAS_ROOT=C:\cassini\areas` first (260-character path limit).
+None of the national inputs are committed. The outputs in `web/data/` are: national.json,
+municipalities.geojson, fire_stations.geojson and m/<slug>/.

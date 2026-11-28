@@ -1,0 +1,439 @@
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Užupušiai",
+   "village_id": "V187",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (2.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (2.8 km).",
+  "lon": 24.723915,
+  "lat": 55.397304,
+  "camf_hex": "4fc06ea1f10122cec89194a53018a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T21:48:00",
+  "area": {
+   "village": "Kraupėnai",
+   "village_id": "V189",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 13 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (5.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 13 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (5.6 km).",
+  "lon": 24.72265,
+  "lat": 55.431314,
+  "camf_hex": "4fc06ea13d0122ced59194253006a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Taujėnai",
+   "village_id": "V541",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (1.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (1.9 km).",
+  "lon": 24.771619,
+  "lat": 55.402055,
+  "camf_hex": "4fc06ea1f10122ceca919d2530122400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Mažeikiai",
+   "village_id": "V186",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (3.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (3.3 km).",
+  "lon": 24.714098,
+  "lat": 55.396047,
+  "camf_hex": "4fc06ea1f10122cec89192a5300a2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T21:48:00",
+  "area": {
+   "village": "Šiukštiškiai",
+   "village_id": "V546",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 13 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (4.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 13 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (4.3 km).",
+  "lon": 24.736709,
+  "lat": 55.421642,
+  "camf_hex": "4fc06ea13d0122ced19196a530172400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Čebatoriškiai",
+   "village_id": "V535",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (1.0 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (1.0 km).",
+  "lon": 24.747674,
+  "lat": 55.387356,
+  "camf_hex": "4fc06ea1f10122cec59198a530072400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Misonys",
+   "village_id": "V185",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (2.7 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (2.7 km).",
+  "lon": 24.720216,
+  "lat": 55.390296,
+  "camf_hex": "4fc06ea1f10122cec69193a530072400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Šalnos",
+   "village_id": "V167",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (3.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (3.3 km).",
+  "lon": 24.713462,
+  "lat": 55.375989,
+  "camf_hex": "4fc06ea1f10122cec19192a53001a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Šiukštiškėliai",
+   "village_id": "V544",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (3.5 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (3.5 km).",
+  "lon": 24.745166,
+  "lat": 55.415384,
+  "camf_hex": "4fc06ea1f10122cecf919825300fa400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Kaspariškiai",
+   "village_id": "V536",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (1.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (1.4 km).",
+  "lon": 24.784868,
+  "lat": 55.387549,
+  "camf_hex": "4fc06ea1f10122cec5919fa53005a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Širilai",
+   "village_id": "V184",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (3.2 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (3.2 km).",
+  "lon": 24.712687,
+  "lat": 55.388442,
+  "camf_hex": "4fc06ea1f10122cec59192a530102400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Žilvičiupis",
+   "village_id": "V188",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (5.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (5.6 km).",
+  "lon": 24.692508,
+  "lat": 55.415883,
+  "camf_hex": "4fc06ea1f10122cecf918ea530132400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Gaiveniai",
+   "village_id": "V531",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (3.0 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (3.0 km).",
+  "lon": 24.74387,
+  "lat": 55.361209,
+  "camf_hex": "4fc06ea1f10122cebb9198253015a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Albickėliai",
+   "village_id": "V532",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (1.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (1.4 km).",
+  "lon": 24.766846,
+  "lat": 55.373432,
+  "camf_hex": "4fc06ea1f10122cec0919c2530032400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Radžiūnai",
+   "village_id": "V545",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (3.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (3.9 km).",
+  "lon": 24.763552,
+  "lat": 55.420705,
+  "camf_hex": "4fc06ea1f10122ced1919ba5300aa400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Namikiai",
+   "village_id": "V540",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (1.7 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (1.7 km).",
+  "lon": 24.737586,
+  "lat": 55.3907,
+  "camf_hex": "4fc06ea1f10122cec6919725300ca400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Sukūsčiai",
+   "village_id": "V542",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (2.9 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (2.9 km).",
+  "lon": 24.7344,
+  "lat": 55.405894,
+  "camf_hex": "4fc06ea1f10122cecb9196a5301c2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Vagariai",
+   "village_id": "V547",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (4.1 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (4.1 km).",
+  "lon": 24.748594,
+  "lat": 55.422354,
+  "camf_hex": "4fc06ea1f10122ced1919925301ca400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Vadai",
+   "village_id": "V543",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (2.4 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (2.4 km).",
+  "lon": 24.755678,
+  "lat": 55.407277,
+  "camf_hex": "4fc06ea1f10122cecc919a25300f2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Tolušiai",
+   "village_id": "V182",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (2.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (2.6 km).",
+  "lon": 24.721826,
+  "lat": 55.382609,
+  "camf_hex": "4fc06ea1f10122cec3919425300da400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T21:48:00",
+  "area": {
+   "village": "Ringė",
+   "village_id": "V166",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 13 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (5.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 13 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (5.8 km).",
+  "lon": 24.678956,
+  "lat": 55.364184,
+  "camf_hex": "4fc06ea13d0122cebc918c2530172400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Unguriai",
+   "village_id": "V165",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (4.5 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (4.5 km).",
+  "lon": 24.710821,
+  "lat": 55.359013,
+  "camf_hex": "4fc06ea1f10122ceba9192253019a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-23T00:48:00",
+  "area": {
+   "village": "Šveikautiškiai",
+   "village_id": "V534",
+   "radius_km": 3
+  },
+  "probability": 0.28,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 16 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Ukmergės r. Taujėnų gimnazija (1.0 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 16 h. Nearest help point: Ukmergės r. Taujėnų gimnazija (1.0 km).",
+  "lon": 24.752736,
+  "lat": 55.379314,
+  "camf_hex": "4fc06ea1f10122cec29199a53006a400"
+ }
+]

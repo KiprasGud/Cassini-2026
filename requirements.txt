@@ -8,6 +8,8 @@ networkx==3.7
 osmnx==2.2.0
 scipy==1.18.1
 requests==2.34.2
+# national OSM extract (Geofabrik .pbf, download/get_osm.py --pbf)
+pyrosm==0.29.1
 python-dotenv==1.2.4
 # satellite downloads
 sentinelhub==3.12.1

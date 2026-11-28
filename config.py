@@ -36,11 +36,12 @@ FALLBACK_GUST_MS = 28.0                   # used when no ERA5 file is present
 
 # --- Model parameters (assumptions, documented in docs/MODEL.md) --------------
 SEED = 42
-# Line-risk intercept, calibrated so the peak expected share of masts off air (~13%) matches the
-# national figure for the 22 Aug 2026 storm (~800 of ~6,000 base stations, LRT). Refit 28 Nov after plan v2
-# (underground cables, 0.4 kV tags, correlated storm draws lower the chance that some feeder segment fails):
-# sweep -4.75 -> 7.2 %, -4.0 -> 12.0 %, -3.85 -> 13.1 %, -3.75 -> 13.9 %. Refit after any input change.
-RISK_INTERCEPT = -3.85
+# Line-risk intercept, calibrated so the national peak expected share of masts off air (~13 %) matches the
+# 22 Aug 2026 figure (~800 of ~6,000 base stations, LRT), on the national run with ESO feeders and the fitted
+# slopes (model.RISK_SLOPES): -5.614 -> 11.2 %, -5.46 -> 12.6 % of 1,122 OSM masts. Refit after any input change
+# (python run_pipeline.py --scope national, then python -m blackout.calibrate fit). History: -4.75 (OSM lines,
+# judgement slopes), -3.85 (plan v2 cable fix + correlated storms), -7.6 (ESO whole-feeder dependence).
+RISK_INTERCEPT = -5.46
 N_SIMULATIONS = 300
 # Correlated storm outcomes (PLAN_V2 E4), latent-normal: a per-run storm-severity factor shared by all
 # segments plus a per-run field on a STORM_CELL_M grid (storm cells). Assumed, not estimated from joint
@@ -64,6 +65,9 @@ CREWS_PER_DEPOT = 1       # fallback when a depot has no kind
 CREWS_BY_KIND = {"PGT": 2, "UK": 1, "other": 1}
 OPERATORS = {"01": "Telia", "02": "Bitė", "03": "Tele2"}  # MCC 246 MNCs, ITU E.212 (see blackout/masts.py)
 
+# EWSS early warning when P(village without 112 within 24 h) reaches this (severe if >= 0.5 within 12 h)
+ALERT_P_24H = 0.25
+
 # --- Dispatch plan realism (WP06 audit, docs/VALIDATION.md). All are assumptions without a source yet;
 # data/processed/calibration.json "params" overrides them when present.
 MOBILISE_H = 2.0          # crews leave the depot once the gust front has passed
@@ -74,7 +78,7 @@ PLAN_FUEL_H = 12.0        # tank runtime at load, used only when PLAN_REFUEL is 
 PLAN_EXCLUDE_UNVERIFIED_CREWS = True  # crews whose OSNMA check FAILED deliver nothing in the plan effect
 
 # Population fallbacks when neither OSM population tags nor GHSL are available
-PLACE_POP_DEFAULT = {"town": 3000, "village": 150, "hamlet": 25, "isolated_dwelling": 4}
+PLACE_POP_DEFAULT = {"city": 50000, "town": 3000, "village": 150, "hamlet": 25, "isolated_dwelling": 4}
 
 
 def _load_area_profile(path):
@@ -119,9 +123,13 @@ def _load_area_profile(path):
     S1_EARLY, S1_PRE, S1_POST = tuple(profile["s1_early"]), tuple(profile["s1_pre"]), tuple(profile["s1_post"])
     S1_REL_ORBIT = orbit
     ERA5_YEAR, ERA5_MONTH, ERA5_DAYS = str(year), str(month).zfill(2), [str(d).zfill(2) for d in days]
-    base = ROOT / "data" / "areas" / slug
+    base = AREAS_ROOT / slug
     RAW, PROCESSED, WEB_DATA = base / "raw", base / "processed", base / "web" / "data"
 
+
+# Area profiles live under data/areas/<id>/; CASSINI_AREAS_ROOT moves them (e.g. to a short path on Windows,
+# where deep checkouts exceed the 260-character path limit).
+AREAS_ROOT = Path(os.environ.get("CASSINI_AREAS_ROOT") or ROOT / "data" / "areas")
 
 if os.environ.get("CASSINI_PROFILE"):
     _load_area_profile(os.environ["CASSINI_PROFILE"])

@@ -1,0 +1,2641 @@
+{
+ "type": "FeatureCollection",
+ "name": "osnma_track",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:21:12Z",
+    "osnma": "UNAUTHENTICATED",
+    "n_auth_sats": 0,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.56737,
+     54.21218
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:21:42Z",
+    "osnma": "UNAUTHENTICATED",
+    "n_auth_sats": 0,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.564874,
+     54.21185
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:22:12Z",
+    "osnma": "UNAUTHENTICATED",
+    "n_auth_sats": 0,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.562379,
+     54.21152
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:22:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.559883,
+     54.211189
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:23:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.557388,
+     54.210859
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:23:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.554892,
+     54.210529
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:24:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.552397,
+     54.210199
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:24:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.549901,
+     54.209869
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:25:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.547406,
+     54.209538
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:25:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.54491,
+     54.209208
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:26:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.542415,
+     54.208878
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:26:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.539919,
+     54.208548
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:27:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.537424,
+     54.208218
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:27:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.534928,
+     54.207887
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:28:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.532433,
+     54.207557
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:28:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.529937,
+     54.207227
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:29:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.527442,
+     54.206897
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:29:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.524946,
+     54.206567
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:30:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.522451,
+     54.206236
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:30:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.519955,
+     54.205906
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:31:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.51746,
+     54.205576
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:31:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.514964,
+     54.205246
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:32:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.512469,
+     54.204916
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:32:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.509973,
+     54.204586
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:33:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.507478,
+     54.204255
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:33:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.504982,
+     54.203925
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:34:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.502486,
+     54.203595
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:34:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.499991,
+     54.203265
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:35:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.497495,
+     54.202935
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:35:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.495,
+     54.202604
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:36:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.492504,
+     54.202274
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:36:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.490009,
+     54.201944
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:37:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.487513,
+     54.201614
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:37:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.485018,
+     54.201284
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:38:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.482522,
+     54.200953
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:38:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.480027,
+     54.200623
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:39:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.477531,
+     54.200293
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:39:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.475036,
+     54.199963
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:40:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.47254,
+     54.199633
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:40:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.470045,
+     54.199302
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:41:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.467549,
+     54.198972
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:41:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.465054,
+     54.198642
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:42:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 9,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.462558,
+     54.198312
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:42:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.460063,
+     54.197982
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:43:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.457567,
+     54.197651
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:43:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.455072,
+     54.197321
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:44:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.452576,
+     54.196991
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:44:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.450081,
+     54.196661
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:45:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.447585,
+     54.196331
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:45:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.44509,
+     54.196
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:46:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.442594,
+     54.19567
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:46:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.440099,
+     54.19534
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:47:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.437603,
+     54.19501
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:47:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 10,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.435107,
+     54.19468
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:48:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.432612,
+     54.194349
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:48:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.430116,
+     54.194019
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:49:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.427621,
+     54.193689
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:49:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.425125,
+     54.193359
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:50:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.42263,
+     54.193029
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:50:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.420134,
+     54.192699
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:51:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.417639,
+     54.192368
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:51:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.415143,
+     54.192038
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:52:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.412648,
+     54.191708
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:52:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.410152,
+     54.191378
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:53:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.407657,
+     54.191048
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:53:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.405161,
+     54.190717
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:54:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.402666,
+     54.190387
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:54:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.40017,
+     54.190057
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:55:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.397675,
+     54.189727
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:55:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.395179,
+     54.189397
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:56:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.392684,
+     54.189066
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:56:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.390188,
+     54.188736
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:57:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.387693,
+     54.188406
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:57:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.385197,
+     54.188076
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:58:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.382702,
+     54.187746
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:58:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.380206,
+     54.187415
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:59:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.377711,
+     54.187085
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T13:59:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.375215,
+     54.186755
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:00:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.372719,
+     54.186425
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:00:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.370224,
+     54.186095
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:01:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.367728,
+     54.185764
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:01:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.365233,
+     54.185434
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:02:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.362737,
+     54.185104
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:02:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.360242,
+     54.184774
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:03:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.357746,
+     54.184444
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:03:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.355251,
+     54.184113
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:04:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.352755,
+     54.183783
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:04:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.35026,
+     54.183453
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:05:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.347764,
+     54.183123
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:05:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.345269,
+     54.182793
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:06:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.342773,
+     54.182462
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:06:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.340278,
+     54.182132
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:07:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.337782,
+     54.181802
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:07:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.335287,
+     54.181472
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:08:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.332791,
+     54.181142
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:08:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.330296,
+     54.180811
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:09:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.3278,
+     54.180481
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:09:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.325305,
+     54.180151
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:10:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.322809,
+     54.179821
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:10:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.320314,
+     54.179491
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:11:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.317818,
+     54.179161
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:11:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.315323,
+     54.17883
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:12:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.312827,
+     54.1785
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:12:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.310331,
+     54.17817
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:13:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.307836,
+     54.17784
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:13:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.30534,
+     54.17751
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:14:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.302845,
+     54.177179
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:14:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.300349,
+     54.176849
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:15:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.297854,
+     54.176519
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:15:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.295358,
+     54.176189
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:16:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.292863,
+     54.175859
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:16:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.290367,
+     54.175528
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:17:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.287872,
+     54.175198
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:17:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.285376,
+     54.174868
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:18:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.282881,
+     54.174538
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:18:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.280385,
+     54.174208
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:19:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.27789,
+     54.173877
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:19:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.275394,
+     54.173547
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:20:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.272899,
+     54.173217
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:20:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.270403,
+     54.172887
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:21:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.267908,
+     54.172557
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:21:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.265412,
+     54.172226
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:22:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.262917,
+     54.171896
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:22:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.260421,
+     54.171566
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:23:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.257926,
+     54.171236
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:23:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.25543,
+     54.170906
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:24:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.252935,
+     54.170575
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:24:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.250439,
+     54.170245
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:25:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.247944,
+     54.169915
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:25:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.245448,
+     54.169585
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:26:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.242952,
+     54.169255
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:26:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.240457,
+     54.168924
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:27:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.237961,
+     54.168594
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:27:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.235466,
+     54.168264
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:28:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.23297,
+     54.167934
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:28:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.230475,
+     54.167604
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:29:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.227979,
+     54.167274
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:29:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.225484,
+     54.166943
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:30:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.222988,
+     54.166613
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:30:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.220493,
+     54.166283
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:31:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.217997,
+     54.165953
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:31:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.215502,
+     54.165623
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:32:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.213006,
+     54.165292
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:32:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.210511,
+     54.164962
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:33:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.208015,
+     54.164632
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:33:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.20552,
+     54.164302
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:34:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.203024,
+     54.163972
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:34:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.200529,
+     54.163641
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:35:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.198033,
+     54.163311
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:35:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.195538,
+     54.162981
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:36:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.193042,
+     54.162651
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:36:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.190547,
+     54.162321
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:37:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.188051,
+     54.16199
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:37:42Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.185556,
+     54.16166
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "t_utc": "2025-12-12T14:38:12Z",
+    "osnma": "AUTHENTICATED",
+    "n_auth_sats": 11,
+    "source": "OSNMAlib SBF status on Varėna demo route",
+    "simulated": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.18306,
+     54.16133
+    ]
+   }
+  }
+ ]
+}

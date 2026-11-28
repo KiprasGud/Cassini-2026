@@ -1,0 +1,306 @@
+[
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Žarėnai",
+   "village_id": "V142",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (0.2 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (0.2 km).",
+  "lon": 22.204151,
+  "lat": 55.839194,
+  "camf_hex": "4fc06ea1a30122cf698fc9a530172400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Vismaldai",
+   "village_id": "V114",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (2.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (2.8 km).",
+  "lon": 22.217417,
+  "lat": 55.814902,
+  "camf_hex": "4fc06ea1a30122cf608fcc25301a2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Girkantiškė",
+   "village_id": "V112",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (3.1 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (3.1 km).",
+  "lon": 22.173962,
+  "lat": 55.818497,
+  "camf_hex": "4fc06ea1a30122cf628fc42530072400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Gailiškė",
+   "village_id": "V145",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (1.1 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (1.1 km).",
+  "lon": 22.217949,
+  "lat": 55.847512,
+  "camf_hex": "4fc06ea1a30122cf6c8fcc2530172400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T22:00:00",
+  "area": {
+   "village": "Lelai",
+   "village_id": "V146",
+   "radius_km": 3
+  },
+  "probability": 0.273,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 13 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (2.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 13 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (2.6 km).",
+  "lon": 22.244315,
+  "lat": 55.850969,
+  "camf_hex": "4fc06ea1490122cf6d8fd125301da400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Paplienija",
+   "village_id": "V134",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (2.0 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (2.0 km).",
+  "lon": 22.17674,
+  "lat": 55.842569,
+  "camf_hex": "4fc06ea1a30122cf6a8fc4a5301f2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Vertininkai",
+   "village_id": "V096",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (4.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (4.6 km).",
+  "lon": 22.243948,
+  "lat": 55.80328,
+  "camf_hex": "4fc06ea1a30122cf5c8fd12530112400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Vinteliškė",
+   "village_id": "V113",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (1.2 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (1.2 km).",
+  "lon": 22.202043,
+  "lat": 55.828862,
+  "camf_hex": "4fc06ea1a30122cf658fc9a5301c2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Užminijai I",
+   "village_id": "V138",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (1.8 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (1.8 km).",
+  "lon": 22.193255,
+  "lat": 55.853264,
+  "camf_hex": "4fc06ea1a30122cf6e8fc7a5301b2400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Feliksavas",
+   "village_id": "V098",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (3.7 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (3.7 km).",
+  "lon": 22.213867,
+  "lat": 55.806343,
+  "camf_hex": "4fc06ea1a30122cf5d8fcba530152400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Ariškė",
+   "village_id": "V137",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (2.1 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (2.1 km).",
+  "lon": 22.178634,
+  "lat": 55.847437,
+  "camf_hex": "4fc06ea1a30122cf6c8fc5253015a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Ankantai",
+   "village_id": "V119",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (4.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (4.3 km).",
+  "lon": 22.272555,
+  "lat": 55.825391,
+  "camf_hex": "4fc06ea1a30122cf648fd6253016a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T22:00:00",
+  "area": {
+   "village": "Nagurka",
+   "village_id": "V111",
+   "radius_km": 3
+  },
+  "probability": 0.273,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 13 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (4.0 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 13 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (4.0 km).",
+  "lon": 22.162084,
+  "lat": 55.813699,
+  "camf_hex": "4fc06ea1490122cf608fc225300da400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Šilai",
+   "village_id": "V068",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (6.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (6.6 km).",
+  "lon": 22.262283,
+  "lat": 55.78852,
+  "camf_hex": "4fc06ea1a30122cf578fd4253007a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T23:30:00",
+  "area": {
+   "village": "Kliokai",
+   "village_id": "V117",
+   "radius_km": 3
+  },
+  "probability": 0.267,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 14 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (2.6 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 14 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (2.6 km).",
+  "lon": 22.240222,
+  "lat": 55.823873,
+  "camf_hex": "4fc06ea1a30122cf648fd0253003a400"
+ },
+ {
+  "status": "SIMULATED - Galileo EWSS not yet operational",
+  "format": "CAMF fields; camf_hex = 122-bit CAMF Issue 1.2 structured draft (blackout/ewss.py)",
+  "sender": "PAGD (Fire and Rescue Department) - example",
+  "hazard": "Loss of mobile network and 112 access after storm power outage",
+  "severity": "moderate",
+  "onset_utc": "2026-08-22T22:00:00",
+  "area": {
+   "village": "Dilbė",
+   "village_id": "V164",
+   "radius_km": 3
+  },
+  "probability": 0.273,
+  "instruction_lt": "Dėmesio: dėl audros maždaug po 13 val. gali dingti mobilusis ryšys ir 112. Artimiausias pagalbos punktas: Telšių rajono savivaldybės Žarėnų kultūros centras (3.3 km).",
+  "instruction_en": "Warning: due to the storm, mobile service and 112 may be lost in about 13 h. Nearest help point: Telšių rajono savivaldybės Žarėnų kultūros centras (3.3 km).",
+  "lon": 22.247891,
+  "lat": 55.858799,
+  "camf_hex": "4fc06ea1490122cf708fd1a5301aa400"
+ }
+]

@@ -1,0 +1,29 @@
+{
+"type": "FeatureCollection",
+"name": "depots",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "name": "Vilkijos miesto komanda", "kind": "PGT", "municipality": "Kauno rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.58765, 55.0395 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Užusaliai", "kind": "other", "municipality": "Jonavos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.20308, 54.98342 ] } },
+{ "type": "Feature", "properties": { "name": "Kaišiadorių rajono priešgaisrinė tarnyba", "kind": "UK", "municipality": "Kaišiadorių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.44796, 54.85907 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 5-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.88509, 54.93134 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 2-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.95121, 54.86638 ] } },
+{ "type": "Feature", "properties": { "name": "Jonavos gaisrinė", "kind": "UK", "municipality": "Jonavos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.27158, 55.069 ] } },
+{ "type": "Feature", "properties": { "name": "Širvintų rajono savivaldybės priešgaisrinė tarnyba", "kind": "UK", "municipality": "Širvintų rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.93518, 55.05029 ] } },
+{ "type": "Feature", "properties": { "name": "Žaslių gaisrinė", "kind": "UK", "municipality": "Kaišiadorių rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.58984, 54.86365 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV Garliavos komanda", "kind": "PGT", "municipality": "Kauno rajono savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.88323, 54.8328 ] } },
+{ "type": "Feature", "properties": { "name": "Elektrėnų savivaldybės priešgaisrinė ir gelbėjimo tarnyba", "kind": "UK", "municipality": "Elektrėnų savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.81402, 54.77209 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 4-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.94249, 54.91591 ] } },
+{ "type": "Feature", "properties": { "name": "Vandžiogalos gaisrinė tarnyba", "kind": "UK", "municipality": "Kauno rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 23.95993, 55.11809 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 3-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.01124, 54.91254 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Jasudai", "kind": "other", "municipality": "Ukmergės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.73174, 55.23856 ] } },
+{ "type": "Feature", "properties": { "name": "Bukonių gaisrinė", "kind": "UK", "municipality": "Jonavos rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.36245, 55.22787 ] } },
+{ "type": "Feature", "properties": { "name": "Fire station (OSM, unnamed) – Rizgonys", "kind": "other", "municipality": "Ukmergės rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.58534, 55.14063 ] } },
+{ "type": "Feature", "properties": { "name": "Piliuonos ugniagesių komanda", "kind": "UK", "municipality": "Kauno rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.12059, 54.77698 ] } },
+{ "type": "Feature", "properties": { "name": "Ramygalos ugniagesių komanda", "kind": "UK", "municipality": "Panevėžio rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.30514, 55.50484 ] } },
+{ "type": "Feature", "properties": { "name": "Pakuonio ugniagesių komanda", "kind": "UK", "municipality": "Prienų rajono savivaldybė", "source": "osm+pagd", "crews": 1 }, "geometry": { "type": "Point", "coordinates": [ 24.04177, 54.72239 ] } },
+{ "type": "Feature", "properties": { "name": "Kauno PGV 1-oji komanda", "kind": "PGT", "municipality": "Kauno miesto savivaldybė", "source": "osm+pagd", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 23.90226, 54.89493 ] } },
+{ "type": "Feature", "properties": { "name": "Kėdainių PGT (geocoded: municipal centre, approximate)", "kind": "PGT", "municipality": "Kėdainių rajono savivaldybė", "source": "geocoded", "crews": 2 }, "geometry": { "type": "Point", "coordinates": [ 24.01184, 55.33964 ] } }
+]
+}
