@@ -27,10 +27,31 @@ const villageSize = (pop) => Math.round(Math.max(10, Math.min(24, Math.sqrt(pop)
 
 export const map = L.map('map', { preferCanvas: true });
 state.map = map;
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+const baseTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '© OpenStreetMap contributors',
   maxZoom: 18,
 }).addTo(map);
+
+const offlineNote = L.control({ position: 'topright' });
+offlineNote.onAdd = () => {
+  const el = L.DomUtil.create('div', 'basemap-offline');
+  el.hidden = true;
+  el.textContent = tr('basemapOffline');
+  return el;
+};
+offlineNote.addTo(map);
+
+baseTiles.on('tileerror', () => {
+  const el = offlineNote.getContainer();
+  if (el) {
+    el.textContent = tr('basemapOffline');
+    el.hidden = false;
+  }
+});
+baseTiles.on('tileload', () => {
+  const el = offlineNote.getContainer();
+  if (el) el.hidden = true;
+});
 
 export function renderLegend() {
   const { D } = state;
