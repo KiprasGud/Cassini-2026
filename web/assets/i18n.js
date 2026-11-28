@@ -74,6 +74,7 @@ export const I18N = {
     osnmaDemo: ' (simulated demo route)',
     legendTitle: 'Chance a village loses 112',
     lgMast: 'Phone mast', lgDepot: 'Fire station', lgCrew: 'Crew heading to mast', lgBlocked: 'Blocked road',
+    basemapOffline: 'Basemap offline — showing local data layers',
     searchPlaceholder: 'Filter villages (e.g. Merkine, Marcinkonys)…',
   },
   lt: {
@@ -148,6 +149,7 @@ export const I18N = {
     osnmaDemo: ' (imituotas demonstracinis maršrutas)',
     legendTitle: 'Tikimybė prarasti 112',
     lgMast: 'Ryšio bokštas', lgDepot: 'Ugniagesių stotis', lgCrew: 'Ekipažas pakeliui į bokštą', lgBlocked: 'Užblokuotas kelias',
+    basemapOffline: 'Žemėlapio fonas nepasiekiamas — rodomi vietiniai sluoksniai',
     searchPlaceholder: 'Ieškoti gyvenvietės (pvz., Merkinė, Žiūrai)…',
   },
 };
