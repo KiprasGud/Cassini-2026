@@ -66,7 +66,7 @@ def _read_vv(path):
 def _log_ratio(vv0, vv1, valid):
     """Smoothed 10*log10(post/pre) and the eroded valid mask (full 3x3 window valid)."""
     from scipy.ndimage import uniform_filter, minimum_filter
-    ok = minimum_filter(valid.astype(np.uint8), size=SMOOTH_PX, mode="constant", cval=0).astype(bool)
+    ok = minimum_filter(valid.astype(np.uint8), size=SMOOTH_PX, mode="nearest").astype(bool)
     eps = 1e-6
     a = uniform_filter(np.where(valid, vv0, 0.0), SMOOTH_PX)
     b = uniform_filter(np.where(valid, vv1, 0.0), SMOOTH_PX)
