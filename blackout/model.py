@@ -56,6 +56,12 @@ def line_risk(seg, forest, gust, soil, elev_z, s1_damage=None) -> np.ndarray:
 def map_masts_to_feeders(masts: gpd.GeoDataFrame, seg: gpd.GeoDataFrame, k: int = 5):
     """Each mast depends on the k nearest line segments (a proxy for its feeder path).
     Masts with no mapped line nearby get a synthetic feeder with the district-median risk."""
+    if not len(masts) or not len(seg):
+        result = masts.copy()
+        result["feeder_mapped"] = False
+        return result, [[] for _ in range(len(result))]
+    if k < 1:
+        raise ValueError("k must be positive")
     # Masts are fed from the distribution network, not from 110-330 kV transmission lines.
     dist_idx = np.where(seg["vclass"].isin(["LV/MV", "MV", "MV?", "proxy"]).values)[0]
     pool = dist_idx if len(dist_idx) else np.arange(len(seg))  # HV only if no distribution line at all

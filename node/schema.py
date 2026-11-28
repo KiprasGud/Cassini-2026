@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import sqlite3
 import tempfile
 import threading
 from datetime import datetime, timedelta, timezone
@@ -79,8 +80,8 @@ def validate_message(payload: dict[str, Any]) -> dict[str, Any]:
 
     battery_pct = round(_check_finite_number(payload["battery_pct"], "battery_pct", 0.0, 100.0), 1)
     ts_dt = parse_utc(payload["ts_utc"])
-    if ts_dt > datetime.now(timezone.utc) + MAX_FUTURE_SKEW:
-        raise ValidationError("ts_utc is more than 5 minutes in the future")
+    if ts_dt > datetime.now(timezone.utc):
+        raise ValidationError("ts_utc is in the future")
 
     record: dict[str, Any] = {
         "node_id": node_id,
@@ -129,6 +130,7 @@ class NodeStore:
         self.path = Path(path) if path is not None else DEFAULT_NODES_PATH
         self._lock = threading.Lock()
         self._nodes: dict[str, dict[str, Any]] = {}
+        self.history_path = self.path.with_suffix(".history.sqlite3")
         self._load_existing()
 
     def _load_existing(self) -> None:
@@ -168,6 +170,13 @@ class NodeStore:
         new_dt = parse_utc(record["ts_utc"])
         node_id = record["node_id"]
         with self._lock:
+            self.history_path.parent.mkdir(parents=True, exist_ok=True)
+            with sqlite3.connect(self.history_path) as db:
+                db.execute("CREATE TABLE IF NOT EXISTS readings (id INTEGER PRIMARY KEY, node_id TEXT NOT NULL, ts_utc TEXT NOT NULL, payload TEXT NOT NULL)")
+                db.execute("CREATE INDEX IF NOT EXISTS readings_node ON readings(node_id, id)")
+                db.execute("INSERT INTO readings(node_id, ts_utc, payload) VALUES (?, ?, ?)",
+                           (node_id, record["ts_utc"], json.dumps(record, ensure_ascii=False)))
+                db.execute("DELETE FROM readings WHERE node_id = ? AND id NOT IN (SELECT id FROM readings WHERE node_id = ? ORDER BY id DESC LIMIT 1000)", (node_id, node_id))
             existing = self._nodes.get(node_id)
             if existing is not None:
                 old_dt = parse_utc(existing["ts_utc"])
@@ -181,6 +190,15 @@ class NodeStore:
         """Return the latest message per node sorted by node_id."""
         with self._lock:
             return [dict(r) for r in sorted(self._nodes.values(), key=lambda r: r["node_id"])]
+
+    def history(self, node_id: str) -> list[dict[str, Any]]:
+        """Return up to 1,000 accepted readings in arrival order, including late arrivals."""
+        with self._lock:
+            if not self.history_path.exists():
+                return []
+            with sqlite3.connect(self.history_path) as db:
+                return [json.loads(row[0]) for row in db.execute(
+                    "SELECT payload FROM readings WHERE node_id = ? ORDER BY id", (node_id,))]
 
     def clear(self) -> None:
         """Clear all nodes from memory and write an empty JSON list."""

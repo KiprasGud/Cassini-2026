@@ -22,6 +22,12 @@ The EPSG:3346 metric CRS and several assumptions are Lithuania-specific. A secon
 yet been performed; verify inputs, satellite dates/orbit and calibration rather than treating this schema
 or a fallback-generated output as evidence of generalisation.
 
+For containers, run `docker compose up --build web` for the web demo, or
+`docker compose --profile pipeline run --rm pipeline` to run the pipeline with local `data/` and
+`web/data/` mounted. The optional node service uses `docker compose --profile node up node` and requires
+`NODE_KEYS_JSON` containing per-node secrets; see [NODE.md](NODE.md). Supply the same raw inputs as a
+local pipeline run. The image does not include credentials or ignored raw data.
+
 Everything lands in `data/raw/` (gitignored — each teammate downloads their own). Keys go in `.env`
 (copy `.env.example`), never in code or chat. Priority: 🔴 essential · 🟡 improves · ⚪ pilot only.
 
