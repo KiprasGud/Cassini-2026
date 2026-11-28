@@ -6,7 +6,8 @@ import { renderTimelineChart } from './chart.js';
 import { renderDispatch, renderCrewStat } from './dispatch.js';
 import { renderNodesLayer, renderSpaceChips, toggleLiveNodes } from './nodes.js';
 import { startStory, stopStory, togglePlay } from './story.js';
-import { setT, setPlan, showTab, showAlert, renderProvenance, renderPlanBox } from './panels.js';
+import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox } from './panels.js';
+import { readHash, writeHash } from './urlstate.js';
 
 function applyLang() {
   const { D } = state;
@@ -39,6 +40,7 @@ function applyLang() {
     if (state.selectedVillageId) showAlert(state.selectedVillageId);
     else document.getElementById('alert').textContent = tr('alertPrompt');
   }
+  writeHash();
 }
 
 function updateFooter() {
@@ -159,7 +161,22 @@ function wireControls() {
   renderPlanBox(m);
   wireControls();
 
+  // restore a shared view from the URL hash (#63)
+  const view = readHash();
+  if (view.lang) state.lang = view.lang;
+  const chk = document.getElementById('planToggle');
+  if (view.plan !== undefined && !chk.disabled) {
+    chk.checked = view.plan;
+    state.usePlan = view.plan;
+  }
+  if (view.tab) showTab(view.tab);
+  const village = view.village && D.villages.features.some((f) => f.properties.village_id === view.village) ? view.village : null;
+  if (village) state.selectedVillageId = village;
+
   applyLang();
-  setT(0);
+  setT(view.h ?? 0);
+  if (village) zoomTo(village);
+  state.hashReady = true;
+  writeHash();
   requestAnimationFrame(() => map.invalidateSize());
 })();
