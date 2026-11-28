@@ -8,6 +8,7 @@ import { renderTimelineChart } from './chart.js';
 import { renderDispatch, renderCrewStat } from './dispatch.js';
 import { renderNodesLayer, renderSpaceChips, toggleLiveNodes } from './nodes.js';
 import { startStory, stopStory, stopPlay, togglePlay } from './story.js';
+import { wireResponse, playResponse, responseWindow } from './response.js';
 import { setT, setPlan, showTab, showAlert, zoomTo, renderProvenance, renderPlanBox, syncBriefLink } from './panels.js';
 import { wireExports, applyExportLabels } from './export.js';
 import { readHash, writeHash } from './urlstate.js';
@@ -92,6 +93,14 @@ function wireControls() {
     document.getElementById('keyMoments').appendChild(button);
     const option = document.createElement('option'); option.value = hour; option.dataset.label = label; option.label = tr(label); document.getElementById('timelineMarks').appendChild(option);
   }
+  const crewWin = responseWindow();
+  if (crewWin) {
+    const hour = Math.floor(crewWin[0] + 0.25);
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'km-btn km-crews'; button.dataset.label = 'kmCrews'; button.dataset.hour = hour; button.textContent = `${tr('kmCrews')} · T+${hour}`;
+    button.addEventListener('click', () => { stopStory(); playResponse(); });
+    document.getElementById('keyMoments').appendChild(button);
+  }
+  wireResponse({ setT, setPlan, before: stopPlay, user: stopStory });
   document.getElementById('planOff').addEventListener('click', () => setPlan(false));
   document.getElementById('planOn').addEventListener('click', () => setPlan(true));
   document.getElementById('planToggle').addEventListener('change', (ev) => {
@@ -159,6 +168,7 @@ function wireControls() {
       if (!chk.disabled) setPlan(!chk.checked);
     }
     if (ev.key === 's' || ev.key === 'S') startStory();
+    if (ev.key === 'c' || ev.key === 'C') { stopStory(); playResponse(); }
   });
 }
 

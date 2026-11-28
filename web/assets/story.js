@@ -2,6 +2,7 @@
 import { state, maxHour } from './state.js';
 import { tr } from './i18n.js';
 import { setT, hideEmptyHint } from './panels.js';
+import { playResponse, stopResponse, responseWindow } from './response.js';
 
 export function stopPlay() {
   if (state.playTimer) {
@@ -16,6 +17,7 @@ export function stopStory() {
     clearTimeout(state.storyTimer);
     state.storyTimer = null;
   }
+  stopResponse();
   document.getElementById('storyBanner').classList.remove('show');
   document.getElementById('storyBtn').textContent = tr('storyBtn');
   document.getElementById('storyBtn').classList.remove('active');
@@ -37,19 +39,22 @@ export function startStory() {
   const peakNo = D.meta.peak_people_without_112 ? D.meta.peak_people_without_112.no_plan : (noPlan[peakH] || 0);
   const peakPlan = D.meta.peak_people_without_112 ? D.meta.peak_people_without_112.plan : 0;
   const kept = D.meta.people_kept_connected ?? 0;
+  const crews = new Set((D.routes ? D.routes.features : []).map((f) => f.properties.crew)).size;
 
   const steps = state.lang === 'lt'
     ? [
-      { h: 0, plan: false, delay: 2200, label: '1/4 · Audros pradžia (T+0 val.)', text: `${D.meta.area}: prieš audrą stebima gyvenviečių – ${D.meta.villages}, ryšio bokštų – ${D.meta.masts}.` },
-      { h: Math.min(6, peakH), plan: false, delay: 2600, label: `2/4 · Senka pirmosios baterijos (T+${Math.min(6, peakH)} val.)`, text: `Miškingose vietose nutrūksta elektros linijos; be 112 lieka apie ${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()} gyv.` },
-      { h: peakH, plan: false, delay: 3000, label: `3/4 · Pikas be plano (T+${peakH} val.)`, text: `Daugiausia be plano: apie ${peakNo.toLocaleString()} gyv. be 112 ryšio.` },
-      { h: peakH, plan: true, delay: 4500, label: '4/4 · Taikomas generatorių planas', text: `Su generatorių planu pikas sumažėja: ${peakNo.toLocaleString()} → ${peakPlan.toLocaleString()} gyv. (ryšį išlaiko ${kept.toLocaleString()} gyv.).` },
+      { h: 0, plan: false, delay: 2200, label: '1/5 · Audros pradžia (T+0 val.)', text: `${D.meta.area}: prieš audrą stebima gyvenviečių – ${D.meta.villages}, ryšio bokštų – ${D.meta.masts}.` },
+      { h: Math.min(6, peakH), plan: false, delay: 2600, label: `2/5 · Senka pirmosios baterijos (T+${Math.min(6, peakH)} val.)`, text: `Miškingose vietose nutrūksta elektros linijos; be 112 lieka apie ${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()} gyv.` },
+      { h: peakH, plan: false, delay: 3000, label: `3/5 · Pikas be plano (T+${peakH} val.)`, text: `Daugiausia be plano: apie ${peakNo.toLocaleString()} gyv. be 112 ryšio.` },
+      { replay: true, plan: true, label: '4/5 · Ekipažai išvyksta su generatoriais', text: `Iš gaisrinių išvyksta ${crews} ekipažų. Stebėkite, kaip jie keliais pasiekia bokštus, kol dar veikia baterijos.` },
+      { h: peakH, plan: true, delay: 4500, label: '5/5 · Taikomas generatorių planas', text: `Su generatorių planu pikas sumažėja: ${peakNo.toLocaleString()} → ${peakPlan.toLocaleString()} gyv. (ryšį išlaiko ${kept.toLocaleString()} gyv.).` },
     ]
     : [
-      { h: 0, plan: false, delay: 2200, label: '1/4 · Storm onset (T+0 h)', text: `${D.meta.area}: monitoring ${D.meta.villages} settlements and ${D.meta.masts} mobile masts before landfall.` },
-      { h: Math.min(6, peakH), plan: false, delay: 2600, label: `2/4 · First batteries drain (T+${Math.min(6, peakH)} h)`, text: `Forested distribution feeders fail; expected people without 112 reaches ${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()}.` },
-      { h: peakH, plan: false, delay: 3000, label: `3/4 · Unmitigated peak (T+${peakH} h)`, text: `Without dispatch, peak outage hits ${peakNo.toLocaleString()} people unable to reach 112.` },
-      { h: peakH, plan: true, delay: 4500, label: '4/4 · Generator dispatch plan ON', text: `With the generator plan: peak drops ${peakNo.toLocaleString()} → ${peakPlan.toLocaleString()} (${kept.toLocaleString()} kept connected).` },
+      { h: 0, plan: false, delay: 2200, label: '1/5 · Storm onset (T+0 h)', text: `${D.meta.area}: monitoring ${D.meta.villages} settlements and ${D.meta.masts} mobile masts before landfall.` },
+      { h: Math.min(6, peakH), plan: false, delay: 2600, label: `2/5 · First batteries drain (T+${Math.min(6, peakH)} h)`, text: `Forested distribution feeders fail; expected people without 112 reaches ${(noPlan[Math.min(6, peakH)] || 0).toLocaleString()}.` },
+      { h: peakH, plan: false, delay: 3000, label: `3/5 · Unmitigated peak (T+${peakH} h)`, text: `Without dispatch, peak outage hits ${peakNo.toLocaleString()} people unable to reach 112.` },
+      { replay: true, plan: true, label: '4/5 · Crews drive out with generators', text: `${crews} fire-station crews set off. Watch them reach the masts by road before the batteries run out.` },
+      { h: peakH, plan: true, delay: 4500, label: '5/5 · Generator dispatch plan ON', text: `With the generator plan: peak drops ${peakNo.toLocaleString()} → ${peakPlan.toLocaleString()} (${kept.toLocaleString()} kept connected).` },
     ];
 
   const banner = document.getElementById('storyBanner');
@@ -66,6 +71,15 @@ export function startStory() {
       return;
     }
     const st = steps[idx];
+    if (st.replay) {
+      idx += 1;
+      if (!responseWindow()) { runStep(); return; }
+      document.getElementById('storyStep').textContent = st.label;
+      document.getElementById('storyText').textContent = st.text;
+      state.storyTimer = -1; // story is running while the crew replay plays
+      playResponse((finished) => { if (finished && state.storyTimer === -1) state.storyTimer = setTimeout(runStep, 1800); });
+      return;
+    }
     state.usePlan = st.plan;
     document.getElementById('planToggle').checked = state.usePlan;
     setT(st.h);
