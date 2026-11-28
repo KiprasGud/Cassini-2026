@@ -31,8 +31,10 @@ FALLBACK_GUST_MS = 28.0                   # used when no ERA5 file is present
 # --- Model parameters (assumptions, documented in docs/MODEL.md) --------------
 SEED = 42
 # Line-risk intercept, calibrated so the peak expected share of masts off air (~13%) matches the
-# national figure for the 22 Aug 2026 storm (~800 of ~6,000 base stations, LRT). Recalibrate with ERA5/CLMS.
-RISK_INTERCEPT = -5.5
+# national figure for the 22 Aug 2026 storm (~800 of ~6,000 base stations, LRT). Fitted 28 Nov on the
+# LHMT station-gust field (sweep: -4.5 -> 9.8 %, -4.0 -> 14.0 %); was -5.5 on the simulated 28 m/s wind.
+# Recalibrate with ERA5/CLMS: python -m blackout.calibrate.
+RISK_INTERCEPT = -4.1
 N_SIMULATIONS = 300
 HORIZON_H = 48            # simulate 0..48 h after storm onset
 STEP_H = 0.5

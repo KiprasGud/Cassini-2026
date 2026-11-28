@@ -49,7 +49,7 @@ This project is built by ~10 parallel work packages that do not coordinate direc
 | Copernicus | Sentinel-1 IW GRD, 21 & 27 Aug 2026 (orbit 153) | windthrow, blocked roads | **real** (forest-masked, ~70 m) |
 | Copernicus | Copernicus DEM GLO-30 | terrain exposure | **real** |
 | Copernicus | GHSL population grid 2025 | people per village | **real** |
-| Copernicus | ERA5 gusts, ERA5-Land soil moisture | storm forcing, uprooting risk | **simulated** (uniform 28 m/s) until a CDS account is set up; loaders built and tested (WP02). Storm onset is **real** from LHMT station gusts |
+| Copernicus | ERA5 gusts, ERA5-Land soil moisture | storm forcing, uprooting risk | not yet: gusts are **partial** (interpolated from 4 LHMT stations, 18–24 m/s), soil moisture not used, until a CDS account is set up; loaders built and tested (WP02). Storm onset is **real** from LHMT station gusts |
 | Copernicus | CLMS Tree Cover Density | forest exposure of power lines | OSM forest (**partial**) until the CLMS raster is downloaded; loader built (WP02) |
 | Galileo | OSNMA (Open Service Navigation Message Authentication) | trust flag on crew positions | **partial**: real OSNMAlib verification of a real recorded Galileo signal (OSNMAlib's bundled sample, 11 satellites, TTFAF 90 s), not yet of a crew phone; crew C2's spoofing alarm is a simulated demo scenario |
 | Galileo | EWSS (Emergency Warning Satellite Service) | last-mile warning | **simulated** (service not operational) |

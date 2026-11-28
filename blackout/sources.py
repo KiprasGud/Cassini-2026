@@ -169,12 +169,43 @@ def wind(seg: gpd.GeoDataFrame) -> tuple[np.ndarray, np.ndarray]:
         hours = np.clip(hours, 0, config.HORIZON_H)
         note("wind", "REAL", "Copernicus ERA5 10 m wind gust", f"max {np.nanmax(gust):.1f} m/s")
         return gust, hours
+    st = _station_gusts(mid)
+    if st is not None:
+        return st
     # Fallback: uniform gust, storm front moving west -> east over ~3 h
     w, _, e, _ = config.BBOX
     hours = (mid.x.values - w) / (e - w) * 3.0
     note("wind", "SIMULATED", f"uniform {config.FALLBACK_GUST_MS} m/s gust, W->E front",
          "download ERA5 to make this real")
     return np.full(len(seg), config.FALLBACK_GUST_MS), hours
+
+
+def _station_gusts(mid: gpd.GeoSeries, min_stations: int = 3):
+    """Peak gust and its hour per segment from LHMT station observations (data/raw/era5/lhmt_obs.json),
+    inverse-distance weighted (power 2). Real measurements, but only a few point stations: PARTIAL.
+    Returns None when fewer than `min_stations` stations reported gusts."""
+    from blackout import environment
+    df = environment.lhmt_observations()
+    if df is None or "gust_ms" not in df:
+        return None
+    df = df.dropna(subset=["gust_ms"])
+    if df["station"].nunique() < min_stations:
+        return None
+    peak = df.loc[df.groupby("station")["gust_ms"].idxmax()]
+    start = pd.Timestamp(config.STORM_START_UTC)
+    peak_h = ((pd.to_datetime(peak["t_utc"]) - start).dt.total_seconds() / 3600).clip(0, config.HORIZON_H)
+    sxy = gpd.GeoSeries(gpd.points_from_xy(peak["lon"], peak["lat"]), crs="EPSG:4326").to_crs(config.METRIC_CRS)
+    pxy = mid.to_crs(config.METRIC_CRS)
+    d = np.hypot(pxy.x.values[:, None] - sxy.x.values[None, :], pxy.y.values[:, None] - sxy.y.values[None, :])
+    wgt = 1.0 / np.maximum(d, 1000.0) ** 2
+    wgt /= wgt.sum(1, keepdims=True)
+    gust = wgt @ peak["gust_ms"].values
+    hours = wgt @ peak_h.values
+    names = ", ".join(f"{n.replace(' AMS', '')} {g:.1f}" for n, g in zip(peak["name"], peak["gust_ms"]))
+    note("wind", "PARTIAL", "LHMT station gusts (api.meteo.lt, CC BY-SA 4.0), inverse-distance weighted",
+         f"peak gust per station (m/s): {names}; segment range {gust.min():.1f}-{gust.max():.1f} m/s; "
+         "point stations, not a gridded field - replace with ERA5")
+    return gust, hours
 
 
 def soil_wetness(seg: gpd.GeoDataFrame) -> np.ndarray:
