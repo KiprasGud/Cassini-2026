@@ -252,8 +252,11 @@ export function paintVillageLabels(t = state.t) {
     const name = esc(l.feature.properties.name || '');
     L.marker(l.getLatLng(), {
       icon: L.divIcon({ className: 'village-label', html: `<span>${name}</span>`, iconSize: null, iconAnchor: [-12, 9] }),
-      interactive: false, keyboard: false, zIndexOffset: 2000,
-    }).addTo(labelLayer);
+      keyboard: false, zIndexOffset: 2000,
+    })
+      // a click on the name opens that village, not whatever marker lies under the text
+      .on('click', () => l.fire('click', { latlng: l.getLatLng() }))
+      .addTo(labelLayer);
   }
 }
 

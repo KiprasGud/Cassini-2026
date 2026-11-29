@@ -109,7 +109,7 @@
         <div class="stat s-bad" id="sPeopleCard"><div class="v" id="sPeople">–</div><div class="l" id="lblPeople">People who may lose mobile signal</div><div class="h" id="hintPeople">at the chosen hour</div></div>
         <div class="stat s-bad"><div class="v" id="sVill">–</div><div class="l" id="lblVill">Villages likely cut off</div><div class="h" id="hintVill">more than 50% chance</div></div>
         <div class="stat"><div class="v" id="sMasts">–</div><div class="l" id="lblMasts">Phone masts without power</div><div class="h" id="hintMasts">expected, out of all studied</div></div>
-        <div class="stat s-good"><div class="v" id="sCrews">–</div><div class="l" id="lblCrews">Repair crews arriving in time</div><div class="h" id="hintCrews">before batteries run out</div></div>
+        <div class="stat s-good"><div class="v" id="sCrews">–</div><div class="l" id="lblCrews">Generators arriving in time</div><div class="h" id="hintCrews">before batteries run out</div></div>
       </div>
       <div class="nat-box" id="natBox" hidden></div>
       <div class="plan-box" id="planBox"></div>
@@ -117,7 +117,7 @@
       <div class="card chart-card">
         <h2 id="chartTitle">How many people lose mobile signal over time</h2>
         <svg id="timelineSvg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="Expected people without mobile signal over time"></svg>
-        <table id="timelineTable" class="visually-hidden"><caption>Expected people without mobile signal over time</caption><thead><tr><th>Hour</th><th>Without help</th><th>With plan</th></tr></thead><tbody></tbody></table>
+        <div class="visually-hidden"><table id="timelineTable"><caption>Expected people without mobile signal over time</caption><thead><tr><th>Hour</th><th>Without help</th><th>With plan</th></tr></thead><tbody></tbody></table></div>
         <div id="chartLegend" class="chart-legend"></div>
       </div>
       <div id="srLive" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>

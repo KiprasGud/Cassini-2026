@@ -1,4 +1,5 @@
 /* Printable A4 storm summary (web/report.html) sharing state, data loader, i18n, and timeline chart. */
+import { fmtN, layerName, areaName, stormName } from './labels.js';
 import { state, ramp } from './state.js';
 import { dataBase, loadData, reportMapHref } from './data.js';
 import { renderTimelineChart } from './chart.js';
@@ -198,15 +199,15 @@ function render() {
   document.getElementById('thSource').textContent = t('thSource');
 
   document.getElementById('metaSub').textContent =
-    `${meta.area} · ${meta.storm} · ${meta.simulations} simulations · ${String(meta.generated_utc || '').slice(0, 19).replace('T', ' ')} UTC`;
+    `${areaName(meta.area)} · ${stormName(meta.storm)} · ${fmtN(meta.simulations || 0)} ${state.lang === 'lt' ? 'simuliacijų' : 'simulations'} · ${String(meta.generated_utc || '').slice(0, 19).replace('T', ' ')} UTC`;
 
   const peakNo = meta.peak_people_without_112 ? meta.peak_people_without_112.no_plan : Math.max(...(meta.expected_people_without_112 || [0]));
   const peakPlan = meta.peak_people_without_112 ? meta.peak_people_without_112.plan : null;
   if (meta.peak_people_without_112) {
     document.getElementById('summary').hidden = false;
     document.getElementById('summaryText').textContent = state.lang === 'lt'
-      ? `Be pagalbos piko metu iki ${peakNo.toLocaleString()} gyventojų gali likti be mobiliojo ryšio. Su remonto ekipažų planu šis skaičius sumažėja iki ${peakPlan.toLocaleString()} (ryšį išlaiko ${(meta.people_kept_connected ?? 0).toLocaleString()} žmonių).`
-      : `Without help, up to ${peakNo.toLocaleString()} people could be without mobile signal at the worst moment. With the repair-crew plan, that drops to ${peakPlan.toLocaleString()} (${(meta.people_kept_connected ?? 0).toLocaleString()} kept connected).`;
+      ? `Be pagalbos piko metu iki ${fmtN(peakNo)} gyventojų gali likti be mobiliojo ryšio. Su remonto ekipažų planu šis skaičius sumažėja iki ${fmtN(peakPlan)} (ryšį išlaiko ${fmtN(meta.people_kept_connected ?? 0)} žmonių).`
+      : `Without help, up to ${fmtN(peakNo)} people could be without mobile signal at the worst moment. With the repair-crew plan, that drops to ${fmtN(peakPlan)} (${fmtN(meta.people_kept_connected ?? 0)} kept connected).`;
     const old = document.getElementById('reportIntervals');
     if (old) old.remove();
     const intervals = intervalSummary(meta, state.lang === 'lt');
@@ -219,8 +220,8 @@ function render() {
   const onTime = legs.filter((l) => l.on_time).length;
 
   document.getElementById('kpis').innerHTML = [
-    ['bad', peakNo.toLocaleString(), t('kpiPeak'), t('kpiPeakSub')],
-    ['good', (meta.people_kept_connected ?? 0).toLocaleString(), t('kpiSaved'), t('kpiSavedSub')],
+    ['bad', fmtN(peakNo), t('kpiPeak'), t('kpiPeakSub')],
+    ['good', fmtN(meta.people_kept_connected ?? 0), t('kpiSaved'), t('kpiSavedSub')],
     ['bad', String(highRisk), t('kpiVill'), t('kpiVillSub')],
     ['good', legs.length ? `${onTime}/${legs.length}` : '–', t('kpiCrews'), t('kpiCrewsSub')],
   ].map(([cls, v, l, s]) => `<div class="kpi ${cls}"><div class="v">${v}</div><div class="l">${l}</div><div class="sub">${s}</div></div>`).join('');
@@ -231,12 +232,12 @@ function render() {
   const top10 = vs.slice().sort(compareVillages).slice(0, 10);
   document.getElementById('villList').replaceChildren(...top10.map((p, i) => {
     const bar = h('span', { className:'bar' }); bar.style.background = ramp(p.p_silent_24h);
-    return h('div', { className:'v-row' }, h('span', { className:'rank' }, String(i + 1)), bar, h('span', { className:'v-main' }, h('b', {}, String(p.name || '')), h('span', { className:'sub' }, `${p.population.toLocaleString()} ${t('people')}`)), h('span', { className:'v-when' }, h('b', {}, hourLabel(p.median_silent_start_h)), h('span', { className:'sub' }, `${(p.p_silent_24h * 100).toFixed(0)}%`)));
+    return h('div', { className:'v-row' }, h('span', { className:'rank' }, String(i + 1)), bar, h('span', { className:'v-main' }, h('b', {}, String(p.name || '')), h('span', { className:'sub' }, `${fmtN(p.population)} ${t('people')}`)), h('span', { className:'v-when' }, h('b', {}, hourLabel(p.median_silent_start_h)), h('span', { className:'sub' }, `${(p.p_silent_24h * 100).toFixed(0)}%`)));
   }));
 
   const cards = legs.map((p) => {
     const auth = crewAuth(p.osnma);
-    return h('div', { className:'crew' }, h('div', { className:'crew-head' }, h('span', {}, `${p.crew} → ${p.mast_id}`), h('span', { className:`badge ${auth.badge}`, title:p.osnma || '' }, auth.label)), h('div', { className:'sub' }, `${t('arrives')} T+${p.arrive_h} h · ${t('battery')} T+${p.deadline_h} h · ${p.on_time ? t('onTime') : t('late')}`));
+    return h('div', { className:'crew' }, h('div', { className:'crew-head' }, h('span', {}, `${p.crew} → ${p.mast_id}`), h('span', { className:`badge ${auth.badge}`, title:p.osnma || '' }, auth.label)), h('div', { className:'sub' }, `${t('arrives')} ${hourLabel(p.arrive_h)} · ${t('battery')} ${hourLabel(p.deadline_h)} · ${p.on_time ? t('onTime') : t('late')}`));
   });
   document.getElementById('crewList').replaceChildren(...(cards.length ? cards : [h('div', { className:'sub' }, t('noDispatch'))]));
 
@@ -246,8 +247,8 @@ function render() {
   }
 
   const provEntries = Object.entries(meta.provenance || {});
-  document.getElementById('provChips').replaceChildren(...provEntries.map(([k, v]) => h('span', { className:'chip' }, k.replace(/_/g, ' '), ' ', badge(v))));
-  document.querySelector('#provTable tbody').replaceChildren(...provEntries.map(([k, v]) => h('tr', {}, h('td', {}, k.replace(/_/g, ' ')), h('td', {}, badge(v)), h('td', {}, `${v.source || ''}${v.detail ? ' – ' + v.detail : ''}`))));
+  document.getElementById('provChips').replaceChildren(...provEntries.map(([k, v]) => h('span', { className:'chip' }, layerName(k), ' ', badge(v))));
+  document.querySelector('#provTable tbody').replaceChildren(...provEntries.map(([k, v]) => h('tr', {}, h('td', {}, layerName(k)), h('td', {}, badge(v)), h('td', {}, `${v.source || ''}${v.detail ? ' – ' + v.detail : ''}`))));
 
   const bv = briefId ? vs.find((p) => p.village_id === briefId) : null;
   document.getElementById('districtView').hidden = !!bv;
@@ -270,7 +271,7 @@ function renderBriefing(p, vs, legs) {
   const name = String(p.name || '');
   document.getElementById('repTitle').textContent = t('bfHead')(name);
   document.getElementById('bfEyebrow').textContent = t('bfTitle');
-  document.getElementById('bfSub').textContent = t('bfSub')(placeName, Number(p.population || 0).toLocaleString(), rank, sorted.length);
+  document.getElementById('bfSub').textContent = t('bfSub')(placeName, fmtN(p.population || 0), rank, sorted.length);
   document.getElementById('bfHeadline').textContent = (p.p_silent_24h || 0) > 0 ? t('bfHeadline')(name, no, planTxt, med) : t('bfHeadlineNone')(name);
   document.getElementById('bfChartTitle').textContent = t('bfChartTitle');
   document.getElementById('bfAlertTitle').textContent = t('bfAlertTitle');
@@ -311,7 +312,7 @@ function renderBriefing(p, vs, legs) {
   document.getElementById('bfCrew').textContent = legs.length ? t('bfCrewLine')(onTime, legs.length) : t('bfCrewNone');
 
   const provEntries = Object.entries(D.meta.provenance || {});
-  document.getElementById('bfChips').replaceChildren(...provEntries.map(([k, v]) => h('span', { className:'chip' }, k.replace(/_/g, ' '), ' ', badge(v))));
+  document.getElementById('bfChips').replaceChildren(...provEntries.map(([k, v]) => h('span', { className:'chip' }, layerName(k), ' ', badge(v))));
 }
 
 (async () => {

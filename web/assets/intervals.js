@@ -1,3 +1,4 @@
+import { fmtN } from './labels.js';
 import { h } from './dom.js';
 
 // Conditional Monte Carlo percentiles are not uncertainty in model parameters.
@@ -10,7 +11,7 @@ export function intervalSummary(meta, lt = false, collapsible = false) {
   const box = h('div', { className: 'sub' }, lt ? 'Modelio bandymų P10 / P50 / P90 (parametrai fiksuoti):' : 'Simulation P10 / P50 / P90 (fixed parameters):');
   for (const [key, label] of entries) {
     const q = values[key];
-    if (q && [q.p10, q.p50, q.p90].every(Number.isFinite)) box.append(h('div', {}, `${label}: ${[q.p10, q.p50, q.p90].map((v) => Math.round(v).toLocaleString()).join(' / ')}`));
+    if (q && [q.p10, q.p50, q.p90].every(Number.isFinite)) box.append(h('div', {}, `${label}: ${[q.p10, q.p50, q.p90].map((v) => fmtN(v, 0)).join(' / ')}`));
   }
   box.append(h('div', {}, lt ? 'Kiekvieno bandymo pikas skiriasi nuo vidutinės kreivės piko.' : 'Per-run peaks differ from the peak of the mean curve.'));
   // known limit (docs/handoff/WP09.md): per-village plan effects can look stronger than they would be

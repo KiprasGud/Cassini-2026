@@ -1,4 +1,5 @@
 /* Side panels driven by the timeline hour: headline stats, village ranking, EWSS alert, plan box, provenance, tabs. */
+import { fmtN, layerName } from './labels.js';
 import { state, normText, ramp, pick } from './state.js';
 import { tr, ltPlural } from './i18n.js';
 import { map, paintMap } from './map.js';
@@ -33,7 +34,7 @@ export function setT(nt) {
   paintMap(t);
 
   const peopleVal = pick(D.meta, 'expected_people_without_112')[t] ?? 0;
-  document.getElementById('sPeople').textContent = peopleVal.toLocaleString();
+  document.getElementById('sPeople').textContent = fmtN(peopleVal);
   document.getElementById('sPeopleCard').classList.toggle('critical', peopleVal >= 500);
   const vs = D.villages.features.map((f) => f.properties);
   const count = vs.filter((p) => (pick(p, 'p_series')[t] || 0) > 0.5).length;
@@ -83,7 +84,7 @@ function renderRank(vs) {
     const when = clock(p.median_silent_start_h);
     const lead = p.median_silent_start_h == null ? null : hoursFromNow(p.median_silent_start_h);
     return h('button', { type:'button', className:'v-row', onclick:() => zoomTo(p.village_id) }, bar,
-      h('span', { className:'v-main' }, name, h('span', { className:'sub' }, `${p.population.toLocaleString()} ${tr('people')} · ${p.n_masts_covering} ${nearby}`)),
+      h('span', { className:'v-main' }, name, h('span', { className:'sub' }, `${fmtN(p.population)} ${tr('people')} · ${p.n_masts_covering} ${nearby}`)),
       h('span', { className:'v-when' }, h('b', {}, when), h('span', { className:'sub' }, `${(p.p_silent_24h * 100).toFixed(0)}% · `
         + (lead !== null && lead > 0 ? tr('inHoursShort').replace('{n}', Math.round(lead)) : tr('cutOffAt')))));
   }));
@@ -176,7 +177,7 @@ export function renderProvenance(m) {
     ...counts.flatMap(([st, n], i) => [i ? ' · ' : '', h('span', { className:`badge ${st}` }, `${n} ${st}`)]));
   document.getElementById('prov').replaceChildren(summary, ...entries.map(([k, v, status]) =>
     h('details', { className:'prov-row' },
-      h('summary', {}, h('span', {}, k.replace(/_/g, ' ')), h('span', { className:`badge ${status}` }, status)),
+      h('summary', {}, h('span', {}, layerName(k)), h('span', { className:`badge ${status}` }, status)),
       h('p', { className:'sub' }, `${v.source || ''}${v.detail ? ' – ' + v.detail : ''}`))));
 }
 
@@ -187,8 +188,8 @@ export function renderPlanBox(m) {
     const pb = document.getElementById('planBox');
     pb.style.display = 'block';
     pb.replaceChildren(h('div', { className:'l' }, lt ? 'Plano poveikis (modelis, 0–36 val.) ' : 'What the plan changes (model, 0–36 h) ', h('span', { className:'badge INFERRED' }, 'Inferred')),
-      h('div', {}, `${lt ? 'Daugiausia žmonių be ryšio' : 'Peak without mobile signal'}: ${m.peak_people_without_112.no_plan.toLocaleString()} → ${m.peak_people_without_112.plan.toLocaleString()}`),
-      h('div', {}, `${(m.people_kept_connected ?? 0).toLocaleString()} ${lt ? 'išlaiko ryšį' : 'kept connected'} · ${(m.people_hours_avoided_0_36 ?? 0).toLocaleString()} ${lt ? 'išvengta žmogaus valandų be ryšio' : 'person-hours saved'}`));
+      h('div', {}, `${lt ? 'Daugiausia žmonių be ryšio' : 'Peak without mobile signal'}: ${fmtN(m.peak_people_without_112.no_plan)} → ${fmtN(m.peak_people_without_112.plan)}`),
+      h('div', {}, `${fmtN(m.people_kept_connected ?? 0)} ${lt ? 'išlaiko ryšį' : 'kept connected'} · ${fmtN(m.people_hours_avoided_0_36 ?? 0)} ${lt ? 'išvengta žmogaus valandų be ryšio' : 'person-hours saved'}`));
     const intervals = intervalSummary(m, lt, true);
     if (intervals) pb.append(intervals);
     if (m.osnma_unauthenticated_crews_excluded) pb.append(h('div', { className:'sub' },

@@ -1,4 +1,5 @@
 /* Timeline chart with an accessible data table. */
+import { fmtN } from './labels.js';
 import { state, pick } from './state.js';
 import { tr } from './i18n.js';
 import { h } from './dom.js';
@@ -41,7 +42,7 @@ export function renderTimelineChart() {
   svg.replaceChildren(...els);
   const tbody = document.querySelector('#timelineTable tbody');
   if (tbody) tbody.replaceChildren(...noPlan.map((v, i) => h('tr', {}, h('td', {}, clock(i, 0)), h('td', {}, String(v)), h('td', {}, String(withPlan ? withPlan[i] : '–')))));
-  const legend = [h('span', {}, h('span', { className:'chart-no-plan', 'aria-hidden':'true' }, '━ '), `${tr('chartNoPlan')} (${Math.max(...noPlan).toLocaleString()})`)];
-  if (withPlan) legend.push(h('span', {}, h('span', { className:'chart-plan', 'aria-hidden':'true' }, '━ '), `${tr('chartPlan')} (${Math.max(...withPlan).toLocaleString()})`));
+  const legend = [h('span', {}, h('span', { className:'chart-no-plan', 'aria-hidden':'true' }, '━ '), `${tr('chartNoPlan')} (${fmtN(Math.max(...noPlan))})`)];
+  if (withPlan) legend.push(h('span', {}, h('span', { className:'chart-plan', 'aria-hidden':'true' }, '━ '), `${tr('chartPlan')} (${fmtN(Math.max(...withPlan))})`));
   document.getElementById('chartLegend').replaceChildren(...legend);
 }

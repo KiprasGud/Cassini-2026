@@ -546,7 +546,8 @@ body.present .present-alert .alert-heading { margin: 0; }
 body.present { overflow: hidden; }
 
 /* names of the most at-risk villages on the map (UI_PLAN §4.4) */
-.village-label { background: none; border: 0; pointer-events: none; }
+.village-label { background: none; border: 0; pointer-events: none !important; }
+.village-label span { pointer-events: auto; cursor: pointer; }
 .village-label span {
   display: inline-block; white-space: nowrap; font-weight: 700; font-size: 13px; color: #2B2622;
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 1px #fff;
@@ -647,7 +648,7 @@ body.tour-lower .lower .panel.tour-focus { display: block !important; }
 #tourBtn[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
 
 /* scenario switch and forecast banner */
-.scenario-picker { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 8px 10px; font: inherit; font-weight: 600; }
+.scenario-picker, #muniPicker { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 8px 10px; font: inherit; font-weight: 600; }
 .forecast-banner { margin: 0 0 12px; padding: 10px 16px; border-radius: 12px; background: #E7EEF8; color: #1F3B66; border: 1px solid #B9CBE6; font-weight: 600; }
 :root[data-theme="dark"] .forecast-banner { background: #1d2a3d; color: #cfe0ff; border-color: #34507a; }
 body.present .forecast-banner { margin: 0 0 8px; }
@@ -760,3 +761,17 @@ body.all-lt.mode-live .timeline, body.all-lt.mode-live .chart-card, body.all-lt.
 @media (max-width: 480px) { .scenario-picker { flex: 1 1 100%; } }
 .topbar-actions { min-width: 0; max-width: 100%; }
 @media (max-width: 480px) { .scenario-picker { width: 100%; } }
+/* a long storm status (weekday, time, share of forecasts) wraps on narrow phones */
+@media (max-width: 480px) { .ops-status { max-width: 100%; box-sizing: border-box; white-space: normal; } }
+/* projectors are often only 720-800 px high: give the map the room */
+@media (min-width: 1100px) and (max-height: 850px) {
+  body.present .key-moments, body.present #scenario { display: none; }
+  body.present .view-seg { margin: 6px 12px; }
+  body.present .view-seg button { font-size: 14px; padding: 6px 10px; }
+  body.present .story-text { font-size: 17px; }
+  body.present .story-banner { padding: 8px 14px; }
+}
+@media (min-width: 1100px) and (max-height: 700px) {
+  /* one event line is enough: the caption below must not cover the crew panel */
+  body.present .rs-feed li:nth-child(n+2) { display: none; }
+}
