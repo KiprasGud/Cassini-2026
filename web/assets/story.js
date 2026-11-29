@@ -5,6 +5,7 @@ import { tr } from './i18n.js';
 import { setT, hideEmptyHint } from './panels.js';
 import { playResponse, stopResponse, responseWindow } from './response.js';
 import { setView } from './views.js';
+import { renderLegend } from './map.js';
 
 export function stopPlay() {
   if (state.playTimer) {
@@ -14,6 +15,15 @@ export function stopPlay() {
   }
 }
 
+// the legend would sit under the story caption: fold it while the story runs, then put it back
+let legendBefore = null;
+function foldLegend(fold) {
+  if (fold) { legendBefore ??= state.legendCollapsed; state.legendCollapsed = true; }
+  else if (legendBefore !== null) { state.legendCollapsed = legendBefore; legendBefore = null; }
+  else return;
+  renderLegend();
+}
+
 export function stopStory() {
   if (state.storyTimer) {
     clearTimeout(state.storyTimer);
@@ -21,6 +31,7 @@ export function stopStory() {
   }
   stopResponse();
   document.getElementById('storyBanner').classList.remove('show');
+  foldLegend(false);
   document.getElementById('storyBtn').textContent = tr('storyBtn');
   document.getElementById('storyBtn').classList.remove('active');
 }
@@ -63,6 +74,8 @@ export function startStory() {
   document.getElementById('storyBtn').textContent = tr('storyStop');
   document.getElementById('storyBtn').classList.add('active');
   banner.classList.add('show');
+  hideEmptyHint();
+  foldLegend(true);
 
   let idx = 0;
   const runStep = () => {

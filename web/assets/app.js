@@ -173,6 +173,11 @@ function wireControls() {
   });
   document.getElementById('play').addEventListener('click', togglePlay);
   document.getElementById('storyBtn').addEventListener('click', storyStart);
+  // the "more" menu closes once something is picked or clicked elsewhere, so it never covers the map
+  const more = document.querySelector('.more-menu');
+  document.addEventListener('click', (ev) => {
+    if (more.open && (!more.contains(ev.target) || ev.target.closest('.more-pop button'))) more.open = false;
+  });
   byId('fcNowBtn').addEventListener('click', forecastNowClick);
   document.getElementById('presentBtn').addEventListener('click', () => setPresent(!state.present));
   document.getElementById('tourBtn').addEventListener('click', () => (tourRunning() ? stopTour() : tourStart()));
