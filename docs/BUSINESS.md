@@ -55,7 +55,7 @@ We do not state prices, margins or revenue until a buyer conversation gives us a
 - **Validation:** headline numbers are model output, not checked against observed outages (`docs/VALIDATION.md`).
 - **EWSS timing:** service still under development [F10]; the product must stand without it.
 - **Security:** in the pilot, operator and ESO asset data stays inside the authority's environment; public
-  outputs are village-level. The demo uses only public OSM data.
+  outputs are village-level. The demo uses public OSM data and ESO grid data published with ESO's permission.
 
 ## 7. Next steps
 1. Record mentor answers (RESEARCH Q1–Q6).
